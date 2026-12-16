@@ -444,8 +444,178 @@ body.rdlock{overflow:hidden}
  .mdraw-i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border:1px solid var(--bd);border-radius:12px;background:color-mix(in srgb,var(--bd) 14%,var(--card));color:var(--tx);font:inherit;font-size:12px;font-weight:600;text-align:center;cursor:pointer}
  .mdraw-i.a{border-color:var(--pri);color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,transparent)}
 }
+
+/* === GIAO DIỆN HIỆN ĐẠI, DỊU MẮT & HIỆU ỨNG MƯỢT MÀ === */
+:root{
+ --bg:#f2f6f5;--card:#ffffff;--tx:#0f2420;--mut:#5b706b;--bd:#dce7e4;
+ --pri:#0f766e;--pri2:#15803d;--bad:#e11d48;--warn:#d97706;--ok:#059669;
+ --sb:#0b2429;--sbt:#c7dcd8;
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]){
+  --bg:#0b1318;--card:#121e25;--tx:#e6f1ef;--mut:#8ca6a1;--bd:#21343d;
+  --pri:#2dd4bf;--pri2:#34d399;--sb:#08161a;--sbt:#b6d3ce;
+ }
+}
+body{
+ font-family:'Be Vietnam Pro',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+ transition:background-color .25s ease,color .25s ease;
+}
+.stat b,.stat2 .sv b,#clk,.bkn b,.rdbed b{font-variant-numeric:tabular-nums}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 32%,transparent);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--mut) 52%,transparent)}
+header{
+ background:color-mix(in srgb,var(--card) 86%,transparent)!important;
+ backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);
+ border-bottom:1px solid color-mix(in srgb,var(--pri) 16%,var(--bd));
+ box-shadow:0 4px 20px rgba(11,36,41,.06)!important;
+}
+.logo{
+ background:linear-gradient(135deg,#0f766e,#16a34a)!important;
+ box-shadow:0 3px 10px rgba(15,118,110,.3);
+ transition:transform .25s cubic-bezier(.22,1,.36,1);
+}
+header:hover .logo{transform:scale(1.04) rotate(-2deg)}
+.hti b{background:linear-gradient(90deg,var(--pri),var(--pri2))!important;-webkit-background-clip:text!important;background-clip:text!important}
+nav{box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}
+nav button{
+ border-radius:10px;padding:10px 12px;margin-bottom:3px;
+ transition:background .2s ease,color .2s ease,transform .18s cubic-bezier(.22,1,.36,1),box-shadow .2s ease!important;
+}
+nav button:hover{background:rgba(255,255,255,.1)!important;transform:translateX(3px)}
+nav button:active{transform:scale(.97)}
+nav button.a{
+ background:linear-gradient(90deg,rgba(45,212,191,.22),rgba(22,163,74,.14))!important;
+ color:#fff!important;box-shadow:inset 3px 0 0 #2dd4bf,0 2px 10px rgba(0,0,0,.14)!important;
+}
+button.b,.chip,.rdc2,.pq-ab,.pq-rt,.dtk,.hb{
+ transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,background-color .2s ease,border-color .2s ease,filter .2s ease!important;
+}
+button.b:hover,.hb:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,36,32,.09)}
+button.b:active,.chip:active,.rdc2:active,.pq-ab:active,.pq-rt:active,.dtk:active,.hb:active{transform:scale(.97)!important}
+button.p{
+ background:linear-gradient(135deg,var(--pri),var(--pri2))!important;
+ border-color:transparent!important;box-shadow:0 3px 10px color-mix(in srgb,var(--pri) 28%,transparent);
+}
+button.p:hover{filter:brightness(1.06);box-shadow:0 6px 16px color-mix(in srgb,var(--pri) 36%,transparent)}
+input:focus,select:focus,textarea:focus{
+ outline:none;border-color:var(--pri)!important;
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 16%,transparent);
+}
+.card,.sk,.gm-col,.gm-case,.bk,.rdcard,.note,.msg,.dtday,.dtile{
+ transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease,border-color .22s ease!important;
+}
+.card{border-radius:14px;box-shadow:0 2px 12px rgba(11,36,41,.045)}
+.card:hover{box-shadow:0 6px 22px rgba(11,36,41,.075)}
+.sk:hover,.gm-case:hover,.rdcard:hover,.dtile:hover,.msg:hover{
+ transform:translateY(-2px);box-shadow:0 8px 20px rgba(11,36,41,.09);
+}
+.stat2{
+ border-radius:15px!important;
+ box-shadow:0 2px 10px rgba(11,36,41,.05);
+ transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease!important;
+}
+.stat2:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(11,36,41,.1)}
+th{font-weight:700;letter-spacing:.02em}
+tbody tr{transition:background-color .15s ease}
+tbody tr:hover td{background:color-mix(in srgb,var(--pri) 4.5%,transparent)}
+main.vt>*{animation:vinSmooth .42s cubic-bezier(.22,1,.36,1) both!important}
+main.vt .grid>*{animation:vpopSmooth .44s cubic-bezier(.22,1,.36,1) both!important}
+@keyframes vinSmooth{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes vpopSmooth{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+#md{
+ backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+ transition:opacity .22s ease;
+}
+#md.o .bx,#md.o form{animation:mdPop .28s cubic-bezier(.22,1,.36,1) both}
+@keyframes mdPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+#ts{
+ background:rgba(11,36,41,.92)!important;backdrop-filter:blur(8px);
+ animation:tsIn .25s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes tsIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ #md.o .bx,#md.o form{animation:sheetUp .3s cubic-bezier(.22,1,.36,1) both}
+ @keyframes sheetUp{from{opacity:.6;transform:translateY(32px)}to{opacity:1;transform:none}}
+ #mnav{
+  background:color-mix(in srgb,var(--card) 90%,transparent)!important;
+  backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);
+  border-top:1px solid color-mix(in srgb,var(--pri) 14%,var(--bd))!important;
+ }
+ #mnav button{transition:transform .16s cubic-bezier(.22,1,.36,1),color .2s,background-color .2s}
+ #mnav button.a{transform:translateY(-2px)}
+ #mnav button:active{transform:scale(.93)}
+ .mdraw-p{animation:sheetUp .26s cubic-bezier(.22,1,.36,1) both}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+
+/* === DASHBOARD V32: DARK/LIGHT THEME, HOVER LIFT & ANIMATED CHARTS === */
+:root[data-theme="dark"]{
+ --bg:#0d1117;--card:#151b23;--tx:#eef3f7;--mut:#8b98a9;--bd:#242e3b;
+ --pri:#2dd4bf;--pri2:#22c55e;--bad:#fb7185;--warn:#fbbf24;--ok:#34d399;
+ --sb:#0a0e13;--sbt:#b9c7d6;
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]){
+  --bg:#0d1117;--card:#151b23;--tx:#eef3f7;--mut:#8b98a9;--bd:#242e3b;
+  --pri:#2dd4bf;--pri2:#22c55e;--bad:#fb7185;--warn:#fbbf24;--ok:#34d399;
+  --sb:#0a0e13;--sbt:#b9c7d6;
+ }
+}
+:root[data-theme="dark"] .stat2{
+ background:linear-gradient(135deg,#18212c,#131a23)!important;
+ color:var(--tx)!important;border-color:var(--bd)!important;
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .stat2{
+  background:linear-gradient(135deg,#18212c,#131a23)!important;
+  color:var(--tx)!important;border-color:var(--bd)!important;
+ }
+ :root:not([data-theme="light"]) .bt{background:#151b23!important;color:var(--tx)!important;border-color:var(--bd)!important}
+ :root:not([data-theme="light"]) .bn{color:#fff!important}
+}
+:root[data-theme="dark"] .bt{background:#151b23!important;color:var(--tx)!important;border-color:var(--bd)!important}
+:root[data-theme="dark"] .bn{color:#fff!important}
+:root[data-theme="dark"] .stat.r{background:#2a141c;border-color:#7f1d32;color:#fda4af}
+:root[data-theme="dark"] .stat.y{background:#291f0b;border-color:#78530c;color:#fcd34d}
+:root[data-theme="dark"] .pv{background:#151b23;color:#eef3f7}
+/* Framer-motion whileHover={{ y: -5 }} style on cards & stats */
+.stat2,.stat,.tlc,.sk,.gm-case,.rdcard,.dtile,.bk:not(.free){
+ transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s cubic-bezier(.22,1,.36,1),border-color .24s ease!important;
+}
+.stat2:hover,.stat:hover,.tlc:hover,.sk:hover,.gm-case:hover,.rdcard:hover,.dtile:hover,.bk:not(.free):hover{
+ transform:translateY(-5px)!important;
+ border-color:color-mix(in srgb,var(--pri) 45%,var(--bd))!important;
+ box-shadow:0 14px 28px -10px color-mix(in srgb,var(--pri) 22%,rgba(0,0,0,.22))!important;
+}
+/* Animated Bar Charts & Donut Gauge */
+.bar i{
+ background:linear-gradient(90deg,var(--pri),var(--pri2))!important;
+ border-radius:6px!important;height:14px!important;
+ transform-origin:left center;
+ animation:barGrow .7s cubic-bezier(.22,1,.36,1) both;
+ transition:filter .2s ease,transform .2s ease;
+}
+.bar:hover i{filter:brightness(1.15);transform:scaleY(1.12)}
+@keyframes barGrow{from{transform:scaleX(0);opacity:.3}to{transform:scaleX(1);opacity:1}}
+.donut{
+ box-shadow:0 0 0 6px color-mix(in srgb,var(--pri) 10%,transparent),0 8px 24px color-mix(in srgb,var(--pri) 18%,transparent);
+ animation:donutPop .7s cubic-bezier(.22,1,.36,1) both;
+ transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease;
+}
+.donut:hover{transform:scale(1.05);box-shadow:0 0 0 8px color-mix(in srgb,var(--pri) 16%,transparent),0 12px 30px color-mix(in srgb,var(--pri) 26%,transparent)}
+@keyframes donutPop{from{opacity:0;transform:scale(.82) rotate(-35deg)}to{opacity:1;transform:none}}
+/* Theme Toggle Button */
+#thb{--hc:var(--pri);padding:6px 10px}
+
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
-<header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
+<header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
 <div id="lk"><div class="lkbg" aria-hidden="true"></div><div class="lkc" id="lkc">
 <div class="lkpw"><div class="lkp">
@@ -784,10 +954,10 @@ document.addEventListener('paste',e=>{if(hsPaste)hsPaste(e)});
 async function rmDoc(col,id){if(db){const d=db.collection(col).doc(id),blank=col==='hsimg'?{pid:'',key:'',data:'',gone:true}:{gone:true};try{if(typeof d.delete==='function')await d.delete();else await d.set(blank)}catch(e){try{await d.set(blank)}catch(x){}}}else D[col]=D[col].filter(x=>x.id!==id)}
 const purged=new Set();
 function purgeImgs(){if(!D.patients.length)return;D.hsimg.forEach(x=>{if(!x.data||purged.has(x.id))return;const p=D.patients.find(q=>q.id===x.pid);
- if(p&&(p.deleted||(isDc(p)&&TODAY>addD(dcd(p),2)))){purged.add(x.id);rmDoc('hsimg',x.id)}})}
+ const suImg=x.key&&x.key.startsWith('su|');if(p&&(p.deleted||(isDc(p)&&(suImg||TODAY>addD(dcd(p),2))))){purged.add(x.id);rmDoc('hsimg',x.id)}})}
 function hsForm(id){if(!can('hs'))return alert('Bạn chưa được cấp quyền kiểm tra hồ sơ ra viện.');
  const p=D.patients.find(x=>x.id===id);if(!p)return;const W={...((p.hsba||{}).m||{})},IM={},gone=[];let tg='',ft='';const PEND={};
- D.hsimg.filter(x=>x.pid===id&&x.data).forEach(x=>{(IM[x.key]=IM[x.key]||[]).push({id:x.id,u:x.data})});
+ D.hsimg.filter(x=>x.pid===id&&x.data&&!(x.key&&x.key.startsWith('su|'))).forEach(x=>{(IM[x.key]=IM[x.key]||[]).push({id:x.id,u:x.data})});
  const nImg=()=>Object.values(IM).reduce((a,l)=>a+l.length,0),drop=k=>{(IM[k]||[]).forEach(o=>{if(o.id)gone.push(o.id)});delete IM[k]};
  const sec=si=>{const pre=si+'|',cat=HSEC[si][1].map(l=>pre+l),ex=Object.keys(W).filter(k=>k.startsWith(pre)&&!cat.includes(k));
   const it=k=>{const st=W[k];return `<div class="it ${st||''} ${tg===k?'tg':''}" data-k="${esc(k)}"><i>${st?'✓':''}</i><span style="flex:1">${esc(k.slice(pre.length))}</span>${st==='e'?'<b>Lỗi</b>':st==='f'?'<b>Đã sửa</b>':''}</div>${st==='e'?`<div class="ims">${(IM[k]||[]).map((o,j)=>`<span class="im"><img src="${o.u}" class="th" data-z="1" alt="Ảnh lỗi"><button type="button" class="x" data-r="${esc(k)}|${j}" aria-label="Xóa ảnh">×</button></span>`).join('')}<button type="button" class="b" data-s="${esc(k)}">${tg===k?'Đang chọn: nhấn Ctrl+V':'Dán ảnh'}</button> <button type="button" class="b" data-f="${esc(k)}">Chọn ảnh</button></div>`:''}`};
@@ -1656,7 +1826,7 @@ function retVictims(k,r){const V={},add=(c,d)=>{(V[c]=V[c]||[]).push(d)},ms=retN
  else if(k==='notes'){if(ms!=null)D.notes.forEach(x=>{if(!x.gone&&x.at&&Date.now()-x.at>=ms)add('notes',x)})}
  else if(k==='msgs'){if(ms!=null)D.msgs.forEach(x=>{if(!x.gone&&x.at&&Date.now()-x.at>=ms)add('msgs',x)})}
  else if(k==='duty'){if(ms!=null){const lm=dtYm(lim);D.duty.forEach(x=>{if(!x||!x.id||x.gone)return;const old=x.id.indexOf('m-')===0?x.id.slice(2)<lm:x.id<lim;if(old)add('duty',x)})}}
- else if(k==='hsimg'){if(D.patients.length)D.hsimg.forEach(x=>{if(!x.data||x.gone)return;const p=pm[x.pid];if(!p||p.deleted||(r&&isDc(p)&&TODAY>addD(dcd(p),days)))add('hsimg',x)})}
+ else if(k==='hsimg'){if(D.patients.length)D.hsimg.forEach(x=>{if(!x.data||x.gone)return;const p=pm[x.pid],suImg=x.key&&x.key.startsWith('su|');if(!p||p.deleted||(isDc(p)&&(suImg||(r&&TODAY>addD(dcd(p),days)))))add('hsimg',x)})}
  else if(k==='handovers'){if(ms!=null)D.handovers.forEach(x=>{const t=x.at||x.createdAt||x.updatedAt||0;if(!x.gone&&t&&Date.now()-t>=ms)add('handovers',x)})}
  else if(k==='sorders'){if(ms!=null)D.sorders.forEach(x=>{if(!x.gone&&x.at&&Date.now()-x.at>=ms)add('sorders',x)})}
  else if(k==='surgeries'){if(ms!=null){const ids=new Set();D.surgeries.forEach(x=>{if(!x.gone&&x.date&&x.date<lim){add('surgeries',x);ids.add(x.id)}});D.sorders.forEach(x=>{if(!x.gone&&ids.has(x.sid))add('sorders',x)})}}
@@ -2081,7 +2251,7 @@ su(){const gm=!can('suw'),head=can('lead'),pc=can('pre')||can('prev')||can('preo
   <div><div class="sk-n"><span class="tag">#${i+1}</span> <b>${esc(s.name)}</b> ${p?bdg(p):''}${dup(s)?' <span class="tag bad">Trùng ca mổ</span>':''}</div><div class="mut">${esc(s.sex)} · ${esc(s.age)} tuổi · Giường ${esc(s.bed)}${s.code?' · '+esc(s.code):''}</div>
    <div class="sk-d">${esc(s.dx)}</div><div><span class="lb">Phương pháp</span><br>${s.method?esc(s.method):'<span class="mut">Chưa ghi</span>'}</div><div class="sk-t">${tags(s)}</div></div>
   <div><div class="lb">Kíp mổ</div><div>PTV chính: ${leadC(s)}</div><div>BS phụ: ${asC(s)}</div><div class="lb" style="margin-top:10px">Tình trạng</div>${stC(s)}</div>
-  <div>${pcell?`<div class="lb">Hồ sơ trước mổ</div>${pcell}`:''}<div class="lb" style="margin-top:8px">Y lệnh bổ sung (GMHS)</div>${oc||'<span class="mut">Không có</span>'}</div>
+  <div>${pcell?`<div class="lb">Hồ sơ trước mổ</div>${pcell}`:''}<div class="lb" style="margin-top:8px">Y lệnh bổ sung (GMHS)</div>${oc||'<span class="mut">Không có</span>'}${suImgBar(s)}</div>
   ${gm?'':`<div class="sk-a">${A('surgeries',s.id)}</div>`}</div>`};
  const tb=L=>tbl(['STT','Họ tên','Giường','Tuổi / Giới','Mã BA','Chẩn đoán','PP phẫu thuật','Loại PT','PTV chính','BS phụ','Tình trạng','Hồ sơ trước mổ / Y lệnh',''],L.map((s,i)=>`<tr style="${stv(s)==='Hoãn mổ'?'opacity:.55':''}"><td>${i+1}</td><td><b>${esc(s.name)}</b>${dup(s)?' <span class="tag bad">Trùng ca mổ</span>':''}</td><td>${esc(s.bed)}</td><td>${esc(s.age)} / ${esc(s.sex)}</td><td>${esc(s.code)}</td><td>${esc(s.dx)}</td><td>${esc(s.method)}</td><td>${tags(s)}</td><td>${leadC(s)}</td><td>${asC(s)}</td><td>${stC(s)}</td><td style="min-width:230px">${pc?preCell(s):''}${ordCell(s)}</td><td>${gm?'':A('surgeries',s.id)}</td></tr>`).join(''),'Không có ca mổ nào.');
  const dayCard=d=>{const L=byD(d),ok=L.filter(s=>!hoan(s)),t=d===TODAY?'LỊCH MỔ HÔM NAY':d===TOM?'LỊCH MỔ NGÀY MAI':'LỊCH MỔ '+dn(d).toUpperCase();
@@ -2489,6 +2659,61 @@ function gmEditForm(id){
   await put('surgeries',o,'Cập nhật điều phối GMHS');closeM();
  };
 }
+
+// ===== ẢNH CA MỔ (DÁN / CHỌN / CHỤP ẢNH - TỰ XÓA KHI BỆNH NHÂN RA VIỆN) =====
+async function suAddFiles(sid,files){
+ const s=D.surgeries.find(x=>x.id===sid);if(!s||!files||!files.length)return;
+ const cur=D.hsimg.filter(x=>x.key==='su|'+sid&&x.data&&!x.gone).length;
+ let n=0;
+ for(const f of files){
+  if(cur+n>=20){alert('Mỗi ca mổ tối đa 20 ảnh.');break}
+  if(!f.type||!f.type.startsWith('image/'))continue;
+  const u=await shrink(f);
+  await put('hsimg',{pid:s.pid||'',sid,key:'su|'+sid,data:u,by:me,at:Date.now()},'Ảnh ca mổ: '+s.name);
+  n++;
+ }
+ if(n)toast('Đã lưu '+n+' ảnh cho ca mổ '+s.name);
+}
+function suPickImg(sid,cam){
+ const i=document.createElement('input');i.type='file';i.accept='image/*';
+ if(cam)i.capture='environment';else i.multiple=true;
+ i.onchange=()=>{suAddFiles(sid,Array.from(i.files||[]))};
+ i.click();
+}
+async function suPasteImg(sid){
+ if(navigator.clipboard&&navigator.clipboard.read){
+  try{
+   const items=await navigator.clipboard.read(),files=[];
+   for(const it of items){for(const t of it.types){if(t.startsWith('image/'))files.push(await it.getType(t))}}
+   if(files.length)return suAddFiles(sid,files);
+  }catch(e){}
+ }
+ hsPaste=ev=>{
+  const fs=[...(ev.clipboardData&&ev.clipboardData.items||[])].filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);
+  if(fs.length){ev.preventDefault();hsPaste=null;suAddFiles(sid,fs)}
+ };
+ toast('Nhấn Ctrl+V ngay để dán ảnh vào ca mổ này');
+}
+function suZoomImg(id){
+ const x=D.hsimg.find(z=>z.id===id);if(!x||!x.data)return;
+ const d=$('#dg');d.innerHTML=`<div class="bx" style="width:min(760px,100%);text-align:center"><img src="${x.data}" style="max-width:100%;max-height:76vh;border-radius:10px"><div class="mut" style="margin-top:6px;font-size:12px">${x.by?esc(x.by)+' · ':''}${x.at?tm(x.at):''} · Tự xóa khi bệnh nhân ra viện</div><div class="tools" style="margin-top:10px"><span class="sp"></span><button type="button" class="b" onclick="$('#dg').classList.remove('o');$('#dg').innerHTML=''">Đóng</button></div></div>`;d.classList.add('o');
+}
+async function suDelImg(id){
+ if(await ask('Xóa ảnh này khỏi ca mổ?',{ok:'Xóa',danger:true})){await rmDoc('hsimg',id);if(!db)render()}
+}
+function suImgBar(s){
+ const imgs=D.hsimg.filter(x=>x.key==='su|'+s.id&&x.data&&!x.gone);
+ const canUp=can('suw')||role==='admin'||role==='gm'||role==='head'||role==='doctor'||role==='nurse';
+ return `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--bd)">
+  ${imgs.length?`<div class="ims" style="margin-bottom:6px">${imgs.map(x=>`<span class="im"><img src="${x.data}" class="th" onclick="suZoomImg('${x.id}')" alt="Ảnh ca mổ" style="cursor:pointer"><button type="button" class="x" onclick="suDelImg('${x.id}')" aria-label="Xóa ảnh">×</button></span>`).join('')}</div>`:''}
+  ${canUp?`<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+   <button type="button" class="b" style="padding:3px 8px;min-height:0;font-size:11.5px" onclick="suPasteImg('${s.id}')">📋 Dán ảnh</button>
+   <button type="button" class="b" style="padding:3px 8px;min-height:0;font-size:11.5px" onclick="suPickImg('${s.id}',false)">🖼️ Chọn ảnh</button>
+   <button type="button" class="b" style="padding:3px 8px;min-height:0;font-size:11.5px" onclick="suPickImg('${s.id}',true)">📸 Chụp ảnh</button>
+  </div>`:''}
+ </div>`;
+}
+
 function gmBoardHtml(){
  const d=gmDay||TODAY,L=live('surgeries').filter(s=>s.date===d&&!hoan(s)).sort((a,b)=>(toMin(a.gmTime)||9999)-(toMin(b.gmTime)||9999)||exOrd(a,b));
  const cf=gmConflicts(d),canGm=role==='admin'||role==='gm'||role==='head'||can('suw');
@@ -2503,7 +2728,7 @@ function gmBoardHtml(){
    <div style="font-size:12px" class="mut">GM: ${esc(s.gmDoc||'—')} · Phụ mê: ${esc(s.gmAsst||'—')} · DC: ${esc(s.gmScrub||'—')} · CN: ${esc(s.gmCirc||'—')}</div>
    ${eq.length?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px">${eq.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div>`:''}
    ${v.errs.map(e=>`<div class="gm-warn" style="margin:4px 0 0;padding:6px 8px">⚠️ ${esc(e.msg)}${e.sug?`<div class="gm-sug"><span>💡 Gợi ý: ${esc(e.sug.label)}</span>${canGm?`<button type="button" class="b p" style="padding:3px 8px;min-height:0;font-size:11.5px" onclick="gmApplySug('${s.id}','${encodeURIComponent(JSON.stringify(e.sug))}')">Áp dụng</button>`:''}</div>`:''}</div>`).join('')}
-   ${canGm?`<div class="tools" style="margin-top:4px"><span class="sp"></span><button type="button" class="b" style="padding:4px 10px;min-height:0;font-size:12px" onclick="gmEditForm('${s.id}')">Xếp phòng / Thiết bị</button></div>`:''}
+   ${suImgBar(s)}${canGm?`<div class="tools" style="margin-top:4px"><span class="sp"></span><button type="button" class="b" style="padding:4px 10px;min-height:0;font-size:12px" onclick="gmEditForm('${s.id}')">Xếp phòng / Thiết bị</button></div>`:''}
   </div>`;
  };
  const un=L.filter(s=>!GM_ROOMS.includes(s.gmRoom));
@@ -2521,4 +2746,25 @@ function gmBoardHtml(){
 function render(keep){if(!curId)return;purgeAll();if(!okView(view)){view=['ov','pt','bd','su','ho','rv','ar','ms','nt','tk','tl','dt','bn','rd','au','us','sto'].find(okView)||'';if(!view){$('#nav').innerHTML='';$('#main').innerHTML='<div class="card empty">Tài khoản chưa được cấp quyền thao tác. Hãy liên hệ Admin.</div>';return}}nav();toastNew();const f=document.activeElement&&document.activeElement.id==='q',pos=f?document.activeElement.selectionStart:0;const ae=document.activeElement,sv=[...document.querySelectorAll('.oin')].map(i=>{let a=null,z=null;try{a=i.selectionStart;z=i.selectionEnd}catch(x){}return[i.id,i.value,i===ae,a,z]});$('#main').innerHTML=V[view]();vtAnim();bdAnim();rdSync();sv.forEach(([id,v,fc,a,z])=>{const e=document.getElementById(id);if(e){e.value=v;if(fc){e.focus();if(a!=null)try{e.setSelectionRange(a,z)}catch(x){}}}});if(f){const e=$('#q');if(e){e.focus();e.setSelectionRange(pos,pos)}}}
 init();
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>
+(function(){
+ function applyTh(t){
+  if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}
+  else{document.documentElement.removeAttribute('data-theme');}
+  var b=document.getElementById('thbt');
+  if(b){
+   var isD=t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+   b.textContent=isD?'Tối':'Sáng';
+  }
+ }
+ window.toggleTheme=function(){
+  var cur=document.documentElement.getAttribute('data-theme');
+  var sysD=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var next=(cur==='dark'||(!cur&&sysD))?'light':'dark';
+  try{localStorage.setItem('kn_theme',next);}catch(e){}
+  applyTh(next);
+ };
+ try{applyTh(localStorage.getItem('kn_theme')||'');}catch(e){applyTh('');}
+})();
+</script>
 </body></html>
