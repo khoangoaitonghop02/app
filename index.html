@@ -31,7 +31,7 @@ button.b{cursor:pointer}button.p{background:var(--pri);color:#fff;border-color:v
 .bed{border:1px solid var(--bd);border-radius:8px;padding:6px;font-size:12px;min-height:56px;cursor:pointer}.bed.f{background:#d9f5ea;color:#0a6e4a}.bed.u{background:#fde7ec;color:#7a0f27}.bed b{display:block}
 .tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--bd)}.tag.ok{background:#d9f5ea;color:#0a6e4a}.tag.bad{background:#fde7ec;color:#7a0f27}.tag.w{background:#fff4d1;color:#6b4a00}
 .mut{color:var(--mut)}.empty{text-align:center;color:var(--mut);padding:24px}
-#md{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:20;padding:12px}#md.o{display:flex}
+#md{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:120;padding:12px}#md.o{display:flex}
 #md form,#md .bx{background:var(--card);border-radius:12px;padding:16px;width:min(640px,100%);max-height:90vh;overflow:auto}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.fg .w{grid-column:1/-1}@media(max-width:560px){.fg{display:block}}.sug{position:absolute;left:0;right:0;z-index:3;border:1px solid var(--bd);border-radius:8px;max-height:190px;overflow:auto;background:var(--card);box-shadow:0 6px 16px #0003}.sug div{padding:7px 10px;cursor:pointer}.sug div.h{background:color-mix(in srgb,var(--pri) 18%,transparent)}.old{background:#fff4d1;color:#4a3300;border-radius:8px;padding:8px 10px;margin:8px 0}.old button{margin:6px 0 0 0;display:block}
 #md label{display:block;margin:8px 0 2px;font-size:12px;color:var(--mut)}#md input,#md select,#md textarea{width:100%}
@@ -61,7 +61,7 @@ button.p{background:linear-gradient(180deg,var(--pri),#164f96)}
 .it.e{border-color:#e11d48;background:#fde7ec;color:#7a0f27}.it.e i{background:#e11d48;border-color:#e11d48}
 .it.f{border-color:#0f9d6b;background:#d9f5ea;color:#0a6e4a}.it.f i{background:#0f9d6b;border-color:#0f9d6b}
 .k{cursor:pointer}.k:hover{box-shadow:0 2px 10px #0f1f3526}
-#dg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:60;padding:12px}#dg.o{display:flex}#dg .bx{background:var(--card);border-radius:12px;padding:16px;width:min(420px,100%)}#dg input{width:100%}
+#dg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:140;padding:12px}#dg.o{display:flex}#dg .bx{background:var(--card);border-radius:12px;padding:16px;width:min(420px,100%)}#dg input{width:100%}
 .b.dng{background:#e11d48;color:#fff;border-color:#e11d48}
 .pl{display:inline-flex;align-items:center;gap:3px;color:#fff;border-radius:99px;padding:0 7px;font-size:11px;font-weight:600;margin-left:3px;vertical-align:1px}
 .bed.u2{background:#fff4d1;color:#6b4a00}.bp{padding:2px 0;cursor:pointer;border-top:1px dashed #0003}.bp:first-of-type{border-top:0}.bed b{display:block}
@@ -398,6 +398,24 @@ body.rdlock{overflow:hidden}
 .eq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;max-height:240px;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:8px;background:color-mix(in srgb,var(--bd) 12%,transparent)}
 .eq-it{display:flex;align-items:flex-start;gap:7px;font-size:12.5px;padding:5px 7px;border-radius:7px;cursor:pointer;background:var(--card);border:1px solid var(--bd)}
 .eq-it input{width:auto;margin-top:2px}
+
+/* Fix giường trống xếp ngang gọn gàng */
+#fb.chips,#pq_fb.chips,.fg .chips{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;margin-top:6px!important}
+#fb.chips .chip,#pq_fb.chips .chip{min-width:34px;text-align:center;margin:0}
+/* TBYT autocomplete picker */
+.eq-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.eq-tag{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--pri) 12%,var(--card));border:1px solid color-mix(in srgb,var(--pri) 35%,var(--bd));color:var(--pri);padding:4px 9px;border-radius:8px;font-size:12.5px;font-weight:600}
+.eq-tag button{border:0;background:none;color:#e11d48;cursor:pointer;font-weight:800;font-size:14px;padding:0 2px;line-height:1}
+.eq-ac{position:relative}
+.eq-drop{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--card);border:1px solid var(--bd);border-radius:10px;max-height:210px;overflow:auto;box-shadow:0 10px 26px rgba(15,31,53,.16);margin-top:4px}
+.eq-opt{padding:8px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid color-mix(in srgb,var(--bd) 55%,transparent);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.eq-opt:last-child{border-bottom:0}
+.eq-opt:hover{background:color-mix(in srgb,var(--pri) 10%,transparent)}
+@media(max-width:760px){
+ #md .bx,#md form{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+ #md form>.tools:last-child{position:sticky;bottom:-16px;background:var(--card);padding:10px 0 calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);margin-top:12px;z-index:5}
+}
+
 /* Mobile Bottom Nav & Drawer */
 #mnav{display:none}
 #mdraw{display:none}
@@ -2429,15 +2447,45 @@ function gmEditForm(id){
     <div><label>Chạy ngoài</label>${sel('gmCirc',st.circ,s.gmCirc)}</div>
    </div>
   </div>
-  <div style="margin-top:10px"><label>Thiết bị y tế sử dụng (tích chọn để tránh trùng TBYT)</label>
-   <div class="eq-grid">${GM_EQ.map(e=>`<label class="eq-it"><input type="checkbox" name="eq" value="${esc(e)}" ${eqSet.has(e)?'checked':''}><span>${esc(e)}</span></label>`).join('')}</div>
+  <div style="margin-top:10px"><label>Thiết bị y tế sử dụng (gõ tên để chọn nhanh nhiều thiết bị)</label>
+   <div id="eq_tags" class="eq-tags"></div>
+   <div class="eq-ac">
+    <div style="display:flex;gap:6px">
+     <input id="eq_inp" autocomplete="off" placeholder="Gõ tên TBYT (vd: dao mổ, nội soi, máy gây mê, vitapia...)" style="flex:1">
+     <button type="button" class="b" id="eq_all_btn" style="white-space:nowrap">Danh sách</button>
+    </div>
+    <div id="eq_drop" class="eq-drop" hidden></div>
+   </div>
   </div>
   ${btns}</form>`);
- const f=$('#f');
+ const f=$('#f'),selEq=[...eqSet];
+ const drawEqTags=()=>{
+  $('#eq_tags').innerHTML=selEq.length
+   ?selEq.map((e,i)=>`<span class="eq-tag"><span>${esc(e)}</span><button type="button" onclick="window._eqRm(${i})" aria-label="Bỏ chọn">×</button></span>`).join('')
+   :'<span class="mut" style="font-size:12px">Chưa chọn thiết bị nào. Gõ vào ô bên dưới để thêm.</span>';
+ };
+ const drawEqDrop=(showAll)=>{
+  const q=nz($('#eq_inp').value),dr=$('#eq_drop');
+  const pool=GM_EQ.filter(x=>!selEq.includes(x)&&(showAll||!q||nz(x).includes(q)));
+  if(!pool.length){dr.innerHTML='<div class="mut" style="padding:10px;font-size:12.5px">Không còn thiết bị phù hợp.</div>';dr.hidden=false;return}
+  dr.innerHTML=pool.map(x=>`<div class="eq-opt" data-eq="${esc(x)}"><span>${esc(x)}</span><span class="tag fx">+ Chọn</span></div>`).join('');
+  dr.hidden=false;
+ };
+ window._eqRm=i=>{selEq.splice(i,1);drawEqTags();dirty=true};
+ drawEqTags();
+ $('#eq_inp').onfocus=()=>drawEqDrop(true);
+ $('#eq_inp').oninput=()=>drawEqDrop(false);
+ $('#eq_all_btn').onclick=()=>{const dr=$('#eq_drop');if(dr.hidden)drawEqDrop(true);else dr.hidden=true};
+ $('#eq_drop').onmousedown=e=>{
+  const opt=e.target.closest('[data-eq]');if(!opt)return;e.preventDefault();
+  const v=opt.dataset.eq;if(!selEq.includes(v))selEq.push(v);
+  $('#eq_inp').value='';drawEqTags();drawEqDrop(false);dirty=true;
+ };
+ $('#eq_inp').onblur=()=>setTimeout(()=>{$('#eq_drop').hidden=true},180);
  f.onsubmit=async e=>{
   e.preventDefault();const fd0=new FormData(f),o={...s};
   ['gmRoom','gmTime','opTime','endTime','lead','assist1','assist2','gmDoc','gmAsst','gmScrub','gmCirc'].forEach(k=>{o[k]=fd0.get(k)||''});
-  o.gmEq=fd0.getAll('eq');
+  o.gmEq=selEq.slice();
   await put('surgeries',o,'Cập nhật điều phối GMHS');closeM();
  };
 }
@@ -2449,7 +2497,7 @@ function gmBoardHtml(){
   const v=cf.get(s.id)||{errs:[]},hasErr=v.errs.length>0,st=s.status==='Đã mổ'?'Đã mổ xong':(s.status||'Chờ mổ');
   const eq=(Array.isArray(s.gmEq)?s.gmEq:[]);
   return `<div class="gm-case ${hasErr?'err':''}" style="--st:${SO_COL[st]||'#1a5fb4'}">
-   <div class="tools"><b>${esc(s.name)}</b><span class="sp"></span><span class="tag" style="background:${SO_COL[st]||'#1a5fb4'};color:#fff">${esc(st)}</span></div>
+   <div class="tools"><b>${esc(s.name)}</b><span class="sp"></span>${canGm?`<select onchange="upd('surgeries','${s.id}',{status:this.value},'Đổi tình trạng mổ')" style="width:auto;padding:3px 8px;min-height:0;font-size:12px;font-weight:700;border-radius:8px;border:1.5px solid ${SO_COL[st]||'#1a5fb4'};color:${SO_COL[st]||'#1a5fb4'};background:var(--card)">${SO_LIST.map(o=>`<option value="${o}" ${st===o?'selected':''}>${o}</option>`).join('')}</select>`:`<span class="tag" style="background:${SO_COL[st]||'#1a5fb4'};color:#fff">${esc(st)}</span>`}</div>
    <div class="mut" style="font-size:12px">GM: <b>${esc(s.gmTime||'--:--')}</b> · PT: <b>${esc(s.opTime||'--:--')}</b> · KT: <b>${esc(s.endTime||'--:--')}</b></div>
    <div style="font-size:12.5px">PTV: <b>${esc(s.lead||'Chưa phân')}</b>${s.assist1||s.assist2?' · Phụ: '+esc([s.assist1,s.assist2].filter(Boolean).join(', ')):''}</div>
    <div style="font-size:12px" class="mut">GM: ${esc(s.gmDoc||'—')} · Phụ mê: ${esc(s.gmAsst||'—')} · DC: ${esc(s.gmScrub||'—')} · CN: ${esc(s.gmCirc||'—')}</div>
