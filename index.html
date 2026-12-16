@@ -614,6 +614,25 @@ main.vt .grid>*{animation:vpopSmooth .44s cubic-bezier(.22,1,.36,1) both!importa
 /* Theme Toggle Button */
 #thb{--hc:var(--pri);padding:6px 10px}
 
+
+/* === BẢNG BỆNH NHÂN HÀI HÒA & GUIDELINE Y KHOA === */
+.pt-code{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.01em}
+.pt-date{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-rm{display:inline-flex;align-items:center;justify-content:center;min-width:28px;padding:2px 8px;border-radius:7px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--pri) 12%,transparent);color:var(--pri);white-space:nowrap}
+.pt-rm.yc{background:#f3e8ff;color:#7e22ce}
+:root[data-theme="dark"] .pt-rm.yc{background:rgba(168,85,247,.2);color:#d8b4fe}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pt-rm.yc{background:rgba(168,85,247,.2);color:#d8b4fe}}
+.pt-bd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;padding:2px 8px;border-radius:7px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--bd) 55%,transparent);color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-acts{display:grid;grid-template-columns:auto auto;gap:2px 6px;justify-content:end;white-space:nowrap}
+.pt-acts .l{padding:2px 4px;font-size:12.5px}
+.gl-wrap{display:flex;flex-direction:column;gap:10px}
+.gl-card{border:1px solid var(--bd);border-left:4px solid var(--pri);border-radius:12px;padding:12px 14px;background:var(--card);transition:transform .2s ease,box-shadow .2s ease}
+.gl-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(11,36,41,.08)}
+.gl-card h3{margin:0 0 4px;font-size:15px;color:var(--tx);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gl-src{font-size:11.5px;color:var(--pri);font-weight:700;background:color-mix(in srgb,var(--pri) 12%,transparent);padding:2px 8px;border-radius:99px}
+.gl-card ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55}
+.gl-card li{margin-bottom:3px}
+
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
 <header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
@@ -666,6 +685,7 @@ const ld=()=>{const d=new Date(),z=v=>String(v).padStart(2,'0');return d.getFull
 const rg=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);const ROOMS={"Khu điều trị Nữ":rg(1,20),"Khu điều trị Nam":rg(21,50),"Phòng YC":rg(51,59)};
 const RK={'Khu điều trị Nữ':'nu','Khu điều trị Nam':'nam','Phòng YC':'yc'},RKN={nu:'Phòng nữ',nam:'Phòng nam',chung:'Phòng thường (không phân giới)',yc:'Phòng yêu cầu'};
 const kindOf=r=>RK[r]||'chung',roomsOf=k=>Object.keys(ROOMS).filter(r=>kindOf(r)===k),defRoom=sx=>roomsOf(sx==='Nữ'?'nu':'nam')[0]||Object.keys(ROOMS)[0];
+const shortRoom=r=>{if(!r)return '';const t=String(r).trim();let m=t.match(/yêu\s*cầu\s*(\d+)/i)||t.match(/^yc\s*(\d+)$/i);if(m)return 'YC'+m[1];m=t.match(/số\s*(\d+)/i)||t.match(/^phòng\s*(\d+)$/i);if(m)return m[1];if(t==='Phòng YC')return 'YC';if(t==='Khu điều trị Nữ')return 'Nữ';if(t==='Khu điều trị Nam')return 'Nam';return t.replace(/^(Khu điều trị(\s*số)?|Phòng)\s*/i,'').trim()||t};
 const D={patients:[],surgeries:[],handovers:[],audit:[],wards:[],users:[],hsimg:[],notes:[],sorders:[],msgs:[],drugs:[],cfg:[],duty:[],rorders:[]};let db=null,view='ov',q='',sd='main',sv='card',rd=TODAY,hdt=TODAY,tp='month',tc='prev',hk='bs',tid='',tv={},tq='';
 let role='',me='';
 
@@ -891,7 +911,7 @@ const lgE=$('#lg'),lnE=$('#ln');
 lgE.innerHTML=Object.entries(GR).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 const fillN=()=>{const r=lgE.value,L=ACCS().filter(a=>a.role===r&&!a.off&&a.prov),cur=lnE.value;$('#lnw').hidden=L.length<=1&&(r==='admin'||r==='head'||r==='gm');lnE.innerHTML=L.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');if(L.some(a=>a.id===cur))lnE.value=cur};
 
-lgE.onchange=()=>{fillN();$('#lm').textContent=''};lnE.onchange=()=>{$('#lm').textContent=''};fillN();
+lgE.onchange=()=>{fillN();$('#lm').textContent=''};lnE.onchange=()=>{$('#lm').textContent='';if($('#lp'))$('#lp').value=''};fillN();
 const selAcc=()=>{const L=ACCS().filter(a=>a.role===lgE.value&&!a.off&&a.prov);return L.find(a=>a.id===lnE.value)||L[0]};
 
 const warn=s=>{$('#lm').textContent=s;const c=$('.lkf');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')};
@@ -903,31 +923,41 @@ async function doLogin(){const a=selAcc();if(!a)return warn('Nhóm này chưa c�
  const pw=$('#lp').value;if(!pw)return warn('Vui lòng nhập mật khẩu.');
  const fr=await fbLogin(a,pw);if(fr==='ok')delete tries[a.id];else if(fr!=='bad')warn(fr);
  else{t.n++;if(t.n>=5){t.u=Date.now()+60000;t.n=0;warn('Sai mật khẩu 5 lần. Tài khoản tạm khóa 60 giây.')}else warn('Sai mật khẩu. Còn '+(5-t.n)+' lần thử.');tries[a.id]=t;$('#lp').select()}}
-function saveRemAcc(a){
+const isMobLogin=()=>((window.matchMedia&&window.matchMedia('(max-width:760px)').matches)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||''));
+function updRemLbl(){const lb=document.querySelector('#lrem + span');if(lb)lb.textContent=isMobLogin()?'Ghi nhớ tài khoản & mật khẩu cho lần đăng nhập sau':'Ghi nhớ tài khoản (không lưu mật khẩu trên máy tính)'}
+function saveRemAcc(a,pw){
  try{
   const cb=$('#lrem');
-  if(cb&&cb.checked){localStorage.setItem('kn_rem','1');localStorage.setItem('kn_last_acc',JSON.stringify({id:a.id,role:a.role,name:a.name}))}
-  else{localStorage.removeItem('kn_rem');localStorage.removeItem('kn_last_acc')}
+  if(cb&&cb.checked){
+   const rec={id:a.id,role:a.role,name:a.name};
+   if(isMobLogin()&&pw)rec.pw=btoa(unescape(encodeURIComponent(pw)));
+   localStorage.setItem('kn_rem','1');localStorage.setItem('kn_last_acc',JSON.stringify(rec));
+  }else{localStorage.removeItem('kn_rem');localStorage.removeItem('kn_last_acc')}
  }catch(e){}
 }
 function applyRemAcc(){
+ updRemLbl();
  try{
-  const rem=localStorage.getItem('kn_rem')==='1',raw=localStorage.getItem('kn_last_acc'),cb=$('#lrem'),tg=$('#lrem_tag');
+  const rem=localStorage.getItem('kn_rem')==='1',raw=localStorage.getItem('kn_last_acc'),cb=$('#lrem'),tg=$('#lrem_tag'),lp=$('#lp');
   if(cb)cb.checked=rem;
   if(rem&&raw){
    const o=JSON.parse(raw);
    if(o&&o.role&&[...lgE.options].some(x=>x.value===o.role)){lgE.value=o.role;fillN()}
    if(o&&o.id&&[...lnE.options].some(x=>x.value===o.id)){lnE.value=o.id}
-   if(tg)tg.innerHTML=o&&o.name?`<span class="lrem-tag">Đã ghi nhớ: ${esc(o.name)}</span>`:'';
-  }else if(tg)tg.innerHTML='';
+   let hasPw=false;
+   if(isMobLogin()&&o&&o.pw&&lnE.value===o.id&&lp){
+    try{lp.value=decodeURIComponent(escape(atob(o.pw)));hasPw=true}catch(ex){lp.value=''}
+   }else if(!isMobLogin()&&lp){lp.value=''}
+   if(tg)tg.innerHTML=o&&o.name?`<span class="lrem-tag">Đã ghi nhớ: ${esc(o.name)}${hasPw?' (kèm mật khẩu)':''}</span>`:'';
+  }else{if(tg)tg.innerHTML='';if(lp)lp.value='';}
  }catch(e){}
 }
 if($('#lrem'))$('#lrem').onchange=e=>{
- if(!e.target.checked){try{localStorage.removeItem('kn_rem');localStorage.removeItem('kn_last_acc')}catch(x){}$('#lrem_tag').innerHTML=''}
+ if(!e.target.checked){try{localStorage.removeItem('kn_rem');localStorage.removeItem('kn_last_acc')}catch(x){}$('#lrem_tag').innerHTML='';if($('#lp'))$('#lp').value='';}
  else{try{localStorage.setItem('kn_rem','1')}catch(x){}}
 };
-function enter(a){saveRemAcc(a);curId=a.id;role=a.role;me=a.name;$('#lk').hidden=true;$('#lp').value='';$('#lm').textContent='';whoSet();['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=false});view='ov';sd='main';hk=role==='nurse'?'yl':'bs';idle=Date.now();loginAt=Date.now();render();log('Đăng nhập','');if(mustChange(a.id))pwForm(true)}
-function lockApp(){if(curId){log('Đăng xuất','');fbStop()}curId='';role='';me='';closeM();rdClose();$('#main').innerHTML='';$('#nav').innerHTML='';if($('#mnav'))$('#mnav').hidden=true;if($('#mdraw'))$('#mdraw').classList.remove('o');$('#lk').hidden=false;['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=true});$('#who').textContent=''}
+function enter(a){const _pw=$('#lp')?$('#lp').value:'';saveRemAcc(a,_pw);curId=a.id;role=a.role;me=a.name;$('#lk').hidden=true;$('#lp').value='';$('#lm').textContent='';whoSet();['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=false});view='ov';sd='main';hk=role==='nurse'?'yl':'bs';idle=Date.now();loginAt=Date.now();render();log('Đăng nhập','');if(mustChange(a.id))pwForm(true)}
+function lockApp(){if(curId){log('Đăng xuất','');fbStop()}curId='';role='';me='';closeM();rdClose();$('#main').innerHTML='';$('#nav').innerHTML='';if($('#mnav'))$('#mnav').hidden=true;if($('#mdraw'))$('#mdraw').classList.remove('o');$('#lk').hidden=false;['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=true});$('#who').textContent='';applyRemAcc()}
 ['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,()=>{idle=Date.now()}));
 setInterval(()=>{if(curId&&Date.now()-idle>9e5)lockApp()},30000);
 function pwForm(forced){
@@ -1173,13 +1203,135 @@ async function camScan(onCode){
    if(!c)try{c=await new Html5Qrcode('qrh').scanFile(f,false)}catch(x){}
    if(c){await stop();onCode(c)}else{m.textContent='Không đọc được mã vạch trong ảnh. Hãy chụp gần, rõ và đủ sáng hơn.';m.style.color='var(--bad)'}}}}
 const nn=x=>typeof x==='number'&&isFinite(x),fx=(a,d)=>Number(a).toFixed(d).replace('.',','),cnt=a=>a.filter(Boolean).length;
-const TLG=[['kid','Thận – Tiết niệu'],['inf','Nhiễm khuẩn – Hồi sức'],['gi','Gan mật – Tụy – Tiêu hóa'],['gen','Phẫu thuật chung']];
+let glQ='';
+const GL_DATA={
+ surg:[
+  {t:'Viêm ruột thừa cấp',src:'WSES Jerusalem 2020 / Update 2024',items:[
+   'Kết hợp thang điểm Alvarado / AIR để phân tầng nguy cơ; siêu âm là lựa chọn đầu tay, CT liều thấp khi chưa rõ.',
+   'Viêm ruột thừa chưa biến chứng: cắt ruột thừa nội soi là tiêu chuẩn vàng; điều trị kháng sinh đơn thuần có thể cân nhắc chọn lọc nhưng cần tư vấn nguy cơ tái phát.',
+   'Áp xe / đám quánh ruột thừa: dẫn lưu qua da + kháng sinh trước, cân nhắc cắt ruột thừa trì hoãn khi ổn định.'
+  ]},
+  {t:'Viêm túi mật cấp & Viêm đường mật cấp',src:'Tokyo Guidelines TG18',items:[
+   'Phân độ I (nhẹ), II (trung bình), III (nặng) dựa vào dấu hiệu tại chỗ, đáp ứng viêm và suy tạng.',
+   'Viêm túi mật độ I–II: cắt túi mật nội soi sớm (lý tưởng trong vòng 72 giờ kể từ khởi phát) nếu thể trạng cho phép.',
+   'Viêm đường mật cấp: khởi động kháng sinh sớm + hồi sức, giải áp đường mật cấp cứu (ERCP/PTBD) đặc biệt ở độ II–III.'
+  ]},
+  {t:'Tắc ruột non do dính',src:'WSES Bologna Guideline',items:[
+   'Đánh giá ngay dấu hiệu thiếu máu ruột / thắt nghẹt (đau dữ dội liên tục, sốt, mạch nhanh, toan chuyển hóa, dịch ổ bụng trên CT).',
+   'Không có dấu hiệu thắt nghẹt: điều trị bảo tồn (nhịn ăn, đặt sonde dạ dày giải áp, bù dịch điện giải) trong 48–72 giờ; cân nhắc thuốc cản quang tan trong nước (Gastrografin) vừa chẩn đoán vừa hỗ trợ thông ruột.',
+   'Chỉ định mổ cấp cứu ngay khi nghi hoại tử, thủng ruột hoặc thất bại bảo tồn sau 72 giờ.'
+  ]},
+  {t:'Sỏi tiết niệu (Thận – Niệu quản)',src:'EAU Urolithiasis 2024–2025',items:[
+   'Sỏi có nhiễm khuẩn tiết niệu tắc nghẽn / thận ứ mủ: dẫn lưu khẩn cấp bằng sonde JJ hoặc mở thận ra da trước, KHÔNG tán sỏi ngay trong đợt nhiễm khuẩn cấp.',
+   'Sỏi niệu quản < 5 mm không biến chứng: có thể điều trị nội khoa tống sỏi (chẹn alpha như Tamsulosin) kèm giảm đau NSAID.',
+   'Sỏi > 10 mm hoặc tắc nghẽn kéo dài / thất bại nội khoa: nội soi tán sỏi Laser (URS/RIRS) hoặc tán sỏi qua da (PCNL) tùy vị trí và kích thước.'
+  ]},
+  {t:'Dự phòng huyết khối tĩnh mạch sau mổ (VTE)',src:'ACCP / Caprini RAM',items:[
+   'Đánh giá điểm Caprini cho mọi bệnh nhân phẫu thuật nội trú.',
+   'Caprini 3–4đ: dự phòng bằng LMWH/UFH + tất áp lực; Caprini ≥ 5đ: kết hợp thuốc + cơ học, đại phẫu ung thư bụng-chậu cân nhắc kéo dài 28 ngày sau xuất viện.'
+  ]}
+ ],
+ med:[
+  {t:'Nhiễm khuẩn huyết & Sốc nhiễm khuẩn (Sepsis-3)',src:'Surviving Sepsis Campaign 2021',items:[
+   'Sàng lọc bằng SOFA (tăng ≥ 2 điểm) / SIRS; không dùng qSOFA đơn độc để loại trừ sepsis.',
+   'Gói 1 giờ: đo Lactate máu, cấy máu trước kháng sinh (không làm chậm kháng sinh), truyền kháng sinh phổ rộng đường TM trong vòng 1 giờ nếu sốc/nghi cao sepsis.',
+   'Hồi sức dịch tinh thể cân bằng (30 mL/kg nếu tụt HA hoặc Lactate ≥ 4 mmol/L); vận mạch đầu tay là Noradrenaline, mục tiêu MAP ≥ 65 mmHg.'
+  ]},
+  {t:'Bệnh thận mạn & Tổn thương thận cấp (CKD / AKI)',src:'KDIGO 2024',items:[
+   'Tính eGFR bằng công thức CKD-EPI 2021 (không dùng hệ số chủng tộc); phân tầng G1–G5 và A1–A3 (ACR).',
+   'Chẩn đoán AKI khi Creatinine tăng ≥ 26.5 µmol/L trong 48h, hoặc ≥ 1.5 lần nền trong 7 ngày, hoặc nước tiểu < 0.5 mL/kg/h trong ≥ 6h.',
+   'Tránh thuốc độc thận (NSAID, Aminoglycoside, thuốc cản quang không cần thiết) và hiệu chỉnh liều kháng sinh theo CrCl/eGFR.'
+  ]},
+  {t:'Rung nhĩ & Quản lý kháng đông chu phẫu',src:'ESC AF 2024',items:[
+   'Sử dụng thang điểm CHA₂DS₂-VA (bỏ điểm giới tính nữ): ≥ 2 điểm khuyến cáo kháng đông, 1 điểm nên cân nhắc.',
+   'Chu phẫu: phẫu thuật nguy cơ chảy máu thấp có thể tiếp tục hoặc ngưng ngắn DOAC 24h; nguy cơ chảy máu cao ngưng DOAC 48h trước mổ (hoặc lâu hơn nếu CrCl giảm).'
+  ]},
+  {t:'Xuất huyết tiêu hóa trên không do tăng áp cửa',src:'ESGE 2021 / ACG 2021',items:[
+   'Phân tầng sớm bằng thang điểm Glasgow–Blatchford (GBS): GBS 0–1 có thể cân nhắc xuất viện hẹn nội soi ngoại trú; GBS ≥ 2 cần nhập viện nội soi trong 24 giờ.',
+   'Truyền hồng cầu khối ngưỡng bảo tồn (Hb < 7 g/dL, hoặc < 8 g/dL nếu có bệnh mạch vành); dùng PPI đường tĩnh mạch và hội chẩn nội soi cầm máu.'
+  ]}
+ ]
+};
+function glPage(kind){
+ const q=glQ.trim().toLowerCase(),L=(GL_DATA[kind]||[]).filter(x=>!q||(x.t+' '+x.src+' '+x.items.join(' ')).toLowerCase().includes(q));
+ return `<div class="card"><div class="tools"><h2 style="margin:0">${kind==='surg'?'Guideline Ngoại khoa cập nhật':'Guideline Nội khoa phối hợp'}</h2><span class="sp"></span><input class="oin" placeholder="Lọc theo bệnh lý hoặc guideline..." value="${esc(glQ)}" oninput="glQ=this.value;render()"></div><div class="mut">Tóm tắt thực hành lâm sàng đối chiếu các hướng dẫn quốc tế mới nhất.</div></div>
+ <div class="gl-wrap">${L.map(x=>`<div class="gl-card"><h3>${esc(x.t)} <span class="gl-src">${esc(x.src)}</span></h3><ul>${x.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')||'<div class="card empty">Không tìm thấy guideline phù hợp.</div>'}</div>`;
+}
+
+const TLG=[['kid','Thận – Tiết niệu'],['inf','Nhiễm khuẩn – Hồi sức'],['gi','Gan mật – Tụy – Tiêu hóa'],['gen','Phẫu thuật chung'],['im','Nội khoa – Tim mạch – Hô hấp'],['gl','Guideline & Phác đồ mới']];
 const O6=[['','— chọn —'],['0','0 · Không lần nào'],['1','1 · Ít hơn 1/5 số lần'],['2','2 · Ít hơn một nửa số lần'],['3','3 · Khoảng một nửa số lần'],['4','4 · Hơn một nửa số lần'],['5','5 · Hầu như luôn luôn']];
 const ONOC=[['','— chọn —'],['0','0 · Không'],['1','1 · 1 lần'],['2','2 · 2 lần'],['3','3 · 3 lần'],['4','4 · 4 lần'],['5','5 · 5 lần trở lên']];
 const OQOL=[['','— không chọn —'],['0','0 · Rất hài lòng'],['1','1 · Hài lòng'],['2','2 · Nhìn chung hài lòng'],['3','3 · Nửa hài lòng, nửa không'],['4','4 · Nhìn chung không hài lòng'],['5','5 · Không vui'],['6','6 · Rất tệ']];
 const HMR=[[0,1,2],[0,1,2],[1,2,3],[2,3,3],[3,3,3],[3,3,3]],HMF=[['1 (nếu có CKD)','1','2'],['1 (nếu có CKD)','1','2'],['1','2','3'],['2','3','3'],['3','3','4 trở lên'],['4 trở lên','4 trở lên','4 trở lên']];
 const LV=['ok','w','o','bad'];
 const TL=[
+{id:'air',g:'gi',t:'Thang điểm AIR (Viêm ruột thừa cấp)',d:'Đánh giá xác suất viêm ruột thừa kết hợp triệu chứng lâm sàng, BC, %Neu và CRP',src:'Andersson 2008; WSES Jerusalem Guideline 2020/2024',
+ f:[{k:'vom',l:'Nôn / buồn nôn',t:'c'},{k:'rif',l:'Đau hố chậu phải',t:'c'},{k:'reb',l:'Phản ứng thành bụng / cảm ứng phúc mạc',t:'s',o:[['0','0 · Không'],['1','1 · Nhẹ'],['2','2 · Trung bình'],['3','3 · Rõ / co cứng']],w:1},{k:'tmp',l:'Sốt ≥ 38.5°C',t:'c'},{k:'wbc',l:'Bạch cầu (×10⁹/L)',t:'s',o:[['0','0 · < 10'],['1','1 · 10.0 – 14.9'],['2','2 · ≥ 15.0']]},{k:'neu',l:'Tỉ lệ bạch cầu trung tính',t:'s',o:[['0','0 · < 70%'],['1','1 · 70 – 84%'],['2','2 · ≥ 85%']]},{k:'crp',l:'CRP (mg/L)',t:'s',o:[['0','0 · < 10'],['1','1 · 10 – 49'],['2','2 · ≥ 50']],w:1}],
+ c:v=>{const p=(v.vom?1:0)+(v.rif?1:0)+(+v.reb||0)+(v.tmp?1:0)+(+v.wbc||0)+(+v.neu||0)+(+v.crp||0);const lv=p<=3?0:p<=8?1:3;
+  return{lv,m:`AIR: ${p} / 12 điểm`,sub:p<=3?'Nguy cơ thấp (≤ 3 điểm)':p<=8?'Nguy cơ trung bình (4 – 8 điểm)':'Nguy cơ cao (> 8 điểm)',
+   acts:p<=3?['Ít nghĩ viêm ruột thừa; theo dõi ngoại trú hoặc tìm nguyên nhân khác nếu triệu chứng không tăng.']:p<=8?['Cần siêu âm bụng hoặc CT-scan ổ bụng, theo dõi sát lâm sàng và xét nghiệm lại sau 6–12 giờ.']:['Xác suất viêm ruột thừa cao; hội chẩn phẫu thuật nội soi/mở sớm, chuẩn bị mổ.']}}},
+{id:'gbs',g:'gi',t:'Glasgow–Blatchford (Xuất huyết tiêu hóa trên)',d:'Phân tầng nguy cơ trước nội soi: chỉ định xuất viện, nhập viện nội soi hay can thiệp khẩn',src:'ESGE Guideline 2021; ACG Upper GI Bleeding 2021',
+ f:[{k:'sx',l:'Giới tính',t:'s',o:[['M','Nam'],['F','Nữ']]},{k:'hb',l:'Hemoglobin (g/dL)',t:'n',u:'g/dL'},{k:'ur',l:'Ure máu (mmol/L)',t:'n',u:'mmol/L'},{k:'sbp',l:'Huyết áp tâm thu (mmHg)',t:'n',u:'mmHg'},{k:'hr',l:'Mạch ≥ 100 lần/phút',t:'c'},{k:'mel',l:'Đi cầu phân đen',t:'c'},{k:'syn',l:'Ngất / choáng',t:'c'},{k:'hep',l:'Bệnh gan mạn / xơ gan',t:'c'},{k:'hf',l:'Suy tim',t:'c'}],
+ c:v=>{if(!nn(v.hb)||!nn(v.ur)||!nn(v.sbp))return{wait:'Nhập Hb, Ure và HATT để tính điểm.'};
+  const u=v.ur,ub=u<6.5?0:u<8?2:u<10?3:u<25?4:6;
+  const h=v.hb,hb=v.sx==='M'?(h>=13?0:h>=12?1:h>=10?3:6):(h>=12?0:h>=10?1:6);
+  const bp=v.sbp>=110?0:v.sbp>=100?1:v.sbp>=90?2:3;
+  const p=ub+hb+bp+(v.hr?1:0)+(v.mel?1:0)+(v.syn?2:0)+(v.hep?2:0)+(v.hf?2:0);
+  const lv=p<=1?0:p<=6?2:3;
+  return{lv,m:`GBS: ${p} / 23 điểm`,sub:p<=1?'Nguy cơ rất thấp (0 – 1 điểm)':p<=6?'Nguy cơ trung bình (2 – 6 điểm)':'Nguy cơ cao (≥ 7 điểm)',
+   rows:[['Ure',ub+' đ'],['Hb',hb+' đ'],['HATT',bp+' đ'],['Lâm sàng & bệnh nền',(p-ub-hb-bp)+' đ']],
+   acts:p<=1?['ESGE/ACG 2021: Có thể xem xét điều trị ngoại trú và hẹn nội soi tiêu hóa trên chủ động nếu không có yếu tố nguy cơ khác.']:p<=6?['Nhập viện theo dõi, hồi sức dịch/PPI đường tĩnh mạch và nội soi trong vòng 24 giờ.']:['Nguy cơ cao cần truyền máu, nội soi can thiệp hoặc phẫu thuật; hồi sức tích cực, chuẩn bị máu và nội soi sớm.']}}},
+{id:'cp',g:'gi',t:'Child–Pugh & MELD-Na (Bệnh gan / Tiền phẫu)',d:'Đánh giá chức năng gan xơ gan, tiên lượng phẫu thuật và điểm MELD-Na',src:'Child-Turcotte-Pugh; UNOS MELD-Na',
+ f:[{k:'bi',l:'Bilirubin toàn phần',t:'n',uk:'bu',uo:[['um','µmol/L'],['mg','mg/dL']],w:1},{k:'al',l:'Albumin máu',t:'n',uk:'au',uo:[['gl','g/L'],['gd','g/dL']],w:1},{k:'inr',l:'INR',t:'n'},{k:'asc',l:'Cổ trướng',t:'s',o:[['1','1 · Không'],['2','2 · Nhẹ / đáp ứng lợi tiểu'],['3','3 · Trung bình – nhiều']]},{k:'enc',l:'Bệnh não gan',t:'s',o:[['1','1 · Không'],['2','2 · Độ I–II'],['3','3 · Độ III–IV']],w:1},{h:'Tùy chọn tính thêm MELD-Na'},{k:'cr',l:'Creatinine (tùy chọn)',t:'n',uk:'cu',uo:[['um','µmol/L'],['mg','mg/dL']],w:1},{k:'na',l:'Natri máu (mmol/L)',t:'n',u:'mmol/L'}],
+ c:v=>{if(!nn(v.bi)||!nn(v.al)||!nn(v.inr))return{wait:'Nhập Bilirubin, Albumin và INR để tính Child–Pugh.'};
+  const bmg=v.bu==='um'?v.bi/17.1:v.bi,agd=v.au==='gl'?v.al/10:v.al;
+  const pb=bmg<2?1:bmg<=3?2:3,pa=agd>3.5?1:agd>=2.8?2:3,pi=v.inr<1.7?1:v.inr<=2.3?2:3;
+  const cp=pb+pa+pi+(+v.asc||1)+(+v.enc||1),cl=cp<=6?'A':cp<=9?'B':'C';
+  const rows=[['Bilirubin',pb+' đ'],['Albumin',pa+' đ'],['INR',pi+' đ'],['Cổ trướng & Não gan',((+v.asc||1)+(+v.enc||1))+' đ']];
+  let mtxt=`Child–Pugh ${cl} (${cp} điểm)`;
+  if(nn(v.cr)&&v.cr>0){
+   const cmg=Math.min(4,Math.max(1,v.cu==='um'?v.cr/88.4:v.cr)),b1=Math.max(1,bmg),i1=Math.max(1,v.inr);
+   let meld=Math.round(3.78*Math.log(b1)+11.2*Math.log(i1)+9.57*Math.log(cmg)+6.43);meld=Math.max(6,Math.min(40,meld));
+   rows.push(['MELD (UNOS)',meld+' điểm']);
+   if(nn(v.na)){const n1=Math.max(125,Math.min(137,v.na));let mna=Math.round(meld-n1-(0.025*meld*(140-n1))+140);mna=Math.max(6,Math.min(40,mna));rows.push(['MELD-Na',mna+' điểm']);mtxt+=` · MELD-Na ${mna}`;}
+  }
+  return{lv:cl==='A'?0:cl==='B'?2:3,m:mtxt,sub:cl==='A'?'Xơ gan còn bù (5–6 đ) · Nguy cơ phẫu thuật thấp':cl==='B'?'Suy giảm chức năng gan trung bình (7–9 đ)':'Xơ gan mất bù (10–15 đ) · Nguy cơ tử vong chu phẫu rất cao',rows,
+   acts:cl==='A'?['Có thể cân nhắc phẫu thuật nếu không có tăng áp lực tĩnh mạch cửa nặng.']:cl==='B'?['Nguy cơ biến chứng chu phẫu tăng; tối ưu hóa albumin, đông máu, cổ trướng trước mổ.']:['Chống chỉ định tương đối phẫu thuật chương trình; hội chẩn đa chuyên khoa nếu bắt buộc mổ cấp cứu.']}}},
+{id:'caprini',g:'gen',t:'Thang điểm Caprini (Dự phòng VTE chu phẫu)',d:'Phân tầng nguy cơ thuyên tắc huyết khối tĩnh mạch sau phẫu thuật và chọn phác đồ dự phòng',src:'Caprini VTE RAM 2013 / ACCP Chest Guidelines',
+ f:[{k:'age',l:'Tuổi',t:'s',o:[['0','0 · ≤ 40 tuổi'],['1','+1 · 41 – 60 tuổi'],['2','+2 · 61 – 74 tuổi'],['3','+3 · ≥ 75 tuổi']],w:1},{k:'sx',l:'Loại phẫu thuật dự kiến',t:'s',o:[['0','0 · Không phẫu thuật'],['1','+1 · Tiểu phẫu (< 45 phút)'],['2','+2 · Đại phẫu / Nội soi > 45 phút'],['5','+5 · Thay khớp lớn / gãy xương chậu-đùi']],w:1},{k:'mob',l:'Khả năng vận động',t:'s',o:[['0','0 · Đi lại bình thường'],['1','+1 · Nằm tại giường hiện tại'],['2','+2 · Nằm bất động > 72 giờ']],w:1},{k:'bmi',l:'+1 · BMI > 25 kg/m²',t:'c'},{k:'sw',l:'+1 · Phù chân hoặc giãn tĩnh mạch chi dưới',t:'c'},{k:'sep',l:'+1 · Nhiễm khuẩn huyết / Viêm phổi < 1 tháng',t:'c'},{k:'ibd',l:'+1 · Bệnh tim / phổi mạn / nhồi máu cơ tim / IBD',t:'c'},{k:'ca',l:'+2 · Ung thư (hiện tại hoặc tiền sử)',t:'c'},{k:'cvc',l:'+2 · Đặt catheter tĩnh mạch trung tâm / bó bột',t:'c'},{k:'vte',l:'+3 · Tiền sử DVT/PE hoặc gia đình huyết khối / tăng đông',t:'c'},{k:'str',l:'+5 · Đột quỵ / đa chấn thương / chấn thương tủy sống < 1 tháng',t:'c'}],
+ c:v=>{const p=(+v.age||0)+(+v.sx||0)+(+v.mob||0)+(v.bmi?1:0)+(v.sw?1:0)+(v.sep?1:0)+(v.ibd?1:0)+(v.ca?2:0)+(v.cvc?2:0)+(v.vte?3:0)+(v.str?5:0);
+  const lv=p<=1?0:p<=2?1:p<=4?2:3;
+  return{lv,m:`Caprini: ${p} điểm`,sub:p<=1?'Nguy cơ rất thấp (0–1 đ)':p===2?'Nguy cơ trung bình (2 đ)':p<=4?'Nguy cơ cao (3–4 đ)':p<=8?'Nguy cơ rất cao (5–8 đ)':'Nguy cơ cực cao (≥ 9 đ)',
+   acts:p<=1?['Vận động sớm sau mổ; không cần dự phòng thuốc hoặc cơ học.']:p===2?['Dự phòng cơ học (tất áp lực / bơm hơi ngắt quãng) và vận động sớm.']:p<=4?['Dự phòng bằng thuốc kháng đông (LMWH như Enoxaparin hoặc UFH) kết hợp cơ học nếu không chống chỉ định chảy máu.']:['Kết hợp LMWH + dự phòng cơ học suốt thời gian nằm viện; cân nhắc kéo dài 7–10 ngày (hoặc 28 ngày sau đại phẫu ung thư bụng-chậu).']}}},
+{id:'wells',g:'gen',t:'Thang điểm Wells (Huyết khối tĩnh mạch sâu - DVT)',d:'Đánh giá xác suất lâm sàng DVT chi dưới ở bệnh nhân nằm viện/sau mổ',src:'Wells PS et al. NEJM 2003',
+ f:[{k:'ca',l:'+1 · Ung thư đang điều trị hoặc trong 6 tháng qua',t:'c'},{k:'im',l:'+1 · Liệt, yếu chi dưới hoặc mới bó bột',t:'c'},{k:'bed',l:'+1 · Nằm giường > 3 ngày hoặc đại phẫu < 12 tuần',t:'c'},{k:'ten',l:'+1 · Đau dọc đường đi hệ tĩnh mạch sâu',t:'c'},{k:'leg',l:'+1 · Sưng toàn bộ một bên chân',t:'c'},{k:'calf',l:'+1 · Chu vi bắp chân sưng > 3 cm so với bên lành',t:'c'},{k:'ed',l:'+1 · Phù ấn lõm khu trú chân có triệu chứng',t:'c'},{k:'col',l:'+1 · Tuần hoàn bàng hệ tĩnh mạch nông (không phải giãn TM)',t:'c'},{k:'hx',l:'+1 · Tiền sử từng chẩn đoán DVT trước đây',t:'c'},{k:'alt',l:'-2 · Có chẩn đoán khác hợp lý ngang hoặc hơn DVT',t:'c'}],
+ c:v=>{const p=(v.ca?1:0)+(v.im?1:0)+(v.bed?1:0)+(v.ten?1:0)+(v.leg?1:0)+(v.calf?1:0)+(v.ed?1:0)+(v.col?1:0)+(v.hx?1:0)-(v.alt?2:0);
+  const lv=p<=0?0:p<=2?2:3;
+  return{lv,m:`Wells DVT: ${p} điểm`,sub:p<=0?'Nguy cơ thấp (≤ 0 điểm)':p<=2?'Nguy cơ trung bình (1–2 điểm)':'Nguy cơ cao (≥ 3 điểm)',
+   acts:p<=1?['Làm D-dimer: nếu âm tính có thể loại trừ DVT; nếu dương tính chỉ định siêu âm Doppler tĩnh mạch chi dưới.']:['Chỉ định siêu âm Doppler tĩnh mạch chi dưới ngay; cân nhắc khởi trị kháng đông nếu không có chống chỉ định khi siêu âm dương tính.']}}},
+{id:'curb65',g:'im',t:'CURB-65 (Đánh giá nặng Viêm phổi cộng đồng)',d:'Phân tầng tử vong 30 ngày và quyết định điều trị ngoại trú / nội trú / ICU',src:'Lim WS et al. Thorax 2003; NICE NG250; ATS/IDSA',
+ f:[{k:'c',l:'Lú lẫn mới xuất hiện (Confusion)',t:'c'},{k:'u',l:'Ure máu > 7 mmol/L (hoặc BUN > 19 mg/dL)',t:'c'},{k:'r',l:'Nhịp thở ≥ 30 lần/phút',t:'c'},{k:'b',l:'Huyết áp tâm thu < 90 hoặc tâm trương ≤ 60 mmHg',t:'c'},{k:'a',l:'Tuổi ≥ 65',t:'c'}],
+ c:v=>{const p=(v.c?1:0)+(v.u?1:0)+(v.r?1:0)+(v.b?1:0)+(v.a?1:0),mort=['0.7%','2.1%','9.2%','14.5%','40%','57%'][p];
+  const lv=p<=1?0:p===2?2:3;
+  return{lv,m:`CURB-65: ${p} / 5 điểm`,sub:`Ước tính tử vong 30 ngày: ~${mort}`,
+   acts:p<=1?['Nguy cơ thấp: có thể cân nhắc điều trị ngoại trú nếu SpO₂ ổn và không có bệnh nền nặng.']:p===2?['Nguy cơ trung bình: nhập viện theo dõi nội trú, cấy máu/đờm và dùng kháng sinh đường tĩnh mạch phù hợp.']:['Viêm phổi nặng: nhập viện điều trị tích cực, đánh giá tiêu chuẩn ICU và gói xử trí nhiễm khuẩn nặng.']}}},
+{id:'chadsva',g:'im',t:'CHA₂DS₂-VASc & CHA₂DS₂-VA (Rung nhĩ - ESC 2024)',d:'Đánh giá nguy cơ đột quỵ ở bệnh nhân rung nhĩ và chỉ định kháng đông đường uống',src:'ESC AF Guidelines 2024; ACC/AHA 2023',
+ f:[{k:'c',l:'+1 · Suy tim sung huyết / rối loạn chức năng thất trái',t:'c'},{k:'h',l:'+1 · Tăng huyết áp',t:'c'},{k:'age',l:'Nhóm tuổi',t:'s',o:[['0','0 · < 65 tuổi'],['1','+1 · 65 – 74 tuổi'],['2','+2 · ≥ 75 tuổi']],w:1},{k:'d',l:'+1 · Đái tháo đường',t:'c'},{k:'s',l:'+2 · Tiền sử Đột quỵ / TIA / Thuyên tắc mạch',t:'c'},{k:'v',l:'+1 · Bệnh mạch máu (NMCT cũ, bệnh ĐM ngoại biên, mảng xơ vữa ĐMC)',t:'c'},{k:'f',l:'+1 · Giới tính Nữ (tính trong CHA₂DS₂-VASc; ESC 2024 bỏ yếu tố giới)',t:'c'}],
+ c:v=>{const va=(v.c?1:0)+(v.h?1:0)+(+v.age||0)+(v.d?1:0)+(v.s?2:0)+(v.v?1:0),vasc=va+(v.f?1:0);
+  const lv=va===0?0:va===1?2:3;
+  return{lv,m:`CHA₂DS₂-VA: ${va} · VASc: ${vasc}`,sub:va===0?'Nguy cơ đột quỵ thấp (ESC 2024: 0 điểm)':va===1?'Nguy cơ trung bình (CHA₂DS₂-VA = 1)':'Nguy cơ cao (CHA₂DS₂-VA ≥ 2)',
+   rows:[['CHA₂DS₂-VA (ESC 2024)',va+' điểm'],['CHA₂DS₂-VASc (ACC/AHA)',vasc+' điểm']],
+   acts:va===0?['Không khuyến cáo kháng đông dài hạn.']:va===1?['ESC 2024: Nên cân nhắc khởi trị kháng đông đường uống (DOAC ưu tiên) sau khi đánh giá nguy cơ chảy máu.']:['ESC 2024: Khuyến cáo dùng kháng đông đường uống (DOAC ưu tiên hơn kháng vitamin K trừ van cơ học/hẹp hai lá vừa-nặng).']}}},
+{id:'elect',g:'inf',t:'Điện giải – Bù dịch – Bỏng (Na, Ca, Anion Gap, Parkland)',d:'Tính nhanh Na hiệu chỉnh, Ca hiệu chỉnh theo Albumin, Anion Gap và dịch truyền bỏng',src:'Katz (NEJM); Payne Albumin Correction; Parkland Burn Formula',
+ f:[{k:'mode',l:'Chọn công thức cần tính',t:'s',o:[['na','Natri hiệu chỉnh theo đường huyết'],['ca','Calci hiệu chỉnh theo Albumin'],['ag','Khoảng trống Anion (Anion Gap)'],['pk','Bù dịch bỏng Parkland (24h đầu)']],w:1},{h:'Nhập thông số theo công thức đã chọn'},{k:'v1',l:'Na⁺ (mmol/L) / Ca toàn phần (mmol/L) / Cân nặng bỏng (kg)',t:'n',w:1},{k:'v2',l:'Đường huyết (mmol/L) / Albumin (g/L) / Cl⁻ (mmol/L) / % Diện tích bỏng',t:'n',w:1},{k:'v3',l:'HCO₃⁻ (mmol/L) — chỉ dùng cho Anion Gap',t:'n',w:1}],
+ c:v=>{if(!nn(v.v1)||!nn(v.v2))return{wait:'Nhập hai giá trị đầu tiên để tính.'};
+  if(v.mode==='na'){const gmg=v.v2*18,nac=v.v1+0.016*(gmg-100);return{lv:nac<135||nac>145?2:0,m:`Na⁺ hiệu chỉnh: ${nac.toFixed(1)} mmol/L`,sub:`Đường huyết ${v.v2} mmol/L (~${gmg.toFixed(0)} mg/dL)`,acts:['Dùng giá trị Na hiệu chỉnh để phân loại hạ natri thực sự hay giả tạo do tăng đường huyết.']};}
+  if(v.mode==='ca'){const cac=v.v1+0.02*(40-v.v2);return{lv:cac<2.1||cac>2.6?2:0,m:`Ca²⁺ hiệu chỉnh: ${cac.toFixed(2)} mmol/L`,sub:`Albumin ${v.v2} g/L (tham chiếu bình thường 2.10 – 2.60 mmol/L)`,acts:['Nếu Albumin giảm nặng, nên kiểm tra thêm Calci ion hóa (iCa) nếu có điều kiện.']};}
+  if(v.mode==='ag'){if(!nn(v.v3))return{wait:'Nhập thêm HCO₃⁻ (mmol/L) để tính Anion Gap.'};const ag=v.v1-(v.v2+v.v3);return{lv:ag>14?3:ag>12?2:0,m:`Anion Gap: ${ag.toFixed(1)} mmol/L`,sub:ag>12?'Tăng Anion Gap (> 12 mmol/L)':'Anion Gap bình thường (8 – 12 mmol/L)',acts:ag>12?['Gợi ý toan chuyển hóa tăng AG (nhiễm toan ceton, toan lactic, suy thận, ngộ độc).']:['Nếu có toan chuyển hóa với AG bình thường: nghĩ mất HCO₃⁻ qua tiêu hóa hoặc thận.']};}
+  const tot=4*v.v1*v.v2,h8=tot/2;return{lv:v.v2>=20?3:1,m:`Tổng dịch 24h: ${Math.round(tot)} mL`,sub:`8 giờ đầu: ${Math.round(h8)} mL (${Math.round(h8/8)} mL/h) · 16 giờ sau: ${Math.round(h8)} mL (${Math.round(h8/16)} mL/h)`,acts:['Dùng Ringer Lactate; chỉnh tốc độ truyền theo nước tiểu mục tiêu (0.5 mL/kg/giờ ở người lớn).']};}},
+{id:'gl_surg',g:'gl',t:'Guideline Ngoại khoa tổng hợp (WSES / TG18 / EAU)',d:'Tóm tắt nhanh khuyến cáo mới nhất về Ruột thừa, Túi mật, Tắc ruột, Sỏi tiết niệu, VTE',src:'WSES 2020–2024; Tokyo Guidelines TG18; EAU 2024–2025',pg:()=>glPage('surg')},
+{id:'gl_med',g:'gl',t:'Guideline Nội khoa phối hợp (SSC / ESC / KDIGO / ESGE)',d:'Xử trí Sepsis-3, Suy thận KDIGO 2024, Kháng đông ESC 2024, XHTH trên ESGE 2021',src:'Surviving Sepsis 2021; KDIGO 2024; ESC 2024; ESGE 2021',pg:()=>glPage('med')},
+
 {id:'egfr',g:'kid',t:'Mức lọc cầu thận (eGFR)',d:'CKD-EPI 2021, giai đoạn G và nhóm nguy cơ KDIGO, Cockcroft–Gault',src:'CKD-EPI 2021 (Inker, NEJM 2021); KDIGO 2024 CKD Guideline',
  f:[{k:'sx',l:'Giới tính',t:'s',o:[['M','Nam'],['F','Nữ']]},{k:'age',l:'Tuổi',t:'n',u:'năm'},{k:'cr',l:'Creatinine huyết thanh',t:'n',uk:'cu',uo:[['um','µmol/L'],['mg','mg/dL']],w:1},{h:'Tùy chọn'},{k:'acr',l:'ACR nước tiểu (albumin/creatinine)',t:'n',uk:'au',uo:[['mgg','mg/g'],['mgm','mg/mmol']],w:1},{k:'wt',l:'Cân nặng',t:'n',u:'kg'},{k:'ht',l:'Chiều cao',t:'n',u:'cm'}],
  c:v=>{if(!nn(v.age)||!nn(v.cr))return{wait:'Nhập tuổi và creatinine để tính.'};if(v.age<18||v.age>120||v.cr<=0)return{wait:'Giá trị chưa hợp lệ (người lớn từ 18 tuổi).'};
@@ -2162,7 +2314,7 @@ ov(){const a=act(),al=alerts(),o10=al.filter(x=>x.d>10).length,avg=a.length?(a.r
  ${ovDuty()}
  <div class="card"><h2>Cảnh báo nằm lâu</h2>${tbl(['Họ tên','Giường','Chẩn đoán','BS ĐT','Số ngày'],al.map(x=>`<tr><td><button type="button" class="pt-link" onclick="ptQuick('${x.p.id}')">${esc(x.p.name)}</button> ${bdg(x.p)}</td><td>${esc(x.p.room)} - ${esc(x.p.bed)}</td><td>${esc(x.p.dx)}</td><td>${esc(x.p.doctor)}</td><td><span class="tag ${x.d>10?'bad blink':'w'}">${x.d} ngày</span></td></tr>`).join(''),'Không có cảnh báo.')}</div>`},
 pt(){const r=act().filter(m);return `<div class="card"><div class="tools"><h2 style="margin:0">Danh sách bệnh nhân</h2><span class="sp"></span>${srch()}<button type="button" class="b" onclick="ptPrint()">In DS</button><button type="button" class="b" onclick="ptWord()">Xuất Word</button>${can('ptw')?'<button class="b p" onclick="editP()">+ Thêm bệnh nhân</button>':''}</div>
- ${tbl(['Họ tên','Giới','Mã BA','Tuổi','Ngày vào','Ngày ĐT','Phòng / Giường','Chẩn đoán','BS ĐT','ĐD','SĐT / Địa chỉ',''],r.map(p=>{const d=days(p);return `<tr><td><button type="button" class="pt-link" onclick="ptQuick('${p.id}')">${esc(p.name)}</button> ${bdg(p)}${p.alst?'':'<span class="pl" style="background:#94a3b8" title="Chưa khai thác tiền sử dị ứng thuốc">Chưa hỏi dị ứng</span>'}</td><td>${esc(p.sex)}</td><td>${esc(p.code)}</td><td>${esc(p.age)}</td><td>${esc(p.admitDate)}</td><td><span class="tag ${d>10?'bad blink':d>7?'w':''}">${d}</span></td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.dx)}${dcd(p)?`<br><span class="tag w">Ra viện ${esc(dcd(p))}</span>`:''}</td><td>${esc(p.doctor)}</td><td>${esc(p.nurse)}</td><td>${esc(p.phone)}${ctBtns(p)}${p.zalo==='Dùng được Zalo'?' <span class="tag ok">Zalo</span>':p.zalo&&p.zalo!==ZS[0]?' <span class="tag bad">Zalo ✕</span>':''}<br><span class="mut">${esc(p.addr)}</span></td><td>${A('patients',p.id)}${can('ptw')?`<button class="l" onclick="allergyForm('${p.id}')">Dị ứng</button>`:''}${can('rv')?`<button class="l" onclick="dcForm('${p.id}')">Ra viện</button>`:''}</td></tr>`}).join(''),'Chưa có bệnh nhân.')}${legend()}</div>`},
+ ${tbl(['Họ tên','Giới','Mã BA','Tuổi','Ngày vào','Ngày ĐT','Phòng','Giường','Chẩn đoán','BS ĐT','ĐD','SĐT / Địa chỉ',''],r.map(p=>{const d=days(p),sr=shortRoom(p.room);return `<tr><td><button type="button" class="pt-link" onclick="ptQuick('${p.id}')">${esc(p.name)}</button> ${bdg(p)}${p.alst?'':'<span class="pl" style="background:#94a3b8" title="Chưa khai thác tiền sử dị ứng thuốc">Chưa hỏi dị ứng</span>'}</td><td style="white-space:nowrap">${esc(p.sex)}</td><td><span class="pt-code">${esc(p.code)}</span></td><td style="white-space:nowrap">${esc(p.age)}</td><td><span class="pt-date">${esc(p.admitDate)}</span></td><td style="text-align:center"><span class="tag ${d>10?'bad blink':d>7?'w':''}">${d}</span></td><td style="text-align:center"><span class="pt-rm ${sr.startsWith('YC')?'yc':''}" title="${esc(p.room)}">${esc(sr)}</span></td><td style="text-align:center"><span class="pt-bd">${esc(p.bed)}</span></td><td>${esc(p.dx)}${dcd(p)?`<br><span class="tag w">Ra viện ${esc(dcd(p))}</span>`:''}</td><td style="white-space:nowrap">${esc(p.doctor)}</td><td style="white-space:nowrap">${esc(p.nurse)}</td><td>${esc(p.phone)}${ctBtns(p)}${p.zalo==='Dùng được Zalo'?' <span class="tag ok">Zalo</span>':p.zalo&&p.zalo!==ZS[0]?' <span class="tag bad">Zalo ✕</span>':''}<br><span class="mut" style="font-size:12px">${esc(p.addr)}</span></td><td><div class="pt-acts">${A('patients',p.id)}${can('ptw')?`<button class="l" onclick="allergyForm('${p.id}')">Dị ứng</button>`:''}${can('rv')?`<button class="l" onclick="dcForm('${p.id}')">Ra viện</button>`:''}</div></td></tr>`}).join(''),'Chưa có bệnh nhân.')}${legend()}</div>`},
 
 dt(){const ed=can('dtw'),tabs=`<div class="chp" style="margin:0"><button type="button" class="${dtm==='w'?'on':''}" onclick="dtm='w';render()">Theo tuần</button><button type="button" class="${dtm==='m'?'on':''}" onclick="dtm='m';render()">Theo tháng</button></div>`;
  if(dtm==='m'){if(!dtm0)dtm0=dtYm(TODAY);const lo=dtYm(addD(TODAY,-dtBack())),hi=dtYm(addD(TODAY,92));if(dtm0<lo)dtm0=lo;if(dtm0>hi)dtm0=hi;
@@ -2309,7 +2461,7 @@ ms(){const L=mineMsg();
  return `<div class="card"><div class="tools"><h2 style="margin:0">Tin nhắn riêng</h2><span class="sp"></span><button class="b p" onclick="msgForm()">+ Soạn tin nhắn</button></div><div class="mut" style="margin-bottom:10px">Chỉ người gửi và người nhận thấy tin nhắn. Bàn giao bệnh nhân tự gửi tới người nhận. Bấm vào tin để xem chi tiết, bấm Xác nhận khi đã xem nội dung.${retMs('msgs')==null?'':' Tin nhắn tự động xóa sau '+retLbl('msgs')+'.'}</div>
  ${L.map(m=>{const inb=m.tid===curId;return `<div class="msg ${inb&&!m.ack?'nw':''}" onclick="msgOpen('${m.id}')"><div class="tools"><span class="tag ${inb?'fx':''}">${inb?'Đến từ':'Gửi cho'}</span><b>${esc(inb?m.fname:m.tname)}</b>${m.kind==='handover'?`<span class="tag w">${m.hk==='yl'?'Bàn giao y lệnh':'Bàn giao'}</span>`:''}<span class="sp"></span>${m.ack?`<span class="tag ok">Đã xem ${tm(m.ackAt)}</span>`:inb?'<span class="tag bad blink">Chưa xác nhận</span>':'<span class="tag">Chưa xem</span>'}<span class="mut">${tm(m.at)}${msLeft(m)}</span></div><div style="margin-top:4px"><b>${esc(m.title||'')}</b></div><div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((m.body||'').replace(/\s+/g,' '))}</div></div>`}).join('')||'<div class="empty">Chưa có tin nhắn.</div>'}</div>`},
 
-tl(){if(!tid){const q=tq.trim().toLowerCase(),L=TL.filter(t=>!q||(t.t+' '+t.d).toLowerCase().includes(q));
+tl(){if(!tid){const q=tq.trim().toLowerCase(),L=TL.filter(t=>!q||(t.t+' '+t.d+' '+(t.src||'')).toLowerCase().includes(q));
   return `<div class="card"><div class="tools"><h2 style="margin:0">Tiện ích y khoa</h2><span class="sp"></span><input id="tlq" class="oin" placeholder="Tìm công cụ..." value="${esc(tq)}" oninput="tq=this.value;render()"></div><div class="mut">Công thức và thang điểm đối chiếu với guideline mới nhất, nguồn ghi ở từng công cụ. Chỉ hỗ trợ ra quyết định, không thay thế phán đoán lâm sàng.</div></div>
   ${TLG.map(([g,n])=>{const X=L.filter(t=>t.g===g);return X.length?`<div class="tlh">${n}</div><div class="tlg">${X.map(t=>`<button class="tlc" onclick="tlOpen('${t.id}')"><b>${esc(t.t)}</b><span>${esc(t.d)}</span><em>${esc(t.src.split(';')[0])}</em></button>`).join('')}</div>`:''}).join('')||'<div class="card empty">Không có công cụ phù hợp.</div>'}`}
  const t=TL.find(x=>x.id===tid);if(!t){tid='';return V.tl()}
