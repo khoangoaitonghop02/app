@@ -766,6 +766,16 @@ main.vt .grid>*{animation:vpopSmooth .44s cubic-bezier(.22,1,.36,1) both!importa
 .ocr-st{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.4}
 .ocr-st.ok{color:var(--pri);font-weight:600}
 .ocr-st.err{color:#e11d48;font-weight:600}
+.zl-alert{margin-top:6px;padding:7px 10px;border-radius:8px;font-size:12px;line-height:1.4;border:1px solid var(--bd);background:color-mix(in srgb,var(--bd) 22%,transparent);color:var(--mut)}
+.zl-alert.bad{border-color:#e11d48;background:#fff1f2;color:#be123c;font-weight:600}
+:root[data-theme="dark"] .zl-alert.bad{background:rgba(225,29,72,.16);color:#fda4af}
+.zl-alert.ok{border-color:#16a34a;background:#f0fdf4;color:#15803d;font-weight:600}
+:root[data-theme="dark"] .zl-alert.ok{background:rgba(22,163,74,.16);color:#86efac}
+.zl-alert .zl-qbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.zl-alert .zl-qbtns button,.zl-alert .zl-qbtns a{font-size:11.5px;padding:3px 9px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;text-decoration:none;font-weight:600}
+.zl-alert .zl-qbtns button.no{border-color:#fda4af;color:#be123c}
+.zl-alert .zl-qbtns button.yes{border-color:#86efac;color:#15803d}
+
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
 <header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
@@ -990,6 +1000,68 @@ function compressOcrImg(fileOrBlob,maxW,q){
   rd.readAsDataURL(fileOrBlob);
  });
 }
+function enhanceHisOcrImg(fileOrBlob){
+ return new Promise((res,rej)=>{
+  const rd=new FileReader();
+  rd.onload=ev=>{
+   const img=new Image();
+   img.onload=()=>{
+    // Phóng to tối thiểu 1400px (tối đa 2000px) để đọc rõ chữ số đỏ nhỏ trong ô xám HIS
+    const targetW=Math.min(2000,Math.max(1400,img.width*1.5));
+    const sc=targetW/Math.max(1,img.width);
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*sc));
+    c.height=Math.max(1,Math.round(img.height*sc));
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img,0,0,c.width,c.height);
+    try{
+     const id=ctx.getImageData(0,0,c.width,c.height),d=id.data;
+     for(let i=0;i<d.length;i+=4){
+      const r=d[i],g=d[i+1],b=d[i+2];
+      // Ưu tiên kênh G & B để chữ màu đỏ/nâu đỏ (SĐT, Mã y tế) trở nên đen đậm, nền xám thành trắng sáng
+      let v=Math.min(g,b)*0.65+(0.15*r+0.5*g+0.35*b)*0.35;
+      // Kéo tương phản mạnh để chữ mảnh trong ô nhập hiện rõ
+      v=v>182?255:v<115?0:Math.round((v-115)/(182-115)*255);
+      d[i]=d[i+1]=d[i+2]=v;
+     }
+     ctx.putImageData(id,0,0);
+    }catch(x){}
+    res(c.toDataURL('image/png'));
+   };
+   img.onerror=()=>rej(new Error('Không đọc được ảnh'));
+   img.src=ev.target.result;
+  };
+  rd.onerror=()=>rej(new Error('Lỗi đọc file ảnh'));
+  rd.readAsDataURL(fileOrBlob);
+ });
+}
+function normOcrDigits(s){
+ return String(s||'').replace(/[OoQqD]/g,'0').replace(/[Il|!]/g,'1').replace(/[Ss]/g,'5').replace(/B/g,'8').replace(/Z/g,'2').replace(/[^\d]/g,'');
+}
+function extractHisPhone(txt){
+ const lines=String(txt||'').replace(/\r/g,'').split('\n');
+ // Ưu tiên 1: dòng có nhãn Điện thoại / SĐT / ĐT / Nhắn tin
+ for(const ln of lines){
+  const m=ln.match(/(?:[ĐDđd]i[ệeê]n\s*tho[ạaă]i|tho[ạaă]i|S[ĐD]T|ĐT|Nh[ắa]n\s*tin)\s*[:\-|[\]]?\s*([^\n]{8,22})/i);
+  if(m){
+   const d=normOcrDigits(m[1]);
+   const pm=d.match(/0[35789]\d{8}/);
+   if(pm)return pm[0];
+  }
+ }
+ // Ưu tiên 2: số di động Việt Nam 10 chữ số (tránh nhầm dãy BHYT 15-20 số và Mã y tế)
+ const cleanTxt=String(txt||'').replace(/[A-Z]{2}\d{13,18}/gi,' ').replace(/\d{4,6}[.\-]\d{8}/g,' ');
+ const rawMatches=cleanTxt.match(/\b[0OoQq][35789][\dOoQqIl|!SsB\s.\-]{7,12}\b/g)||[];
+ for(const rm of rawMatches){
+  const d=normOcrDigits(rm);
+  if(d.length===10&&/^0[35789]/.test(d))return d;
+ }
+ const direct=cleanTxt.match(/(?:^|\D)(0[35789]\d{8})(?=\D|$)/);
+ if(direct)return direct[1];
+ return '';
+}
 function parseHisOcr(rawTxt){
  const txt=String(rawTxt||'').replace(/\r/g,'');
  const lines=txt.split('\n').map(l=>l.trim()).filter(Boolean);
@@ -1022,10 +1094,9 @@ function parseHisOcr(rawTxt){
   const mBh2=txt.match(/BHYT[^\n]{0,30}?([A-Z0-9]{15,20})/i);
   if(mBh2){const b=mBh2[1].toUpperCase();if(/^[A-Z]{2}\d{13,18}$/.test(b))out.bhyt=b;}
  }
- // 6. Số điện thoại
- const mPh=txt.match(/(?:[ĐD]i[ệe]n\s*tho[ạa]i|S[ĐD]T|ĐT)\s*[:\-]?\s*(0[\d.\-\s]{8,12})/i);
- if(mPh){const p=mPh[1].replace(/\D/g,'');if(p.length===10&&/^0[35789]/.test(p))out.phone=p;}
- if(!out.phone){const mP2=txt.match(/\b(0[35789]\d{8})\b/);if(mP2)out.phone=mP2[1];}
+ // 6. Số điện thoại (xử lý lỗi OCR chữ đỏ trên nền xám HIS)
+ const phHit=extractHisPhone(txt);
+ if(phHit)out.phone=phHit;
  // 7. Địa chỉ
  for(const ln of lines){
   const m=ln.match(/[ĐD][ịi]a\s*ch[ỉi]\s*[:\-]?\s*(.+)/i);
@@ -1057,7 +1128,7 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  <div class="w"><label>Họ tên (tự động IN HOA)</label><input name="name" required style="text-transform:uppercase" value="${g('name')}"></div>
  <div><label>Giới tính</label><select name="sex">${['Nam','Nữ'].map(o=>`<option ${v.sex===o?'selected':''}>${o}</option>`).join('')}</select></div>
  ${fld('age','Tuổi','type="number" min="0" max="120"')}${fld('code','Mã bệnh án (8 số)','required inputmode="numeric" maxlength="8"')}${fld('bhyt','Mã thẻ BHYT','placeholder="VD: GB440401911774140450" style="text-transform:uppercase" maxlength="25"')}${fld('phone','Số điện thoại (10 số)','inputmode="tel" maxlength="12"')}
- <div><label>Kiểm tra Zalo</label><div class="tools"><a id="zk" target="_blank" rel="noopener" style="text-decoration:none;color:var(--pri);padding:6px 10px;border:1px solid var(--bd);border-radius:8px">Mở Zalo</a><select name="zalo" style="flex:1;min-width:0">${ZS.map(o=>`<option ${v.zalo===o?'selected':''}>${o}</option>`).join('')}</select></div></div>
+ <div><label>Kiểm tra Zalo</label><div class="tools"><a id="zk" target="_blank" rel="noopener" style="text-decoration:none;color:var(--pri);padding:6px 10px;border:1px solid var(--bd);border-radius:8px">Mở Zalo</a><select name="zalo" style="flex:1;min-width:0">${ZS.map(o=>`<option ${v.zalo===o?'selected':''}>${o}</option>`).join('')}</select></div><div id="zlAlert"></div></div>
  <div><label>Ngày vào viện (không sau hôm nay)</label><div class="tools"><input name="admitDate" type="date" required max="${TODAY}" value="${g('admitDate')||TODAY}" style="flex:1;min-width:0"><button type="button" class="b" id="td">Hôm nay</button></div></div>
  <div class="w" style="position:relative"><label>Địa chỉ (chọn Tỉnh/TP hoặc gõ tên xã/phường rồi chọn)</label>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
@@ -1074,21 +1145,30 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  const runOcr=async blob=>{
   if(!blob)return;
   try{
-   const hi=await compressOcrImg(blob,1500,0.88);
+   const hi=await enhanceHisOcrImg(blob);
+   const origHi=await compressOcrImg(blob,1600,0.92);
    ocrSaveData=await compressOcrImg(blob,900,0.72);
    const pv=$('#ocrPrev'),im=$('#ocrImg');if(im)im.src=ocrSaveData;if(pv)pv.hidden=false;
    ocrSt('Đang tải công cụ nhận dạng chữ tiếng Việt…');
    const T=await loadTesseract();
-   ocrSt('Đang lọc thông tin từ ảnh… 0%');
+   ocrSt('Đang lọc thông tin từ ảnh (tăng tương phản chữ đỏ/xám)… 0%');
    const r=await T.recognize(hi,'vie+eng',{logger:m=>{if(m&&m.status==='recognizing text')ocrSt('Đang lọc thông tin từ ảnh… '+Math.round((m.progress||0)*100)+'%')}});
    const res=parseHisOcr(r&&r.data&&r.data.text||'');
+   if(!res.phone){
+    ocrSt('Đang quét lại chuyên sâu số điện thoại…');
+    try{
+     const r2=await T.recognize(origHi,'eng',{tessedit_char_whitelist:'0123456789.-: '});
+     const p2=extractHisPhone(r2&&r2.data&&r2.data.text||'');
+     if(p2)res.phone=p2;
+    }catch(x){}
+   }
    const filled=[];
    if(res.name){F('name').value=res.name;filled.push('Họ tên')}
    if(res.sex){F('sex').value=res.sex;filled.push('Giới tính')}
    if(res.age){F('age').value=res.age;filled.push('Tuổi')}
    if(res.code){F('code').value=res.code;filled.push('Mã BA ('+res.code+')')}
    if(res.bhyt&&F('bhyt')){F('bhyt').value=res.bhyt;filled.push('Mã BHYT')}
-   if(res.phone){F('phone').value=res.phone;filled.push('SĐT')}
+   if(res.phone){F('phone').value=res.phone;filled.push('SĐT ('+res.phone+')')}
    if(res.admitDate&&res.admitDate<=TODAY){F('admitDate').value=res.admitDate;filled.push('Ngày vào')}
    if(res.addr){
     F('addr').value=res.addr;filled.push('Địa chỉ');
@@ -1096,7 +1176,7 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
     if(pvSel){const hit=VN34.find(p=>res.addr.toLowerCase().includes(p[0].toLowerCase().replace(/^(tỉnh|tp\.?|thành phố)\s+/i,'')));if(hit)pvSel.value=hit[0]}
    }
    if(res.doctor&&F('doctor')){F('doctor').value=res.doctor;filled.push('BS ĐT')}
-   if(filled.length){dirty=true;if(typeof val==='function')try{val()}catch(x){};if(typeof zl==='function')try{zl()}catch(x){};ocrSt('✓ Đã tự động điền: '+filled.join(', ')+'. Hãy kiểm tra lại trước khi Lưu.','ok')}
+   if(filled.length){dirty=true;if(typeof val==='function')try{val()}catch(x){};if(typeof zl==='function')try{zl(true)}catch(x){};ocrSt('✓ Đã tự động điền: '+filled.join(', ')+'. Hãy kiểm tra lại trước khi Lưu.','ok')}
    else ocrSt('Không đọc được trường thông tin nào rõ ràng. Thử chụp rõ nét hơn hoặc nhập tay.','err');
   }catch(err){ocrSt('Lỗi OCR: '+(err&&err.message||err),'err')}
  };
@@ -1130,7 +1210,31 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  sug(!id);
  const val=()=>{const c=F('code').value.trim();$('#w_code').textContent=c&&!/^\d{8}$/.test(c)?'Cảnh báo: mã bệnh án phải đủ 8 chữ số':'';
   $('#w_phone').textContent=F('phone').value&&!phOk(ph(F('phone').value))?'Cảnh báo: số điện thoại phải đủ 10 số (đầu 03/05/07/08/09)':''};
- const zl=()=>{const k=$('#zk'),ok=phOk(ph(F('phone').value));k.href=ok?'https://zalo.me/'+ph(F('phone').value):'#';k.style.opacity=ok?1:.45};
+ const zlShow=(msg,cl,pn,showBtns)=>{
+  const box=$('#zlAlert');if(!box)return;
+  if(!msg){box.innerHTML='';return}
+  const btns=showBtns&&pn?`<div class="zl-qbtns"><a href="https://zalo.me/${pn}" target="_blank" rel="noopener">Mở Zalo kiểm tra</a><button type="button" class="yes" id="zlYes">✓ Có Zalo</button><button type="button" class="no" id="zlNo">✕ Không có Zalo</button></div>`:'';
+  box.innerHTML=`<div class="zl-alert${cl?' '+cl:''}">${msg}${btns}</div>`;
+  const by=$('#zlYes'),bn=$('#zlNo');
+  if(by)by.onclick=()=>{F('zalo').value='Dùng được Zalo';dirty=true;zl(false)};
+  if(bn)bn.onclick=()=>{F('zalo').value='Không có Zalo';dirty=true;zl(false);if(typeof toast==='function')toast('⚠️ Đã đánh dấu SĐT '+pn+' KHÔNG CÓ ZALO!','err')};
+ };
+ const zl=(autoHist)=>{
+  const k=$('#zk'),pn=ph(F('phone').value),ok=phOk(pn);
+  k.href=ok?'https://zalo.me/'+pn:'#';k.style.opacity=ok?1:.45;
+  if(!ok){zlShow('','',pn,false);return}
+  const curZ=F('zalo').value;
+  if(autoHist&&curZ===ZS[0]){
+   const hit=(D.patients||[]).filter(p=>p.id!==id&&ph(p.phone)===pn&&p.zalo&&p.zalo!==ZS[0]).sort((a,b)=>(b.zaloAt||0)-(a.zaloAt||0))[0];
+   if(hit){F('zalo').value=hit.zalo;dirty=true;}
+  }
+  const st=F('zalo').value;
+  if(st==='Không có Zalo'){zlShow('⚠️ <b>Cảnh báo:</b> Số điện thoại <b>'+esc(pn)+'</b> KHÔNG CÓ tài khoản Zalo (hoặc đã bị khóa tìm kiếm).','bad',pn,false)}
+  else if(st==='Sai số / không liên lạc được'){zlShow('⚠️ <b>Cảnh báo:</b> Số điện thoại <b>'+esc(pn)+'</b> bị ghi nhận sai số / không liên lạc được.','bad',pn,false)}
+  else if(st==='Dùng được Zalo'){zlShow('✓ Số điện thoại <b>'+esc(pn)+'</b> dùng được Zalo.','ok',pn,false)}
+  else{zlShow('Chưa kiểm tra Zalo cho <b>'+esc(pn)+'</b> (Zalo chặn trình duyệt tự động kiểm tra ngầm). Bấm <b>Mở Zalo kiểm tra</b> rồi chọn kết quả:','',pn,true)}
+ };
+ if(F('zalo'))F('zalo').addEventListener('change',()=>zl(false));
  const shut=()=>{sg.hidden=true};
  const draw=()=>{sg.innerHTML=items.map((x,i)=>`<div class="${i===hi?'h':''}" data-i="${i}">${esc(x)}</div>`).join('');sg.hidden=!items.length;const h=sg.querySelector('.h');if(h)h.scrollIntoView({block:'nearest'})};
  const pick=i=>{const a=ad.value.split(',');a.pop();ad.value=(a.length?a.join(',').trim()+', ':'')+items[i];shut();ad.focus()};
