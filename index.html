@@ -747,6 +747,25 @@ main.vt .grid>*{animation:vpopSmooth .44s cubic-bezier(.22,1,.36,1) both!importa
  .gm-card,.rdhd,.rdchips{min-width:0!important;max-width:100%!important;flex-wrap:wrap}
  .mb,.md,.mbox{max-width:calc(100vw - 16px)!important;box-sizing:border-box!important}
 }
+
+/* === DRAG MODAL (DESKTOP ONLY) & OCR DÁN ẢNH THÔNG TIN === */
+.md-drag-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 10px;padding:4px 0 8px;border-bottom:1px solid var(--bd)}
+.md-drag-hdr h2{margin:0}
+.md-drag-tip{display:none;font-size:11.5px;color:var(--mut);font-weight:600;user-select:none;white-space:nowrap}
+@media(min-width:761px){
+ .md-drag-hdr{cursor:grab;user-select:none}
+ .md-drag-hdr:active{cursor:grabbing}
+ .md-drag-tip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--bd) 45%,transparent)}
+ #md form.md-dragged{position:fixed!important;margin:0!important;z-index:125;box-shadow:0 18px 48px rgba(0,0,0,.38)!important}
+}
+.ocr-bar{margin:8px 0 12px;padding:10px 12px;border:1.5px dashed color-mix(in srgb,var(--pri) 45%,var(--bd));border-radius:11px;background:color-mix(in srgb,var(--pri) 5%,var(--card))}
+.ocr-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ocr-btns .b{font-size:13px;padding:7px 12px}
+.ocr-prev{display:flex;align-items:center;gap:10px;margin-top:8px}
+.ocr-prev img{max-height:68px;max-width:120px;border-radius:7px;border:1px solid var(--bd);object-fit:cover;cursor:zoom-in}
+.ocr-st{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.4}
+.ocr-st.ok{color:var(--pri);font-weight:600}
+.ocr-st.err{color:#e11d48;font-weight:600}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
 <header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
@@ -893,13 +912,151 @@ const DOCS0=DOCS.slice(),NURSES0=NURSES.slice();
 const sel=(n,L,v,x)=>`<select name="${n}" ${x||''}><option value="">-- Chọn --</option>${[...new Set([...L,v].filter(Boolean))].map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
 const hoan=s=>/^Hoãn/.test(s.status||'');
 const btns=`<div class="tools" style="margin-top:14px"><span class="sp"></span><button type="button" class="b" onclick="cancelM()">Hủy</button><button class="b p">Lưu</button></div>`;
+
+// ===== KÉO DI CHUYỂN KHUNG MODAL (CHỈ DESKTOP >760px) =====
+function enableModalDrag(form){
+ if(!form||window.innerWidth<=760)return;
+ const hdr=form.querySelector('.md-drag-hdr');
+ if(!hdr)return;
+ let dragging=false,sx=0,sy=0,ox=0,oy=0;
+ const onDown=e=>{
+  if(window.innerWidth<=760||e.button!==0||e.target.closest('button,input,select,a'))return;
+  dragging=true;
+  const r=form.getBoundingClientRect();
+  if(!form.classList.contains('md-dragged')){
+   form.style.width=r.width+'px';
+   form.style.left=r.left+'px';
+   form.style.top=r.top+'px';
+   form.classList.add('md-dragged');
+  }
+  sx=e.clientX;sy=e.clientY;
+  ox=parseFloat(form.style.left)||r.left;
+  oy=parseFloat(form.style.top)||r.top;
+  try{hdr.setPointerCapture(e.pointerId)}catch(x){}
+  e.preventDefault();
+ };
+ const onMove=e=>{
+  if(!dragging)return;
+  const nx=Math.max(-Math.max(0,form.offsetWidth-140),Math.min(window.innerWidth-120,ox+(e.clientX-sx)));
+  const ny=Math.max(0,Math.min(window.innerHeight-56,oy+(e.clientY-sy)));
+  form.style.left=nx+'px';
+  form.style.top=ny+'px';
+ };
+ const onUp=()=>{dragging=false};
+ hdr.addEventListener('pointerdown',onDown);
+ hdr.addEventListener('pointermove',onMove);
+ hdr.addEventListener('pointerup',onUp);
+ hdr.addEventListener('pointercancel',onUp);
+ hdr.addEventListener('dblclick',()=>{
+  form.classList.remove('md-dragged');
+  form.style.left='';form.style.top='';form.style.width='';
+ });
+}
+
+// ===== OCR DÁN ẢNH THÔNG TIN BỆNH NHÂN (TỰ ĐỘNG ĐIỀN + XÓA SAU 30 PHÚT) =====
+let _tessProm=null;
+function loadTesseract(){
+ if(window.Tesseract)return Promise.resolve(window.Tesseract);
+ if(_tessProm)return _tessProm;
+ _tessProm=new Promise((res,rej)=>{
+  const sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  sc.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('Không khởi tạo được Tesseract'));
+  sc.onerror=()=>{_tessProm=null;rej(new Error('Không tải được thư viện OCR (cần kết nối Internet)'))};
+  document.head.appendChild(sc);
+ });
+ return _tessProm;
+}
+function compressOcrImg(fileOrBlob,maxW,q){
+ return new Promise((res,rej)=>{
+  const rd=new FileReader();
+  rd.onload=ev=>{
+   const img=new Image();
+   img.onload=()=>{
+    const sc=Math.min(1,maxW/Math.max(1,img.width));
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*sc));
+    c.height=Math.max(1,Math.round(img.height*sc));
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img,0,0,c.width,c.height);
+    res(c.toDataURL('image/jpeg',q));
+   };
+   img.onerror=()=>rej(new Error('Không đọc được ảnh'));
+   img.src=ev.target.result;
+  };
+  rd.onerror=()=>rej(new Error('Lỗi đọc file ảnh'));
+  rd.readAsDataURL(fileOrBlob);
+ });
+}
+function parseHisOcr(rawTxt){
+ const txt=String(rawTxt||'').replace(/\r/g,'');
+ const lines=txt.split('\n').map(l=>l.trim()).filter(Boolean);
+ const out={};
+ // 1. Mã y tế -> 8 số cuối -> Mã bệnh án
+ let mCode=txt.match(/M[ãa]\s*y\s*t[ếe][^\d]{0,12}(\d{4,6}[.\-\s]?\d{8})/i);
+ if(!mCode)mCode=txt.match(/\b(\d{4,6}[.\-]\d{8})\b/);
+ if(mCode){const dig=mCode[1].replace(/\D/g,'');if(dig.length>=8)out.code=dig.slice(-8);}
+ if(!out.code){const mBa=txt.match(/S[ốo]\s*b[ệe]nh\s*[áa]n[^\d]{0,10}(\d{2}[.\-\s]?\d{6})/i);if(mBa)out.code=mBa[1].replace(/\D/g,'').slice(-8);}
+ // 2. Họ tên / Tên BN
+ const cleanName=s=>s.replace(/^[:\-\s.]+/,'').replace(/\s*(Ng[àa]y\s*sinh|NS|Tu[ổo]i|Gi[ớo]i\s*t[íi]nh|N[ữư]|Nam|\d{2}\/\d{2}\/\d{4}).*$/i,'').replace(/[^\p{L}\s]/gu,' ').replace(/\s+/g,' ').trim().toUpperCase();
+ for(const ln of lines){
+  const m=ln.match(/(?:T[êe]n\s*BN|H[ọo]\s*(?:v[àa]\s*)?t[êe]n)\s*[:\-]?\s*(.+)/i);
+  if(m){const nm=cleanName(m[1]);if(nm.length>=4){out.name=nm;break;}}
+ }
+ // 3. Tuổi (fallback năm sinh)
+ const mAge=txt.match(/Tu[ổo]i\s*[:\-]?\s*(\d{1,3})\b/i);
+ if(mAge&&+mAge[1]>0&&+mAge[1]<=120)out.age=mAge[1];
+ else{
+  const mNs=txt.match(/(?:Ng[àa]y\s*sinh|NS)\s*[:\-]?\s*(?:\d{1,2}\/\d{1,2}\/)?(\d{4})\b/i);
+  if(mNs){const yr=+mNs[1],cy=new Date().getFullYear();if(yr>=1900&&yr<=cy)out.age=String(cy-yr);}
+ }
+ // 4. Giới tính
+ const mSex=txt.match(/Gi[ớo]i\s*t[íi]nh\s*[:\-]?\s*(Nam|N[ữưu])/i);
+ if(mSex)out.sex=/^nam$/i.test(mSex[1])?'Nam':'Nữ';
+ // 5. Mã thẻ BHYT (ví dụ GB440401911774140450)
+ const mBhyt=txt.match(/\b([A-Z]{2}\s*\d[\d\s]{12,18})\b/);
+ if(mBhyt){const b=mBhyt[1].replace(/\s+/g,'').toUpperCase();if(/^[A-Z]{2}\d{13,18}$/.test(b))out.bhyt=b;}
+ if(!out.bhyt){
+  const mBh2=txt.match(/BHYT[^\n]{0,30}?([A-Z0-9]{15,20})/i);
+  if(mBh2){const b=mBh2[1].toUpperCase();if(/^[A-Z]{2}\d{13,18}$/.test(b))out.bhyt=b;}
+ }
+ // 6. Số điện thoại
+ const mPh=txt.match(/(?:[ĐD]i[ệe]n\s*tho[ạa]i|S[ĐD]T|ĐT)\s*[:\-]?\s*(0[\d.\-\s]{8,12})/i);
+ if(mPh){const p=mPh[1].replace(/\D/g,'');if(p.length===10&&/^0[35789]/.test(p))out.phone=p;}
+ if(!out.phone){const mP2=txt.match(/\b(0[35789]\d{8})\b/);if(mP2)out.phone=mP2[1];}
+ // 7. Địa chỉ
+ for(const ln of lines){
+  const m=ln.match(/[ĐD][ịi]a\s*ch[ỉi]\s*[:\-]?\s*(.+)/i);
+  if(m){
+   const ad=m[1].replace(/\s{2,}(Kinh|M[ườu][ờo]ng|Th[áa]i|T[àa]y|N[ùu]ng|Qu[ốo]c\s*t[ịi]ch|D[âa]n\s*t[ộo]c).*$/i,'')
+    .replace(/\s+(Qu[ốo]c\s*t[ịi]ch|D[âa]n\s*t[ộo]c|Ngh[ềe]\s*nghi[ệe]p).*$/i,'')
+    .replace(/[,\s]+$/,'').trim();
+   if(ad.length>=4){out.addr=ad;break;}
+  }
+ }
+ // 8. Ngày vào viện / vào khoa
+ const mAd=txt.match(/(?:V[àa]o\s*vi[ệe]n|Ng[àa]y\s*v[àa]o\s*khoa|Ti[ếe]p\s*nh[ậa]n)\s*[:\-]?\s*(\d{2})\/(\d{2})\/(\d{4})/i);
+ if(mAd){const d=`${mAd[3]}-${mAd[2]}-${mAd[1]}`;if(d<=TODAY)out.admitDate=d;}
+ // 9. BS điều trị (khớp nếu có trong danh sách DOCS)
+ const mDoc=txt.match(/B[áa]c\s*s[ĩi]\s*[đd]i[ềe]u\s*tr[ịi]\s*[:\-]?\s*([^\n\t]{3,40})/i);
+ if(mDoc&&typeof DOCS!=='undefined'){
+  const dn=mDoc[1].replace(/(BS\s*[đd]i[ềe]u|Lo[ạa]i\s*b[ệe]nh|Ng[ườu][ờo]i\s*l[ậa]p).*$/i,'').trim().toLowerCase();
+  const hit=DOCS.find(x=>x.toLowerCase().includes(dn)||dn.includes(x.toLowerCase()));
+  if(hit)out.doctor=hit;
+ }
+ return out;
+}
+setInterval(()=>{try{if(curId)purgeAll()}catch(e){}},60000);
+
 function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp quyền thêm/sửa bệnh nhân.');if(id)alWarn(id);
  const v=id?{...D.patients.find(x=>x.id===id)}:{sex:'Nam',room:defRoom('Nam'),status:'active',...(pre||{}),...(pre&&kindOf(pre.room)==='nu'?{sex:'Nữ'}:{})},g=n=>esc(v[n]==null?'':v[n]);let prev='',olds=[],items=[],hi=0;const AL0={st:v.alst||'',list:(v.alg||[]).map(x=>({...x}))};
  const fld=(n,l,x)=>`<div><label>${l}</label><input name="${n}" value="${g(n)}" ${x||''}><div class="wn" id="w_${n}"></div></div>`;
- modal(`<form id="f" autocomplete="off"><h2>${id?'Sửa':'Thêm'} bệnh nhân</h2>${id?alBanner(v,'scroll'):''}<div id="old"></div>${scanBar(id)}<div class="fg">
+ modal(`<form id="f" autocomplete="off"><div class="md-drag-hdr"><h2>${id?'Sửa':'Thêm'} bệnh nhân</h2><span class="md-drag-tip">⋮⋮ Kéo để di chuyển</span></div>${id?alBanner(v,'scroll'):''}<div id="old"></div>${scanBar(id)}<div class="ocr-bar"><div class="ocr-btns"><button type="button" class="b" id="ocrPaste">📋 Dán ảnh thông tin (Ctrl+V)</button><button type="button" class="b" id="ocrPick">🖼 Chọn ảnh</button><input type="file" id="ocrFile" accept="image/*" hidden></div><div class="ocr-prev" id="ocrPrev" hidden><img id="ocrImg" alt="Ảnh thông tin"><div style="flex:1;min-width:0"><div class="mut" style="font-size:11.5px">Ảnh tự động xoá sau 30 phút khi lưu thành công.</div><button type="button" class="l d" id="ocrClr" style="padding:2px 0;font-size:12px">✕ Xóa ảnh</button></div></div><div class="ocr-st" id="ocrSt">Dán ảnh màn hình hành chính (hoặc Ctrl+V) để tự động điền thông tin. Mã bệnh án lấy 8 số cuối của Mã y tế.</div></div><div class="fg">
  <div class="w"><label>Họ tên (tự động IN HOA)</label><input name="name" required style="text-transform:uppercase" value="${g('name')}"></div>
  <div><label>Giới tính</label><select name="sex">${['Nam','Nữ'].map(o=>`<option ${v.sex===o?'selected':''}>${o}</option>`).join('')}</select></div>
- ${fld('age','Tuổi','type="number" min="0" max="120"')}${fld('code','Mã bệnh án (8 số)','required inputmode="numeric" maxlength="8"')}${fld('phone','Số điện thoại (10 số)','inputmode="tel" maxlength="12"')}
+ ${fld('age','Tuổi','type="number" min="0" max="120"')}${fld('code','Mã bệnh án (8 số)','required inputmode="numeric" maxlength="8"')}${fld('bhyt','Mã thẻ BHYT','placeholder="VD: GB440401911774140450" style="text-transform:uppercase" maxlength="25"')}${fld('phone','Số điện thoại (10 số)','inputmode="tel" maxlength="12"')}
  <div><label>Kiểm tra Zalo</label><div class="tools"><a id="zk" target="_blank" rel="noopener" style="text-decoration:none;color:var(--pri);padding:6px 10px;border:1px solid var(--bd);border-radius:8px">Mở Zalo</a><select name="zalo" style="flex:1;min-width:0">${ZS.map(o=>`<option ${v.zalo===o?'selected':''}>${o}</option>`).join('')}</select></div></div>
  <div><label>Ngày vào viện (không sau hôm nay)</label><div class="tools"><input name="admitDate" type="date" required max="${TODAY}" value="${g('admitDate')||TODAY}" style="flex:1;min-width:0"><button type="button" class="b" id="td">Hôm nay</button></div></div>
  <div class="w" style="position:relative"><label>Địa chỉ (chọn Tỉnh/TP hoặc gõ tên xã/phường rồi chọn)</label>
@@ -911,7 +1068,53 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  <div><label>Giường</label><input name="bed" type="number" min="1" value="${g('bed')}"><div class="chips" id="fb"></div></div>
  <div><label>BS điều trị</label>${sel('doctor',DOCS,v.doctor)}</div><div><label>ĐD chăm sóc</label>${sel('nurse',NURSES,v.nurse)}</div>
  <div class="w">${alEdHtml(AL0)}</div><div class="w"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="yc" style="width:auto" ${v.yc||kindOf(v.room)==='yc'?'checked':''}> Bệnh nhân yêu cầu (YC)</label></div><div class="w"><label>Chẩn đoán</label><textarea name="dx" rows="3">${g('dx')}</textarea></div></div>${btns}</form>`);
- const f=$('#f'),F=n=>f.elements[n],ad=$('#ad'),sg=$('#sg');alBind(AL0);
+ const f=$('#f'),F=n=>f.elements[n],ad=$('#ad'),sg=$('#sg');alBind(AL0);enableModalDrag(f);
+ let ocrSaveData='';
+ const ocrSt=(t,cl)=>{const el=$('#ocrSt');if(el){el.textContent=t;el.className='ocr-st'+(cl?' '+cl:'')}};
+ const runOcr=async blob=>{
+  if(!blob)return;
+  try{
+   const hi=await compressOcrImg(blob,1500,0.88);
+   ocrSaveData=await compressOcrImg(blob,900,0.72);
+   const pv=$('#ocrPrev'),im=$('#ocrImg');if(im)im.src=ocrSaveData;if(pv)pv.hidden=false;
+   ocrSt('Đang tải công cụ nhận dạng chữ tiếng Việt…');
+   const T=await loadTesseract();
+   ocrSt('Đang lọc thông tin từ ảnh… 0%');
+   const r=await T.recognize(hi,'vie+eng',{logger:m=>{if(m&&m.status==='recognizing text')ocrSt('Đang lọc thông tin từ ảnh… '+Math.round((m.progress||0)*100)+'%')}});
+   const res=parseHisOcr(r&&r.data&&r.data.text||'');
+   const filled=[];
+   if(res.name){F('name').value=res.name;filled.push('Họ tên')}
+   if(res.sex){F('sex').value=res.sex;filled.push('Giới tính')}
+   if(res.age){F('age').value=res.age;filled.push('Tuổi')}
+   if(res.code){F('code').value=res.code;filled.push('Mã BA ('+res.code+')')}
+   if(res.bhyt&&F('bhyt')){F('bhyt').value=res.bhyt;filled.push('Mã BHYT')}
+   if(res.phone){F('phone').value=res.phone;filled.push('SĐT')}
+   if(res.admitDate&&res.admitDate<=TODAY){F('admitDate').value=res.admitDate;filled.push('Ngày vào')}
+   if(res.addr){
+    F('addr').value=res.addr;filled.push('Địa chỉ');
+    const pvSel=$('#pv34');
+    if(pvSel){const hit=VN34.find(p=>res.addr.toLowerCase().includes(p[0].toLowerCase().replace(/^(tỉnh|tp\.?|thành phố)\s+/i,'')));if(hit)pvSel.value=hit[0]}
+   }
+   if(res.doctor&&F('doctor')){F('doctor').value=res.doctor;filled.push('BS ĐT')}
+   if(filled.length){dirty=true;if(typeof val==='function')try{val()}catch(x){};if(typeof zl==='function')try{zl()}catch(x){};ocrSt('✓ Đã tự động điền: '+filled.join(', ')+'. Hãy kiểm tra lại trước khi Lưu.','ok')}
+   else ocrSt('Không đọc được trường thông tin nào rõ ràng. Thử chụp rõ nét hơn hoặc nhập tay.','err');
+  }catch(err){ocrSt('Lỗi OCR: '+(err&&err.message||err),'err')}
+ };
+ if($('#ocrPick'))$('#ocrPick').onclick=()=>$('#ocrFile').click();
+ if($('#ocrFile'))$('#ocrFile').onchange=e=>{const fl=e.target.files&&e.target.files[0];if(fl)runOcr(fl);e.target.value=''};
+ if($('#ocrClr'))$('#ocrClr').onclick=()=>{ocrSaveData='';$('#ocrPrev').hidden=true;$('#ocrImg').src='';ocrSt('Đã xóa ảnh. Dán ảnh mới hoặc nhấn Ctrl+V để tự động điền.')};
+ if($('#ocrPaste'))$('#ocrPaste').onclick=async()=>{
+  if(!navigator.clipboard||!navigator.clipboard.read)return ocrSt('Trình duyệt không hỗ trợ đọc clipboard trực tiếp — hãy nhấn Ctrl+V hoặc bấm Chọn ảnh.','err');
+  try{
+   const items=await navigator.clipboard.read();
+   for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t){const bl=await it.getType(t);return runOcr(bl)}}
+   ocrSt('Không thấy ảnh trong bộ nhớ tạm. Hãy copy ảnh (Win+Shift+S / PrintScreen) rồi thử lại.','err');
+  }catch(e){ocrSt('Chưa được quyền đọc clipboard — hãy nhấn Ctrl+V trực tiếp trong khung này.','err')}
+ };
+ hsPaste=e=>{
+  const items=(e.clipboardData&&e.clipboardData.items)||[];
+  for(const it of items){if(it.type&&it.type.startsWith('image/')){e.preventDefault();runOcr(it.getAsFile());return}}
+ };
  const cnt=b=>act().filter(p=>p.id!==id&&+p.bed===b).length,rng=r=>ROOMS[r].slice();
  const free=r=>rng(r).filter(b=>!cnt(b)),share=r=>rng(r).filter(b=>cnt(b)>0&&cnt(b)<3);
  const pickRoom=sx=>{const L=[...roomsOf(sx==='Nữ'?'nu':'nam'),...roomsOf('chung')];return L.find(x=>free(x).length)||L[0]||Object.keys(ROOMS)[0]};
@@ -971,7 +1174,12 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
   const bn=+o.bed;if(o.bed){const r2=roomOf(bn);if(!r2)return alert('Số giường này không có trong sơ đồ giường hiện tại.');o.room=r2;const oc=act().filter(p=>p.id!==o.id&&+p.bed===bn);if(oc.length>=3)return alert('Giường '+bn+' đã có 3 bệnh nhân, không thể ghép thêm.');if(oc.length&&!(await ask('Giường '+bn+' đang có '+oc.length+' bệnh nhân ('+oc.map(p=>p.name).join(', ')+').\nGhép thêm bệnh nhân này vào giường?',{ok:'Ghép giường'})))return}
   if(o.zalo!==v.zalo&&o.zalo!==ZS[0]){o.zaloBy=me||'Ẩn danh';o.zaloAt=Date.now()}
   if(id&&(v.bed!=o.bed||v.room!==o.room))log('Chuyển giường',o.name+': '+v.room+' g'+v.bed+' → '+o.room+' g'+o.bed);
-  if(prev)o.prevId=prev;put('patients',o,id?'Sửa':'Thêm');closeM()}}
+  if(o.bhyt)o.bhyt=String(o.bhyt).replace(/\s+/g,'').toUpperCase();
+  if(!o.id)o.id=uid();
+  if(prev)o.prevId=prev;
+  put('patients',o,id?'Sửa':'Thêm');
+  if(ocrSaveData){const imObj={id:uid(),pid:o.id,key:'ocr|'+o.id,data:ocrSaveData,delAt:Date.now()+30*60*1000,createdAt:Date.now()};put('hsimg',imObj,'Lưu ảnh OCR tạm (tự xóa sau 30 phút)',true);setTimeout(()=>{try{purgeAll()}catch(x){}},30*60*1000+5000)}
+  closeM()}}
 function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quyền cập nhật ra viện.');
  const p0=id?D.patients.find(x=>x.id===id):null,cand=act().filter(p=>!dcd(p)||p.id===id);
  if(p0&&dcd(p0)&&dcd(p0)<TODAY)return alert('Bệnh nhân đã ra viện quá ngày, không được sửa lại.');
@@ -2054,7 +2262,6 @@ const sc2=(c,p,v,l,oc,x)=>`<div class="stat2 s-${c} ${oc?'k':''}" ${oc?`onclick=
 function ovAnim(){
  if(view!=='ov'){_ovLastView=view;return}
  const m=$('#main');if(!m)return;
- if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){_ovLastView=view;return}
  const pLen=live('patients').length,sLen=live('surgeries').length,key=pLen+'|'+sLen;
  const shouldPlay=(_ovLastView!=='ov')||(key!==_ovDataKey&&pLen>0);
  _ovLastView='ov';
@@ -2062,6 +2269,7 @@ function ovAnim(){
  _ovDataKey=key;
  if(_ovRaf)cancelAnimationFrame(_ovRaf);
  m.classList.add('ov-live');
+ void m.offsetWidth;
  const nums=[...m.querySelectorAll('.stat2 .sv b,.bar b,.donut b')].map(el=>{
   const sp=el.querySelector('span');
   const tgtEl=sp||el;
@@ -2108,7 +2316,7 @@ function ovAnim(){
    if(p>=1){b.el.style.width=b.w+'%';return}
    const ph=b.idx*0.55;
    const bw=p<1?Math.sin((p*3.2+ph)*Math.PI)*Math.pow(1-p,1.25):0;
-   const cw=Math.max(2,Math.min(72,b.w*e + Math.max(8,b.w*0.42)*bw));
+   const cw=Math.max(2,Math.min(Math.max(72,b.w),b.w*e + Math.max(8,b.w*0.42)*bw));
    b.el.style.width=cw.toFixed(1)+'%';
   });
   if(p<1){_ovRaf=requestAnimationFrame(frame)}
@@ -2171,6 +2379,7 @@ function retVictims(k,r){const V={},add=(c,d)=>{(V[c]=V[c]||[]).push(d)},ms=retN
   const sg=new Set();D.surgeries.forEach(x=>{if(!x.gone&&ids.has(x.pid)){add('surgeries',x);sg.add(x.id)}});D.sorders.forEach(x=>{if(!x.gone&&sg.has(x.sid))add('sorders',x)});D.handovers.forEach(x=>{if(!x.gone&&ids.has(x.pid))add('handovers',x)});D.msgs.forEach(x=>{if(!x.gone&&ids.has(x.pid))add('msgs',x)});D.rorders.forEach(x=>{if(!x.gone&&ids.has(x.pid))add('rorders',x)});D.hsimg.forEach(x=>{if(!x.gone&&x.data&&ids.has(x.pid))add('hsimg',x)})}}
  return V}
 function purgeAll(){if(!curId||(db&&!cfgOk))return;let cap=60;const seen=new Set();
+ for(const im of (D.hsimg||[])){if(cap<=0)break;if(im.delAt&&Date.now()>=im.delAt&&!purged.has('hsimg:'+im.id)){purged.add('hsimg:'+im.id);rmDoc('hsimg',im.id);cap--}}
  for(const x of (D.surgeries||[])){if(cap<=0)break;if(x.ext&&x.date&&x.date<TODAY&&!purged.has('surgeries:'+x.id)){purged.add('surgeries:'+x.id);rmDoc('surgeries',x.id);cap--;(D.hsimg||[]).filter(im=>im.key==='su|'+x.id).forEach(im=>{if(!purged.has('hsimg:'+im.id)){purged.add('hsimg:'+im.id);rmDoc('hsimg',im.id)}})}}
  for(const k of Object.keys(RETD)){if(cap<=0)break;const V=retVictims(k,retGet(k));for(const c of Object.keys(V)){for(const d of V[c]){if(cap<=0)break;const key=c+':'+d.id;if(purged.has(key)||seen.has(key))continue;seen.add(key);purged.add(key);rmDoc(c,d.id);cap--}}}}
 const retEnc=new TextEncoder();
