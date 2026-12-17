@@ -1020,10 +1020,11 @@ function enhanceHisOcrImg(fileOrBlob){
      const id=ctx.getImageData(0,0,c.width,c.height),d=id.data;
      for(let i=0;i<d.length;i+=4){
       const r=d[i],g=d[i+1],b=d[i+2];
-      // Ưu tiên kênh G & B để chữ màu đỏ/nâu đỏ (SĐT, Mã y tế) trở nên đen đậm, nền xám thành trắng sáng
-      let v=Math.min(g,b)*0.65+(0.15*r+0.5*g+0.35*b)*0.35;
-      // Kéo tương phản mạnh để chữ mảnh trong ô nhập hiện rõ
-      v=v>182?255:v<115?0:Math.round((v-115)/(182-115)*255);
+      // Math.min(r,g,b) làm đậm cả chữ xanh dương (Họ tên) lẫn chữ đỏ (SĐT, Mã y tế), giữ mềm dấu tiếng Việt
+      const mn=Math.min(r,g,b),lum=0.299*r+0.587*g+0.114*b;
+      let v=mn*0.72+lum*0.28;
+      // Kéo tương phản mềm (không cắt cứng 0/255) để không mất dấu hỏi/ngã/nặng/mũ tiếng Việt
+      v=v>192?255:v<72?0:Math.round((v-72)/(192-72)*255);
       d[i]=d[i+1]=d[i+2]=v;
      }
      ctx.putImageData(id,0,0);
@@ -1073,10 +1074,14 @@ function parseHisOcr(rawTxt){
  if(!out.code){const mBa=txt.match(/S[ốo]\s*b[ệe]nh\s*[áa]n[^\d]{0,10}(\d{2}[.\-\s]?\d{6})/i);if(mBa)out.code=mBa[1].replace(/\D/g,'').slice(-8);}
  // 2. Họ tên / Tên BN
  const cleanName=s=>s.replace(/^[:\-\s.]+/,'').replace(/\s*(Ng[àa]y\s*sinh|NS|Tu[ổo]i|Gi[ớo]i\s*t[íi]nh|N[ữư]|Nam|\d{2}\/\d{2}\/\d{4}).*$/i,'').replace(/[^\p{L}\s]/gu,' ').replace(/\s+/g,' ').trim().toUpperCase();
+ const candNames=[];
  for(const ln of lines){
-  const m=ln.match(/(?:T[êe]n\s*BN|H[ọo]\s*(?:v[àa]\s*)?t[êe]n)\s*[:\-]?\s*(.+)/i);
-  if(m){const nm=cleanName(m[1]);if(nm.length>=4){out.name=nm;break;}}
+  let m=ln.match(/H[ọo]\s*(?:v[àa]\s*)?t[êe]n\s*[:\-]?\s*(.+)/i);
+  if(m){const nm=cleanName(m[1]);if(nm.length>=4)candNames.unshift(nm);}
+  m=ln.match(/T[êe]n\s*BN\s*[:\-]?\s*(.+)/i);
+  if(m){const nm=cleanName(m[1]);if(nm.length>=4)candNames.push(nm);}
  }
+ if(candNames.length)out.name=candNames[0];
  // 3. Tuổi (fallback năm sinh)
  const mAge=txt.match(/Tu[ổo]i\s*[:\-]?\s*(\d{1,3})\b/i);
  if(mAge&&+mAge[1]>0&&+mAge[1]<=120)out.age=mAge[1];
@@ -1138,7 +1143,11 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  <div><label>Phòng</label><select name="room">${Object.keys(ROOMS).map(o=>`<option ${v.room===o?'selected':''}>${o}</option>`).join('')}</select></div>
  <div><label>Giường</label><input name="bed" type="number" min="1" value="${g('bed')}"><div class="chips" id="fb"></div></div>
  <div><label>BS điều trị</label>${sel('doctor',DOCS,v.doctor)}</div><div><label>ĐD chăm sóc</label>${sel('nurse',NURSES,v.nurse)}</div>
- <div class="w">${alEdHtml(AL0)}</div><div class="w"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="yc" style="width:auto" ${v.yc||kindOf(v.room)==='yc'?'checked':''}> Bệnh nhân yêu cầu (YC)</label></div><div class="w"><label>Chẩn đoán</label><textarea name="dx" rows="3">${g('dx')}</textarea></div></div>${btns}</form>`);
+ <div class="w">${alEdHtml(AL0)}</div><div class="w"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="yc" style="width:auto" ${v.yc||kindOf(v.room)==='yc'?'checked':''}> Bệnh nhân yêu cầu (YC)</label></div><div class="w"><label>Chẩn đoán</label><textarea name="dx" rows="3">${g('dx')}</textarea></div>
+ <div class="w" style="margin-top:4px;padding:8px 10px;border-radius:9px;border:1px solid color-mix(in srgb,#0891b2 40%,var(--bd));background:color-mix(in srgb,#0891b2 7%,var(--card))">
+  <label style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer;font-weight:700;color:#0e7490"><input type="checkbox" name="sameDay" id="sameDayChk" style="width:auto" ${v.sameDay?'checked':''}> ⚡ Bệnh nhân ra viện trong ngày (VD: rút JJ niệu quản)</label>
+  <div class="mut" style="font-size:11.5px;margin-top:3px">Vẫn tính là 1 bệnh nhân điều trị (1 ngày điều trị cho thống kê) và tự động đẩy sang danh sách Ra viện trong ngày.</div>
+ </div></div>${btns}</form>`);
  const f=$('#f'),F=n=>f.elements[n],ad=$('#ad'),sg=$('#sg');alBind(AL0);enableModalDrag(f);
  let ocrSaveData='';
  const ocrSt=(t,cl)=>{const el=$('#ocrSt');if(el){el.textContent=t;el.className='ocr-st'+(cl?' '+cl:'')}};
@@ -1171,9 +1180,11 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
    if(res.phone){F('phone').value=res.phone;filled.push('SĐT ('+res.phone+')')}
    if(res.admitDate&&res.admitDate<=TODAY){F('admitDate').value=res.admitDate;filled.push('Ngày vào')}
    if(res.addr){
-    F('addr').value=res.addr;filled.push('Địa chỉ');
+    const cleanAddr=res.addr.replace(/\s+/g,' ').replace(/[,\s]+$/,'').trim();
+    F('addr').value=cleanAddr;filled.push('Địa chỉ');
     const pvSel=$('#pv34');
-    if(pvSel){const hit=VN34.find(p=>res.addr.toLowerCase().includes(p[0].toLowerCase().replace(/^(tỉnh|tp\.?|thành phố)\s+/i,'')));if(hit)pvSel.value=hit[0]}
+    if(pvSel){const hit=VN34.find(p=>cleanAddr.toLowerCase().includes(p[0].toLowerCase().replace(/^(tỉnh|tp\.?|thành phố)\s+/i,'')));if(hit){pvSel.value=hit[0];pvSel.dispatchEvent(new Event('change'))}}
+    if(F('addr').value!==cleanAddr)F('addr').value=cleanAddr;
    }
    if(res.doctor&&F('doctor')){F('doctor').value=res.doctor;filled.push('BS ĐT')}
    if(filled.length){dirty=true;if(typeof val==='function')try{val()}catch(x){};if(typeof zl==='function')try{zl(true)}catch(x){};ocrSt('✓ Đã tự động điền: '+filled.join(', ')+'. Hãy kiểm tra lại trước khi Lưu.','ok')}
@@ -1197,16 +1208,69 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  };
  const cnt=b=>act().filter(p=>p.id!==id&&+p.bed===b).length,rng=r=>ROOMS[r].slice();
  const free=r=>rng(r).filter(b=>!cnt(b)),share=r=>rng(r).filter(b=>cnt(b)>0&&cnt(b)<3);
- const pickRoom=sx=>{const L=[...roomsOf(sx==='Nữ'?'nu':'nam'),...roomsOf('chung')];return L.find(x=>free(x).length)||L[0]||Object.keys(ROOMS)[0]};
- const sug=auto=>{let r=F('room').value,L=free(r);
-  if(auto&&!L.length){const pf=F('yc').checked?['yc']:[kindOf(r),'chung','yc'],a=pf.flatMap(roomsOf).find(k=>k!==r&&free(k).length);if(a){F('room').value=a;if(kindOf(a)==='yc')F('yc').checked=true;r=a;L=free(r)}}
-  const c=+F('bed').value;if(auto&&L.length&&!(c&&roomOf(c)===r&&!cnt(c)))F('bed').value=L[0];
+ const isR12=rm=>['1','2'].includes(shortRoom(rm)),isR3=rm=>shortRoom(rm)==='3';
+ const showBedWarn=b=>{
+  const wb=$('#w_bed');if(!wb)return;
+  const bn=+b;if(!bn){wb.textContent='';return}
+  const oc=act().filter(p=>p.id!==id&&+p.bed===bn);
+  if(oc.length>=3){wb.innerHTML='<span style="color:#e11d48;font-weight:700">⚠️ Giường '+bn+' đã kín (3/3 BN), không thể ghép thêm!</span>';}
+  else if(oc.length>0){wb.innerHTML='<span style="color:#d97706;font-weight:700">⚠️ Cảnh báo nằm ghép: Giường '+bn+' đang có '+oc.length+' BN ('+esc(oc.map(p=>p.name).join(', '))+').</span>';}
+  else{wb.textContent='';}
+ };
+ const pickRoom=sx=>{
+  const all=Object.keys(ROOMS);
+  const r12=all.filter(isR12),r3=all.filter(isR3);
+  const base=[...roomsOf(sx==='Nữ'?'nu':'nam'),...roomsOf('chung')].filter(rm=>!isR3(rm)&&kindOf(rm)!=='yc');
+  const hit12=base.find(x=>free(x).length)||r12.find(x=>free(x).length);
+  if(hit12)return hit12;
+  // Phòng 3 CHỈ được xếp khi Phòng 1 và Phòng 2 đều kín hết (phòng YC có thể trống)
+  const p12Exist=r12.length>0;
+  const p12Full=p12Exist&&r12.every(x=>free(x).length===0);
+  if((p12Full||!p12Exist)&&r3.some(x=>free(x).length))return r3.find(x=>free(x).length);
+  return base[0]||r12[0]||r3[0]||all[0];
+ };
+ const sug=auto=>{
+  let r=F('room').value,L=free(r);
+  if(auto&&!L.length){
+   const all=Object.keys(ROOMS),r12=all.filter(isR12),r3=all.filter(isR3);
+   let a='';
+   if(F('yc').checked){a=roomsOf('yc').find(k=>k!==r&&free(k).length)||'';}
+   else{
+    a=r12.find(k=>k!==r&&free(k).length)||'';
+    if(!a&&r12.every(x=>free(x).length===0))a=r3.find(k=>k!==r&&free(k).length)||'';
+    if(!a)a=[kindOf(r),'chung'].flatMap(roomsOf).find(k=>!isR3(k)&&kindOf(k)!=='yc'&&k!==r&&free(k).length)||'';
+   }
+   if(a){F('room').value=a;r=a;L=free(r)}
+  }
+  const c=+F('bed').value;
+  if(auto){
+   if(L.length&&!(c&&roomOf(c)===r&&!cnt(c)))F('bed').value=L[0];
+   else if(!L.length){
+    const shAll=share(r).length?share(r):Object.keys(ROOMS).filter(rm=>!F('yc').checked?kindOf(rm)!=='yc':kindOf(rm)==='yc').flatMap(share);
+    if(shAll.length&&!(c&&cnt(c)>0&&cnt(c)<3)){
+     F('bed').value=shAll[0];
+     const rm2=roomOf(shAll[0]);if(rm2)F('room').value=rm2;r=F('room').value;
+     const oc=act().filter(p=>p.id!==id&&+p.bed===shAll[0]);
+     if(typeof toast==='function')toast('⚠️ Các phòng thường đều hết giường trống! Đang chọn nằm ghép giường '+shAll[0]+' ('+oc.length+'/3 BN).','err');
+    }
+   }
+  }
+  showBedWarn(F('bed').value);
   const S=share(r);$('#fb').innerHTML=(L.length?'Giường trống: '+L.slice(0,12).map(n=>`<button type="button" class="chip" data-b="${n}">${n}</button>`).join('')+(L.length>12?' …':''):'<span class="bad">Khu này hết giường trống</span>')+(S.length?'<br>Ghép giường: '+S.slice(0,10).map(n=>`<button type="button" class="chip" data-b="${n}">${n} (${cnt(n)}/3)</button>`).join(''):'')};
  F('bed').oninput=()=>{const r2=roomOf(+F('bed').value);if(r2&&r2!==F('room').value){F('room').value=r2;if(kindOf(r2)==='yc')F('yc').checked=true;sug(false)}};
  F('sex').onchange=()=>{if(!id&&kindOf(F('room').value)!=='yc'&&!F('yc').checked)F('room').value=pickRoom(F('sex').value);sug(!id)};
  F('room').onchange=()=>{if(kindOf(F('room').value)==='yc')F('yc').checked=true;sug(true)};
  F('yc').onchange=()=>{if(F('yc').checked)F('room').value=roomsOf('yc').find(k=>free(k).length)||roomsOf('yc')[0]||F('room').value;else if(kindOf(F('room').value)==='yc')F('room').value=pickRoom(F('sex').value);F('bed').value='';sug(true)};
- $('#fb').onclick=e=>{const b=e.target.closest('[data-b]');if(b){F('bed').value=b.dataset.b;dirty=true}};
+ $('#fb').onclick=e=>{const b=e.target.closest('[data-b]');if(b){const bn=+b.dataset.b;F('bed').value=bn;dirty=true;showBedWarn(bn);const oc=act().filter(p=>p.id!==id&&+p.bed===bn);if(oc.length&&typeof toast==='function')toast('⚠️ Lưu ý nằm ghép: Giường '+bn+' đang có '+oc.length+' BN ('+oc.map(p=>p.name).join(', ')+').','err')}};
+ F('bed').addEventListener('input',()=>showBedWarn(F('bed').value));
+ const sdChk=$('#sameDayChk');
+ if(sdChk)sdChk.addEventListener('change',async()=>{
+  if(sdChk.checked){
+   const ok=await ask('Xác nhận đây đúng là bệnh nhân ra viện trong ngày (VD: rút JJ niệu quản)?\n\nVui lòng hỏi trước ý kiến bác sĩ điều trị trước khi xác nhận.\nBệnh nhân vẫn được tính 1 ngày điều trị cho thống kê và sẽ tự động chuyển sang danh sách Ra viện trong ngày.',{ok:'Đúng, xác nhận ra viện trong ngày',cancel:'Chưa, hủy chọn'});
+   if(!ok)sdChk.checked=false;
+   else dirty=true;
+  }
+ });
  sug(!id);
  const val=()=>{const c=F('code').value.trim();$('#w_code').textContent=c&&!/^\d{8}$/.test(c)?'Cảnh báo: mã bệnh án phải đủ 8 chữ số':'';
   $('#w_phone').textContent=F('phone').value&&!phOk(ph(F('phone').value))?'Cảnh báo: số điện thoại phải đủ 10 số (đầu 03/05/07/08/09)':''};
@@ -1275,7 +1339,11 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
   if(o.phone&&!phOk(o.phone))return alert('Số điện thoại phải đủ 10 số (đầu 03/05/07/08/09).');
   if(o.admitDate>TODAY)return alert('Ngày vào viện không được sau ngày hôm nay.');
   const d=dcd(v);if(d&&o.admitDate>d)return alert('Ngày vào viện không được sau ngày ra viện ('+d+').');
-  const bn=+o.bed;if(o.bed){const r2=roomOf(bn);if(!r2)return alert('Số giường này không có trong sơ đồ giường hiện tại.');o.room=r2;const oc=act().filter(p=>p.id!==o.id&&+p.bed===bn);if(oc.length>=3)return alert('Giường '+bn+' đã có 3 bệnh nhân, không thể ghép thêm.');if(oc.length&&!(await ask('Giường '+bn+' đang có '+oc.length+' bệnh nhân ('+oc.map(p=>p.name).join(', ')+').\nGhép thêm bệnh nhân này vào giường?',{ok:'Ghép giường'})))return}
+  o.sameDay=!!(F('sameDay')&&F('sameDay').checked);
+  if(o.sameDay&&!id){o.dcDate=o.admitDate||TODAY;}
+  else if(o.sameDay&&id&&!dcd(v)){o.dcDate=o.admitDate||TODAY;}
+  const bn=+o.bed;if(o.bed){const r2=roomOf(bn);if(!r2)return alert('Số giường này không có trong sơ đồ giường hiện tại.');o.room=r2;
+   if(!id&&isR3(r2)&&Object.keys(ROOMS).filter(isR12).some(x=>free(x).length>0)){if(!(await ask('Phòng 1 và Phòng 2 vẫn còn giường trống.\nTheo quy định, Phòng 3 chỉ xếp khi Phòng 1 & 2 kín hết (Phòng YC có thể trống).\n\nBạn vẫn muốn xếp bệnh nhân vào '+r2+'?',{ok:'Vẫn xếp Phòng 3',cancel:'Chọn lại giường'})))return}const oc=act().filter(p=>p.id!==o.id&&+p.bed===bn);if(oc.length>=3)return alert('Giường '+bn+' đã có 3 bệnh nhân, không thể ghép thêm.');if(oc.length&&!(await ask('Giường '+bn+' đang có '+oc.length+' bệnh nhân ('+oc.map(p=>p.name).join(', ')+').\nGhép thêm bệnh nhân này vào giường?',{ok:'Ghép giường'})))return}
   if(o.zalo!==v.zalo&&o.zalo!==ZS[0]){o.zaloBy=me||'Ẩn danh';o.zaloAt=Date.now()}
   if(id&&(v.bed!=o.bed||v.room!==o.room))log('Chuyển giường',o.name+': '+v.room+' g'+v.bed+' → '+o.room+' g'+o.bed);
   if(o.bhyt)o.bhyt=String(o.bhyt).replace(/\s+/g,'').toUpperCase();
@@ -1461,8 +1529,8 @@ const roomOf=b=>Object.keys(ROOMS).find(k=>ROOMS[k].includes(b));
 const PLd=()=>({yc:['YC','#7c3aed','Bệnh nhân yêu cầu','<path d="m12 2 3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/>'],op:['Mổ','#d97706','Có lịch mổ hôm nay',IC.su],rv:['RV','#0d9488','Ra viện hôm nay',IC.rv],al:['DỊ ỨNG','#dc2626','Dị ứng thuốc','<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>']});
 const pill=(k,tt)=>{const d=PLd()[k];return `<span class="pl" style="background:${d[1]}" title="${esc(tt||d[2])}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d[3]}</svg>${d[0]}</span>`};
 const hasOp=p=>live('surgeries').some(s=>s.date===TODAY&&!hoan(s)&&(s.pid?s.pid===p.id:nz(s.name)===nz(p.name)));
-const bdg=p=>(alList(p).length?pill('al','Dị ứng: '+alList(p).map(a=>a.n).join(', ')):'')+(p.yc||kindOf(p.room)==='yc'?pill('yc'):'')+(hasOp(p)?pill('op'):'')+(dcd(p)===TODAY?pill('rv'):'');
-const legend=()=>`<div class="mut" style="margin-top:10px">Ký hiệu: ${pill('yc')} bệnh nhân yêu cầu ${pill('op')} có lịch mổ hôm nay ${pill('rv')} có lịch ra viện hôm nay ${pill('al')} dị ứng thuốc</div>`;
+const bdg=p=>(alList(p).length?pill('al','Dị ứng: '+alList(p).map(a=>a.n).join(', ')):'')+(p.yc||kindOf(p.room)==='yc'?pill('yc'):'')+(hasOp(p)?pill('op'):'')+(dcd(p)===TODAY?pill('rv'):'')+(p.sameDay?'<span class="pl" style="background:#0891b2" title="Bệnh nhân ra viện trong ngày (tính 1 ngày điều trị)">⚡ Trong ngày</span>':'');
+const legend=()=>`<div class="mut" style="margin-top:10px">Ký hiệu: ${pill('yc')} bệnh nhân yêu cầu ${pill('op')} có lịch mổ hôm nay ${pill('rv')} có lịch ra viện hôm nay <span class="pl" style="background:#0891b2">⚡ Trong ngày</span> ra viện trong ngày ${pill('al')} dị ứng thuốc</div>`;
 function dlg(msg,o){o=o||{};return new Promise(res=>{const d=$('#dg');
  d.innerHTML=`<div class="bx" role="dialog"><p style="margin:0 0 10px;white-space:pre-wrap">${esc(msg)}</p>${o.pw?'<input id="dgp" type="password" placeholder="Nhập mật khẩu của bạn" autocomplete="current-password"><div class="wn" id="dge"></div>':''}<div class="tools" style="margin-top:12px"><span class="sp"></span>${o.cancel?`<button class="b" id="dgc">${o.cancel}</button>`:''}<button class="b ${o.danger?'dng':'p'}" id="dgo">${o.ok||'Đồng ý'}</button></div></div>`;
  d.classList.add('o');const f=()=>{d.classList.remove('o');d.innerHTML=''};
