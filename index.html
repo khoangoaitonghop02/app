@@ -637,6 +637,17 @@ main.vt .grid>*{animation:vpopSmooth .44s cubic-bezier(.22,1,.36,1) both!importa
 /* === HIỆU ỨNG SỐ CHẠY & BIỂU ĐỒ THỤT RA VÀO TỔNG QUAN === */
 .ov-live .bar i{animation:none!important;transition:filter .2s ease!important}
 .ov-live .donut{animation:none!important}
+.ov-live .tk-bar-trk i{animation:none!important;transition:filter .2s ease!important}
+main.vt .tk-kpis>*{animation:vpopSmooth .44s cubic-bezier(.22,1,.36,1) both!important}
+main.vt .tk-kpis>*:nth-child(2){animation-delay:.05s}
+main.vt .tk-kpis>*:nth-child(3){animation-delay:.1s}
+main.vt .tk-kpis>*:nth-child(4){animation-delay:.15s}
+main.vt .tk-kpis>*:nth-child(5){animation-delay:.2s}
+main.vt .tk-kpis>*:nth-child(n+6){animation-delay:.25s}
+main.vt .tk-hgrid>*{animation:vpopSmooth .46s cubic-bezier(.22,1,.36,1) both!important}
+main.vt .tk-hgrid>*:nth-child(2){animation-delay:.08s}
+.tk-kpi{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease}
+.tk-kpi:hover{transform:translateY(-2px);box-shadow:var(--sh,0 6px 18px rgba(15,23,42,.08))}
 
 
 /* === TỐI ƯU MOBILE (<=760px) - KHÔNG KÉO NGANG, GIỮ NGUYÊN DESKTOP === */
@@ -2893,45 +2904,54 @@ const SI=p=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 const sc2=(c,p,v,l,oc,x)=>`<div class="stat2 s-${c} ${oc?'k':''}" ${oc?`onclick="${oc}"`:''}><span class="si">${SI(p)}</span><div class="sv"><b>${v}</b><span>${l}</span></div>${x||''}</div>`;
 
 function ovAnim(){
- if(view!=='ov'){_ovLastView=view;_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}return}
+ if(view!=='ov'&&view!=='tk'){_ovLastView=view;_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}return}
  const m=$('#main');if(!m)return;
- const pLen=live('patients').length,sLen=live('surgeries').length,key=pLen+'|'+sLen;
+ const pLen=live('patients').length,sLen=live('surgeries').length;
+ const tkSec=(view==='tk')?(window._tkSec||'all'):'';
+ const key=view+'|'+tkSec+'|'+pLen+'|'+sLen;
  const now0=performance.now();
  const inFlight=_ovT0>0&&(now0-_ovT0)<_ovDur;
- const viewChanged=_ovLastView!=='ov';
+ const viewChanged=_ovLastView!==view;
  const dataChanged=key!==_ovDataKey;
- _ovLastView='ov';
- // Nếu vừa đăng nhập hoặc đổi tab, chạy lại từ đầu; nếu Firestore đang đẩy dữ liệu về làm render() thay DOM giữa chừng, nối tiếp hiệu ứng trên DOM mới!
- if(!viewChanged&&!(dataChanged&&pLen>0)&&!inFlight)return;
- if(viewChanged||(dataChanged&&pLen>0&&!inFlight)){_ovT0=now0;}
+ _ovLastView=view;
+ // Nếu vừa đăng nhập, đổi tab, hoặc đổi mục con trong Thống kê thì chạy lại từ đầu; nếu Firestore đẩy dữ liệu làm render() thay DOM giữa chừng thì nối tiếp hiệu ứng!
+ if(!viewChanged&&!(dataChanged&&(pLen>0||view==='tk'))&&!inFlight)return;
+ if(viewChanged||(dataChanged&&!inFlight)||(view==='tk'&&dataChanged)){_ovT0=now0;}
  _ovDataKey=key;
  if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}
  m.classList.add('ov-live');
  void m.offsetWidth;
- const nums=[...m.querySelectorAll('.stat2 .sv b,.bar b,.donut b')].map(el=>{
+ const numSel=view==='tk'?'.tk-kpi .kv,.tk-bar-val,.tk-pct,.bar b':'.stat2 .sv b,.bar b,.donut b';
+ const barSel=view==='tk'?'.tk-bar-trk i,.bar i':'.bar i';
+ const nums=[...m.querySelectorAll(numSel)].map(el=>{
   const sp=el.querySelector('span');
   const tgtEl=sp||el;
   const raw=(tgtEl.textContent||'').trim();
-  const isPct=raw.endsWith('%');
   const slashM=raw.match(/^(\d+)\s*\/\s*(\d+)$/);
   if(slashM){
    return{el:tgtEl,kind:'slash',a:+slashM[1],b:+slashM[2],sep:raw.includes(' / ')?' / ':'/',raw};
   }
-  const numM=raw.match(/^(\d+(?:\.\d+)?)(%?)$/);
+  const valPctM=raw.match(/^(\d+(?:\.\d+)?)\s*\((\d+(?:\.\d+)?)%\)$/);
+  if(valPctM){
+   const dec1=(valPctM[1].split('.')[1]||'').length;
+   const dec2=(valPctM[2].split('.')[1]||'').length;
+   return{el:tgtEl,kind:'valpct',a:parseFloat(valPctM[1]),b:parseFloat(valPctM[2]),dec1,dec2,raw};
+  }
+  const numM=raw.match(/^(\d+(?:\.\d+)?)(\s*(?:%|ngày|phút|ca|ph)?)$/);
   if(!numM)return null;
   const val=parseFloat(numM[1]),dec=(numM[1].split('.')[1]||'').length;
-  return{el:tgtEl,kind:'num',val,dec,suf:isPct?'%':'',raw,isDonut:!!el.closest('.donut')};
+  return{el:tgtEl,kind:'num',val,dec,suf:numM[2]||'',raw,isDonut:!!el.closest('.donut')};
  }).filter(Boolean);
- const donut=m.querySelector('.donut');
+ const donut=view==='ov'?m.querySelector('.donut'):null;
  const donutP=donut?parseFloat(donut.style.getPropertyValue('--p'))||0:0;
- const bars=[...m.querySelectorAll('.bar i')].map((el,idx)=>{
+ const bars=[...m.querySelectorAll(barSel)].map((el,idx)=>{
   const w=parseFloat(el.style.width)||0;
   return{el,w,idx};
  });
- const dur=_ovDur,t0=_ovT0||performance.now();
+ const curView=view,dur=_ovDur,t0=_ovT0||performance.now();
  const easeOut=t=>1-Math.pow(1-t,3);
  function frame(now){
-  if(view!=='ov'||!document.body.contains(m)){_ovRaf=0;return}
+  if(view!==curView||!document.body.contains(m)){_ovRaf=0;return}
   const elap=Math.max(0,now-t0),p=Math.min(1,elap/dur),e=easeOut(p);
   const wave=p<1?Math.sin(p*Math.PI*3.4)*Math.pow(1-p,1.35):0;
   nums.forEach((n,idx)=>{
@@ -2940,6 +2960,10 @@ function ovAnim(){
    if(n.kind==='slash'){
     const curA=Math.max(0,Math.round(n.a*e + n.a*0.32*wave*(idx%2?1:-1)));
     n.el.textContent=curA+n.sep+n.b;
+   }else if(n.kind==='valpct'){
+    const ca=Math.max(0,n.a*e+(n.a>0?Math.max(0.5,n.a*0.24)*wave*(idx%2?1:-1):0));
+    const cb=Math.max(0,n.b*e+(n.b>0?Math.max(1,n.b*0.24)*wave*(idx%2?1:-1):0));
+    n.el.textContent=(n.dec1?ca.toFixed(n.dec1):Math.round(ca))+' ('+(n.dec2?cb.toFixed(n.dec2):Math.round(cb))+'%)';
    }else{
     const base=n.val*e;
     const osc=n.val>0?Math.max(0.8,n.val*0.28)*wave*(idx%2?1:-1):0;
@@ -3556,7 +3580,7 @@ tk(){
    <button type="button" class="b" onclick="window.print()">🖨 In báo cáo</button>
   </div>
   <div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ này: <b>${S} → ${E}</b> (${el+1} ngày) · Kỳ so sánh: <b>${S2} → ${E2}</b>. Loại trừ ca mổ khoa khác (GMHS) và ca hoãn mổ khỏi sản lượng PT.</div>
-  <div class="tk-tabs">${TABS.map(([k,l])=>`<button type="button" class="tk-tab ${sec===k?'on':''}" onclick="window._tkSec='${k}';render()">${l}</button>`).join('')}</div>
+  <div class="tk-tabs">${TABS.map(([k,l])=>`<button type="button" class="tk-tab ${sec===k?'on':''}" onclick="window._tkSec='${k}';render();const _m=$('#main');if(_m){_m.classList.remove('vt');void _m.offsetWidth;_m.classList.add('vt');}">${l}</button>`).join('')}</div>
  </div>
 
  <div class="tk-kpis">
