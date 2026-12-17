@@ -995,8 +995,33 @@ nav button .n{animation:bdgPulse 2.2s infinite ease-in-out}
 .toast,.tws>div{animation:toastSlide .28s cubic-bezier(.22,1,.36,1) both}
 #mnav button .nav-ic{margin-right:0!important}
 #mnav button.a .nav-ic{transform:scale(1.15) translateY(-1px);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--pri) 45%,transparent))}
+
+/* === HIỆU ỨNG NOEL NHẸ NHÀNG (BẬT/TẮT ĐƯỢC) === */
+#xm-snow{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden;opacity:0;transition:opacity .45s ease}
+body.noel-on #xm-snow{opacity:1}
+.xm-f{position:fixed;top:-24px;color:#fff;user-select:none;will-change:transform;text-shadow:0 0 4px rgba(56,189,248,.65),0 1px 2px rgba(15,23,42,.22);animation:xmFall var(--dur,12s) linear infinite;animation-delay:var(--dly,0s)}
+html[data-theme="dark"] .xm-f,body.dark .xm-f{text-shadow:0 0 6px rgba(224,242,254,.75)}
+@keyframes xmFall{
+ 0%{transform:translate3d(0,-10px,0) rotate(0deg);opacity:0}
+ 8%{opacity:var(--op,.85)}
+ 50%{transform:translate3d(var(--sw,22px),52vh,0) rotate(140deg)}
+ 92%{opacity:var(--op,.85)}
+ 100%{transform:translate3d(calc(var(--sw,22px)*-.4),106vh,0) rotate(280deg);opacity:0}
+}
+#xm-lights{position:fixed;top:0;left:0;right:0;height:6px;display:flex;justify-content:space-around;align-items:flex-start;pointer-events:none;z-index:60;opacity:0;transition:opacity .4s ease}
+body.noel-on #xm-lights{opacity:1}
+#xm-lights i{display:block;width:5px;height:7px;border-radius:0 0 5px 5px;background:var(--lc,#ef4444);box-shadow:0 1px 6px var(--lc,#ef4444);animation:xmTwinkle var(--td,2.4s) ease-in-out infinite;animation-delay:var(--tl,0s)}
+@keyframes xmTwinkle{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.32;transform:scale(.82)}}
+header .lgo{position:relative;overflow:visible!important}
+.xm-hat{position:absolute;top:-11px;right:-9px;width:22px;height:20px;pointer-events:none;opacity:0;transform:rotate(14deg) scale(.85);transition:opacity .35s ease,transform .35s cubic-bezier(.34,1.56,.64,1);z-index:5}
+body.noel-on .xm-hat{opacity:1;transform:rotate(14deg) scale(1)}
+#xmb{border-color:color-mix(in srgb,#dc2626 32%,var(--bd));transition:all .2s ease}
+body.noel-on #xmb{background:color-mix(in srgb,#dc2626 10%,var(--card));color:#b91c1c;border-color:color-mix(in srgb,#dc2626 45%,var(--bd))}
+html[data-theme="dark"] body.noel-on #xmb,body.dark.noel-on #xmb{color:#fca5a5;background:rgba(220,38,38,.18);border-color:rgba(248,113,113,.45)}
+@media(max-width:760px){#xmb span{display:none}#xm-lights i:nth-child(even){display:none}}
+@media print{#xm-snow,#xm-lights,.xm-hat,#xmb{display:none!important}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
-<header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
+<header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="xmb" onclick="toggleNoel()" title="Bật / tắt hiệu ứng Noel">🎄<span>Noel</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
 <div id="lk"><div class="lkbg" aria-hidden="true"></div><div class="lkc" id="lkc">
 <div class="lkpw"><div class="lkp">
@@ -4320,4 +4345,57 @@ init();
  try{applyTh(localStorage.getItem('kn_theme')||'');}catch(e){applyTh('');}
 })();
 </script>
-</body></html>
+<script>
+(function(){
+ function isOn(){try{return localStorage.getItem('kn_noel')!=='0'}catch(x){return true}}
+ function mount(){
+  if(!document.getElementById('xm-snow')){
+   var w=document.createElement('div');w.id='xm-snow';w.setAttribute('aria-hidden','true');
+   var mob=window.innerWidth<=760,cnt=mob?14:24,glyphs=['❄','❅','❆','•'];
+   for(var i=0;i<cnt;i++){
+    var s=document.createElement('span');s.className='xm-f';
+    s.textContent=glyphs[i%glyphs.length];
+    s.style.left=(Math.random()*100).toFixed(1)+'vw';
+    s.style.fontSize=(glyphs[i%glyphs.length]==='•'?(8+Math.random()*6):(10+Math.random()*10)).toFixed(0)+'px';
+    s.style.setProperty('--dur',(9+Math.random()*10).toFixed(1)+'s');
+    s.style.setProperty('--dly',(-Math.random()*14).toFixed(1)+'s');
+    s.style.setProperty('--sw',((Math.random()*2-1)*32).toFixed(0)+'px');
+    s.style.setProperty('--op',(0.45+Math.random()*0.45).toFixed(2));
+    w.appendChild(s);
+   }
+   document.body.appendChild(w);
+  }
+  if(!document.getElementById('xm-lights')){
+   var l=document.createElement('div');l.id='xm-lights';l.setAttribute('aria-hidden','true');
+   var cols=['#ef4444','#f59e0b','#10b981','#38bdf8'];
+   for(var j=0;j<18;j++){
+    var b=document.createElement('i');
+    b.style.setProperty('--lc',cols[j%cols.length]);
+    b.style.setProperty('--td',(1.8+Math.random()*1.8).toFixed(2)+'s');
+    b.style.setProperty('--tl',(-Math.random()*3).toFixed(2)+'s');
+    l.appendChild(b);
+   }
+   document.body.appendChild(l);
+  }
+  var lg=document.querySelector('header .lgo');
+  if(lg&&!lg.querySelector('.xm-hat')){
+   var h=document.createElement('span');h.className='xm-hat';h.setAttribute('aria-hidden','true');
+   h.innerHTML='<svg viewBox="0 0 28 24" fill="none"><path d="M3 18C5 8 11 3 19 5c3 .8 5.2 2.8 6 5-3-.6-5.2-.2-6.5 1.2L22 18H3Z" fill="#dc2626" stroke="#991b1b" stroke-width="1"/><rect x="1.5" y="16.5" width="21" height="4.8" rx="2.4" fill="#fff" stroke="#cbd5e1" stroke-width=".9"/><circle cx="24.2" cy="10.8" r="2.7" fill="#fff" stroke="#cbd5e1" stroke-width=".9"/></svg>';
+   lg.appendChild(h);
+  }
+ }
+ function apply(on){
+  mount();
+  document.body.classList.toggle('noel-on',!!on);
+  var btn=document.getElementById('xmb');
+  if(btn)btn.title=on?'Đang bật hiệu ứng Noel — bấm để tắt':'Đang tắt hiệu ứng Noel — bấm để bật';
+ }
+ window.toggleNoel=function(){
+  var next=!isOn();
+  try{localStorage.setItem('kn_noel',next?'1':'0')}catch(x){}
+  apply(next);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){apply(isOn())});
+ else apply(isOn());
+})();
+</script></body></html>
