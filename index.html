@@ -894,6 +894,18 @@ main.vt .grid>*{animation:vpopSmooth .44s cubic-bezier(.22,1,.36,1) both!importa
 .out-sc h3{margin:0 0 6px;font-size:12.5px;text-transform:uppercase;color:var(--mut);letter-spacing:.03em}
 .out-srow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed color-mix(in srgb,var(--bd) 70%,transparent)}
 .out-srow:last-child{border-bottom:0}
+
+/* === THÔNG BÁO: ẢNH, FILE, CHỤP ẢNH & TỰ ĐỘNG XÓA === */
+.nt-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.nt-prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.nt-pitem{position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:10px;padding:4px 8px;background:color-mix(in srgb,var(--bd) 20%,var(--card));font-size:12px;max-width:240px}
+.nt-pitem img{width:46px;height:46px;border-radius:6px;object-fit:cover;flex:0 0 46px}
+.nt-pitem .nt-x{border:0;background:rgba(225,29,72,.14);color:#e11d48;border-radius:99px;width:20px;height:20px;line-height:20px;text-align:center;cursor:pointer;font-size:11px;font-weight:800;padding:0;flex:0 0 20px}
+.nt-imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.nt-imgs img{max-width:220px;max-height:220px;border-radius:10px;border:1px solid var(--bd);object-fit:cover;cursor:zoom-in}
+.nt-files{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.nt-file{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--bd);border-radius:9px;background:color-mix(in srgb,var(--bd) 18%,var(--card));font-size:12px;text-decoration:none;color:var(--tx)}
+.nt-file:hover{border-color:var(--pri)}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
 <header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
@@ -1682,9 +1694,9 @@ if($('#lrem'))$('#lrem').onchange=e=>{
  if(!e.target.checked){try{localStorage.removeItem('kn_rem');localStorage.removeItem('kn_last_acc')}catch(x){}$('#lrem_tag').innerHTML='';if($('#lp'))$('#lp').value='';}
  else{try{localStorage.setItem('kn_rem','1')}catch(x){}}
 };
-let _ovLastView='',_ovDataKey='',_ovRaf=0;
-function enter(a){_ovLastView='';_ovDataKey='';const _pw=$('#lp')?$('#lp').value:'';saveRemAcc(a,_pw);curId=a.id;role=a.role;me=a.name;$('#lk').hidden=true;$('#lp').value='';$('#lm').textContent='';whoSet();['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=false});view='ov';sd='main';hk=role==='nurse'?'yl':'bs';idle=Date.now();loginAt=Date.now();render();log('Đăng nhập','');if(mustChange(a.id))pwForm(true)}
-function lockApp(){if(curId){log('Đăng xuất','');fbStop()}curId='';role='';me='';closeM();rdClose();$('#main').innerHTML='';$('#nav').innerHTML='';if($('#mnav'))$('#mnav').hidden=true;if($('#mdraw'))$('#mdraw').classList.remove('o');$('#lk').hidden=false;['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=true});$('#who').textContent='';applyRemAcc()}
+let _ovLastView='',_ovDataKey='',_ovRaf=0,_ovT0=0,_ovDur=1750;
+function enter(a){lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}const _pw=$('#lp')?$('#lp').value:'';saveRemAcc(a,_pw);curId=a.id;role=a.role;me=a.name;$('#lk').hidden=true;$('#lp').value='';$('#lm').textContent='';whoSet();['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=false});view='ov';sd='main';hk=role==='nurse'?'yl':'bs';idle=Date.now();loginAt=Date.now();render();log('Đăng nhập','');if(mustChange(a.id))pwForm(true)}
+function lockApp(){if(curId){log('Đăng xuất','');fbStop()}curId='';role='';me='';lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}closeM();rdClose();$('#main').innerHTML='';$('#nav').innerHTML='';if($('#mnav'))$('#mnav').hidden=true;if($('#mdraw'))$('#mdraw').classList.remove('o');$('#lk').hidden=false;['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=true});$('#who').textContent='';applyRemAcc()}
 ['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,()=>{idle=Date.now()}));
 setInterval(()=>{if(curId&&Date.now()-idle>9e5)lockApp()},30000);
 function pwForm(forced){
@@ -1781,8 +1793,8 @@ function det(k){const a=act(),P=live('patients');let t='',h='',L=[];
  modal(`<div class="bx" style="width:min(940px,100%)"><h2>${esc(t)}</h2>${h}<div class="tools" style="margin-top:12px"><span class="sp"></span><button class="b p" onclick="closeM()">Đóng</button></div></div>`)}
 const H48=48*36e5,tm=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
 let loginAt=0;const toasted=new Set();
-const activeNotes=()=>live('notes').filter(n=>n.t&&!n.gone&&retAlive('notes',n.at)).sort((a,b)=>b.at-a.at);
-function purgeNotes(){D.notes.forEach(n=>{if(n.at&&Date.now()-n.at>=H48&&!purged.has(n.id)){purged.add(n.id);rmDoc('notes',n.id)}})}
+const activeNotes=()=>live('notes').filter(n=>(n.t||(n.imgs&&n.imgs.length)||(n.files&&n.files.length))&&!n.gone&&(n.delAt?Date.now()<n.delAt:retAlive('notes',n.at))).sort((a,b)=>b.at-a.at);
+function purgeNotes(){D.notes.forEach(n=>{const exp=n.delAt?Date.now()>=n.delAt:(n.at&&Date.now()-n.at>=(retMs('notes')||H48));if(exp&&!purged.has('notes:'+n.id)){purged.add('notes:'+n.id);rmDoc('notes',n.id)}})}
 const lastSeen=()=>{try{return +localStorage.getItem('ns_'+curId)||0}catch(e){return window['_ns'+curId]||0}};
 const markSeen=()=>{const t=Date.now();try{localStorage.setItem('ns_'+curId,t)}catch(e){window['_ns'+curId]=t}};
 const unread=()=>{if(!can('nt'))return 0;const ls=lastSeen();return activeNotes().filter(n=>n.at>ls&&n.by!==me).length};
@@ -1803,8 +1815,62 @@ async function ordDone(id){const o=D.sorders.find(x=>x.id===id);if(!o||o.done||!
 const ordCell=s=>{const O=live('sorders').filter(o=>o.sid===s.id).sort((a,b)=>a.at-b.at),gm=!can('od'),cs=can('ord')&&s.date>=TODAY&&!hoan(s);
  return O.map(o=>o.done?`<div class="ord ok"><span class="tag ok">Đã làm</span> ${esc(o.t)}<div class="mut">${esc(o.by)} ${tm(o.at)} → ${esc(o.dby)} ${tm(o.dat)}</div></div>`:`<div class="ord"><span class="tag w blink">${gm?'Chờ thực hiện':'Y lệnh mới'}</span> <b>GMHS:</b> ${esc(o.t)}<div class="mut">${esc(o.by)} ${tm(o.at)}</div>${gm?'':`<button class="b p" style="margin-top:4px" onclick="ordDone('${o.id}')">Đã thực hiện</button>`}</div>`).join('')
  +(cs?`<div class="tools"><input id="oi_${s.id}" class="oin" placeholder="Y lệnh bổ sung..." style="flex:1;min-width:150px"><button class="b p" onclick="ordSend('${s.id}')">Gửi</button></div>`:'')};
-async function noteSend(){if(!can('nt'))return;const t=$('#nt_t').value.trim();if(!t)return alert('Hãy nhập nội dung thông báo.');
- await put('notes',{t:t.slice(0,1000),name:t.slice(0,40),pr:$('#nt_p').value,by:me,role:GR[role],at:Date.now()},'Đăng thông báo');$('#nt_t').value=''}
+let _ntDraftImgs=[],_ntDraftFiles=[];
+function _ntRenderPrev(){
+ const box=$('#nt_prev');if(!box)return;
+ const imgs=_ntDraftImgs.map((d,i)=>`<div class="nt-pitem"><img src="${d}" alt="Ảnh"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Ảnh ${i+1}</span><button type="button" class="nt-x" onclick="_ntDraftImgs.splice(${i},1);_ntRenderPrev()">✕</button></div>`).join('');
+ const fls=_ntDraftFiles.map((f,i)=>`<div class="nt-pitem"><span>📄</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)} (${zlFmtSz(f.size)})</span><button type="button" class="nt-x" onclick="_ntDraftFiles.splice(${i},1);_ntRenderPrev()">✕</button></div>`).join('');
+ box.innerHTML=imgs+fls;
+}
+async function noteAddImg(files){
+ if(!files||!files.length)return;
+ for(const fl of files){
+  if(_ntDraftImgs.length>=3){alert('Mỗi thông báo tối đa 3 ảnh để đồng bộ nhanh.');break}
+  if(!fl.type||!fl.type.startsWith('image/'))continue;
+  try{
+   const d=await zlCompImg(fl);
+   if(d.length>450000){alert('Một ảnh quá lớn sau khi nén. Hãy chọn ảnh nhẹ hơn.');continue}
+   _ntDraftImgs.push(d);
+  }catch(e){alert('Không đọc được ảnh.')}
+ }
+ _ntRenderPrev();
+}
+function noteAddFile(files){
+ if(!files||!files.length)return;
+ for(const fl of files){
+  if(fl.type&&fl.type.startsWith('image/')){noteAddImg([fl]);continue}
+  if(_ntDraftFiles.length>=2){alert('Mỗi thông báo tối đa 2 file đính kèm.');break}
+  if(fl.size>550*1024){alert('File "'+fl.name+'" quá lớn ('+zlFmtSz(fl.size)+'). Giới hạn tối đa 550 KB.');continue}
+  const rd=new FileReader();
+  rd.onload=ev=>{_ntDraftFiles.push({name:fl.name,size:fl.size,type:fl.type||'application/octet-stream',data:ev.target.result});_ntRenderPrev()};
+  rd.readAsDataURL(fl);
+ }
+}
+function notePaste(e){
+ const items=(e.clipboardData&&e.clipboardData.items)||[];
+ const imgs=[];
+ for(const it of items){if(it.type&&it.type.startsWith('image/'))imgs.push(it.getAsFile())}
+ if(imgs.length){e.preventDefault();noteAddImg(imgs)}
+}
+function noteViewImg(src,ttlTxt){
+ modal(`<div class="bx" style="width:min(92vw,760px);text-align:center"><img src="${src}" style="max-width:100%;max-height:76vh;border-radius:10px" alt="Ảnh thông báo"><div class="mut" style="font-size:11.5px;margin-top:6px">Ảnh thông báo tự động xóa ${esc(ttlTxt||'theo hạn cài đặt')}.</div><div class="tools" style="justify-content:center;margin-top:10px"><a class="b p" download="anh-thong-bao.jpg" href="${src}">⬇ Tải ảnh</a><button type="button" class="b" onclick="closeM()">Đóng</button></div></div>`);
+}
+async function noteSend(){
+ if(!can('nt'))return;
+ const t=($('#nt_t')?$('#nt_t').value:'').trim();
+ if(!t&&!_ntDraftImgs.length&&!_ntDraftFiles.length)return alert('Hãy nhập nội dung hoặc đính kèm ảnh/file thông báo.');
+ const ttlH=+(($('#nt_ttl')&&$('#nt_ttl').value)||48);
+ const now=Date.now(),delAt=now+ttlH*36e5;
+ const obj={t:t.slice(0,1000),name:(t||(_ntDraftImgs.length?'[Hình ảnh]':'[Tệp đính kèm]')).slice(0,40),pr:$('#nt_p').value,by:me,role:GR[role],at:now,ttlH,delAt};
+ if(_ntDraftImgs.length)obj.imgs=_ntDraftImgs.slice();
+ if(_ntDraftFiles.length)obj.files=_ntDraftFiles.slice();
+ const estSz=JSON.stringify(obj).length;
+ if(estSz>920000)return alert('Tổng dung lượng ảnh/file quá lớn (~'+zlFmtSz(estSz)+'). Hãy bớt 1 ảnh hoặc chọn file nhỏ hơn.');
+ await put('notes',obj,'Đăng thông báo');
+ if($('#nt_t'))$('#nt_t').value='';
+ _ntDraftImgs=[];_ntDraftFiles=[];_ntRenderPrev();
+ if(typeof toast==='function')toast('✓ Đã đăng thông báo (tự động xóa sau '+(ttlH>=48&&ttlH%24===0?(ttlH/24)+' ngày':ttlH+' giờ')+')');
+}
 async function noteDel(id){if(await ask('Xóa thông báo này?',{ok:'Xóa',danger:true}))rmDoc('notes',id)}
 const PERMS=[['ov','Xem Tổng quan'],['pt','Xem danh sách bệnh nhân và sơ đồ giường'],['ptw','Thêm / sửa bệnh nhân'],['del','Xóa dữ liệu (cần nhập mật khẩu)'],['su','Xem Lịch mổ'],['suw','Đề xuất / sửa ca mổ, đổi tình trạng mổ'],['lead','Phân PTV chính'],['ord','Gửi y lệnh bổ sung (khoa gây mê)'],['od','Xác nhận “Đã thực hiện” y lệnh bổ sung'],['pre','Cập nhật BBHC / Cam kết mổ'],['prev','Xem cảnh báo thiếu BBHC / Cam kết mổ'],['ho','Bàn giao trực'],['rv','Ra viện (thêm / sửa ngày ra viện)'],['hs','Kiểm tra hồ sơ ra viện'],['ar','Xem Lưu trữ'],['tk','Thống kê nâng cao'],['nt','Bảng thông báo chung'],['preok','Duyệt (tích xanh) BBHC / Cam kết mổ'],['ms','Tin nhắn riêng'],['ct','Liên hệ bệnh nhân (gọi, SMS, Zalo)'],['ex','Xuất Word / In giấy đề xuất mổ'],['sc','Quét mã vạch phiếu (nhập nhanh bệnh nhân)'],['tl','Tiện ích y khoa (công thức, thang điểm)'],['dt','Xem lịch trực'],['dtw','Phân lịch trực (thêm, sửa)'],['bn','Thống kê ngày giường (rà soát bảo hiểm)'],['rd','Đi buồng: xem bệnh nhân và ra y lệnh (bác sĩ)'],['rdv','Xem và thực hiện bảng y lệnh đi buồng (điều dưỡng)']];
 const ALLP=PERMS.map(p=>p[0]),DEFP={admin:ALLP,head:ALLP.filter(k=>k!=='ord'),doctor:['ov','pt','ptw','del','su','suw','od','prev','ho','rv','hs','ar','nt','preok','ms','ct','ex','sc','tl','dt','rd','rdv'],nurse:['ov','pt','ptw','su','pre','ho','nt','ms','ct','sc','tl','dt','rdv'],gm:['su','ord']};
@@ -2749,14 +2815,19 @@ const SI=p=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 const sc2=(c,p,v,l,oc,x)=>`<div class="stat2 s-${c} ${oc?'k':''}" ${oc?`onclick="${oc}"`:''}><span class="si">${SI(p)}</span><div class="sv"><b>${v}</b><span>${l}</span></div>${x||''}</div>`;
 
 function ovAnim(){
- if(view!=='ov'){_ovLastView=view;return}
+ if(view!=='ov'){_ovLastView=view;_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}return}
  const m=$('#main');if(!m)return;
  const pLen=live('patients').length,sLen=live('surgeries').length,key=pLen+'|'+sLen;
- const shouldPlay=(_ovLastView!=='ov')||(key!==_ovDataKey&&pLen>0);
+ const now0=performance.now();
+ const inFlight=_ovT0>0&&(now0-_ovT0)<_ovDur;
+ const viewChanged=_ovLastView!=='ov';
+ const dataChanged=key!==_ovDataKey;
  _ovLastView='ov';
- if(!shouldPlay)return;
+ // Nếu vừa đăng nhập hoặc đổi tab, chạy lại từ đầu; nếu Firestore đang đẩy dữ liệu về làm render() thay DOM giữa chừng, nối tiếp hiệu ứng trên DOM mới!
+ if(!viewChanged&&!(dataChanged&&pLen>0)&&!inFlight)return;
+ if(viewChanged||(dataChanged&&pLen>0&&!inFlight)){_ovT0=now0;}
  _ovDataKey=key;
- if(_ovRaf)cancelAnimationFrame(_ovRaf);
+ if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}
  m.classList.add('ov-live');
  void m.offsetWidth;
  const nums=[...m.querySelectorAll('.stat2 .sv b,.bar b,.donut b')].map(el=>{
@@ -2779,12 +2850,14 @@ function ovAnim(){
   const w=parseFloat(el.style.width)||0;
   return{el,w,idx};
  });
- const dur=1750,t0=performance.now();
+ const dur=_ovDur,t0=_ovT0||performance.now();
  const easeOut=t=>1-Math.pow(1-t,3);
  function frame(now){
-  const elap=now-t0,p=Math.min(1,elap/dur),e=easeOut(p);
+  if(view!=='ov'||!document.body.contains(m)){_ovRaf=0;return}
+  const elap=Math.max(0,now-t0),p=Math.min(1,elap/dur),e=easeOut(p);
   const wave=p<1?Math.sin(p*Math.PI*3.4)*Math.pow(1-p,1.35):0;
   nums.forEach((n,idx)=>{
+   if(!n.el||!n.el.isConnected)return;
    if(p>=1){n.el.textContent=n.raw;return}
    if(n.kind==='slash'){
     const curA=Math.max(0,Math.round(n.a*e + n.a*0.32*wave*(idx%2?1:-1)));
@@ -2796,12 +2869,12 @@ function ovAnim(){
     n.el.textContent=(n.dec?cur.toFixed(n.dec):Math.round(cur))+n.suf;
    }
   });
-  if(donut){
+  if(donut&&donut.isConnected){
    const dp=p>=1?donutP:Math.max(0,Math.min(100,donutP*e + Math.max(4,donutP*0.35)*wave));
    donut.style.setProperty('--p',dp.toFixed(1));
   }
   bars.forEach(b=>{
-   if(b.w<=0)return;
+   if(b.w<=0||!b.el.isConnected)return;
    if(p>=1){b.el.style.width=b.w+'%';return}
    const ph=b.idx*0.55;
    const bw=p<1?Math.sin((p*3.2+ph)*Math.PI)*Math.pow(1-p,1.25):0;
@@ -2809,7 +2882,7 @@ function ovAnim(){
    b.el.style.width=cw.toFixed(1)+'%';
   });
   if(p<1){_ovRaf=requestAnimationFrame(frame)}
-  else{_ovRaf=0;m.classList.remove('ov-live')}
+  else{_ovRaf=0;_ovT0=0;m.classList.remove('ov-live')}
  }
  _ovRaf=requestAnimationFrame(frame);
 }
@@ -3334,11 +3407,31 @@ tk(){if(!can('tk'))return '<div class="card empty">Chỉ Trưởng khoa và Admi
  <div class="cols"><div class="card"><h2>Phương pháp phẫu thuật</h2>${tb('Phương pháp',rows(cnt(cs,s=>(s.method||'').trim()),cnt(ps,s=>(s.method||'').trim())).slice(0,12))}</div>
  <div class="card"><h2>Từng bác sĩ điều trị</h2>${tbl(['Bác sĩ','Nhập viện kỳ này','Kỳ so sánh','Chênh lệch','Đang điều trị'],D2.map(r=>`<tr><td>${esc(r.k)}</td><td><b>${r.a}</b></td><td>${r.b}</td><td>${dl(r.a,r.b)}</td><td>${cur[r.k]||0}</td></tr>`).join(''),'Chưa có dữ liệu.')}</div></div>`},
 
-nt(){const ls=lastSeen(),L=activeNotes();setTimeout(()=>{markSeen();nav()},0);
- return `<div class="card"><h2>Bảng thông báo chung</h2><div class="mut" style="margin-bottom:8px">Mọi tài khoản đều xem và đăng được. Thông báo tự động xóa sau 48 giờ.</div>
- <textarea id="nt_t" class="oin" rows="3" placeholder="Nội dung thông báo..." style="width:100%"></textarea>
- <div class="tools" style="margin-top:8px"><select id="nt_p" class="oin"><option>Thường</option><option>Quan trọng</option><option>Khẩn</option></select><span class="sp"></span><button class="b p" onclick="noteSend()">Đăng thông báo</button></div></div>
- <div class="card"><h2>Thông báo (${L.length})</h2>${L.map(n=>{const left=Math.max(1,Math.ceil(((retMs('notes')||H48)-(Date.now()-n.at))/36e5));return `<div class="note ${n.pr==='Khẩn'?'u':n.pr==='Quan trọng'?'i':''}"><div class="tools"><b>${esc(n.by)}</b><span class="tag">${esc(n.role||'')}</span>${n.pr&&n.pr!=='Thường'?`<span class="tag ${n.pr==='Khẩn'?'bad':'w'}">${esc(n.pr)}</span>`:''}${n.at>ls&&n.by!==me?'<span class="tag fx">Mới</span>':''}<span class="sp"></span><span class="mut">${tm(n.at)} · còn ${left} giờ</span>${(n.by===me||role==='admin')?`<button class="l d" onclick="noteDel('${n.id}')">Xóa</button>`:''}</div><div style="white-space:pre-wrap;margin-top:4px">${esc(n.t)}</div></div>`}).join('')||'<div class="empty">Chưa có thông báo.</div>'}</div>`},
+nt(){const ls=lastSeen(),L=activeNotes();setTimeout(()=>{markSeen();nav();_ntRenderPrev()},0);
+ const fmtLeft=n=>{const ms=(n.delAt?n.delAt-Date.now():(retMs('notes')||H48)-(Date.now()-n.at));const h=Math.max(1,Math.ceil(ms/36e5));return h>=48?Math.ceil(h/24)+' ngày':h+' giờ'};
+ return `<div class="card"><h2>Bảng thông báo chung</h2><div class="mut" style="margin-bottom:8px">Mọi tài khoản đều xem và đăng được. Hỗ trợ dán ảnh (Ctrl+V), chọn ảnh, chụp ảnh, đính kèm file (≤ 550 KB) và <b>tự động xóa</b> theo thời gian chọn.</div>
+ <textarea id="nt_t" class="oin" rows="3" placeholder="Nội dung thông báo... (Ctrl+V để dán ảnh)" style="width:100%" onpaste="notePaste(event)"></textarea>
+ <div id="nt_prev" class="nt-prev"></div>
+ <div class="nt-tools">
+  <select id="nt_p" class="oin" style="width:auto"><option>Thường</option><option>Quan trọng</option><option>Khẩn</option></select>
+  <select id="nt_ttl" class="oin" style="width:auto" title="Thời gian tự động xóa thông báo">
+   <option value="48" selected>🕒 Tự xóa: 48 giờ</option>
+   <option value="6">🕒 Tự xóa: 6 giờ</option>
+   <option value="12">🕒 Tự xóa: 12 giờ</option>
+   <option value="24">🕒 Tự xóa: 24 giờ</option>
+   <option value="72">🕒 Tự xóa: 3 ngày</option>
+   <option value="168">🕒 Tự xóa: 7 ngày</option>
+  </select>
+  <button type="button" class="b" onclick="$('#ntImgPick').click()" title="Thêm ảnh (tối đa 3)">🖼 Ảnh</button>
+  <button type="button" class="b" onclick="$('#ntCamPick').click()" title="Chụp ảnh trực tiếp">📷 Chụp</button>
+  <button type="button" class="b" onclick="$('#ntFilePick').click()" title="Đính kèm file (≤ 550 KB)">📎 File</button>
+  <input type="file" id="ntImgPick" accept="image/*" multiple hidden onchange="noteAddImg(this.files);this.value=''">
+  <input type="file" id="ntCamPick" accept="image/*" capture="environment" hidden onchange="noteAddImg(this.files);this.value=''">
+  <input type="file" id="ntFilePick" multiple hidden onchange="noteAddFile(this.files);this.value=''">
+  <span class="sp"></span>
+  <button class="b p" onclick="noteSend()">Đăng thông báo</button>
+ </div></div>
+ <div class="card"><h2>Thông báo (${L.length})</h2>${L.map(n=>{const lf=fmtLeft(n);const imgsHtml=n.imgs&&n.imgs.length?`<div class="nt-imgs">${n.imgs.map(d=>`<img src="${d}" alt="Ảnh thông báo" onclick="noteViewImg('${d}','còn ${lf}')">`).join('')}</div>`:'';const flsHtml=n.files&&n.files.length?`<div class="nt-files">${n.files.map(f=>`<a class="nt-file" download="${esc(f.name||'file')}" href="${f.data}">📄 <b>${esc(f.name||'File')}</b> <span class="mut">(${zlFmtSz(f.size||0)})</span> ⬇</a>`).join('')}</div>`:'';return `<div class="note ${n.pr==='Khẩn'?'u':n.pr==='Quan trọng'?'i':''}"><div class="tools"><b>${esc(n.by)}</b><span class="tag">${esc(n.role||'')}</span>${n.pr&&n.pr!=='Thường'?`<span class="tag ${n.pr==='Khẩn'?'bad':'w'}">${esc(n.pr)}</span>`:''}${n.at>ls&&n.by!==me?'<span class="tag fx">Mới</span>':''}<span class="sp"></span><span class="mut">${tm(n.at)} · tự xóa còn ${lf}</span>${(n.by===me||role==='admin')?`<button class="l d" onclick="noteDel('${n.id}')">Xóa</button>`:''}</div>${n.t?`<div style="white-space:pre-wrap;margin-top:4px">${esc(n.t)}</div>`:''}${imgsHtml}${flsHtml}</div>`}).join('')||'<div class="empty">Chưa có thông báo.</div>'}</div>`},
 
 ms(){
  const L=mineMsg().slice().sort((a,b)=>(a.at||0)-(b.at||0));
