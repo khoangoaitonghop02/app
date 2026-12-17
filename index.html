@@ -776,6 +776,80 @@ main.vt .grid>*{animation:vpopSmooth .44s cubic-bezier(.22,1,.36,1) both!importa
 .zl-alert .zl-qbtns button.no{border-color:#fda4af;color:#be123c}
 .zl-alert .zl-qbtns button.yes{border-color:#86efac;color:#15803d}
 
+
+/* === GIAO DIỆN TIN NHẮN PHONG CÁCH ZALO / MESSENGER === */
+.zl-shell{
+ display:grid;grid-template-columns:292px minmax(0,1fr);
+ height:calc(100vh - 108px);min-height:480px;max-height:780px;
+ background:var(--card);border:1px solid var(--bd);border-radius:16px;
+ overflow:hidden;box-shadow:0 8px 28px rgba(11,36,41,.08);
+}
+.zl-side{display:flex;flex-direction:column;border-right:1px solid var(--bd);background:var(--card);min-width:0;min-height:0}
+.zl-sh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--bd)}
+.zl-sh h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;text-transform:none}
+.zl-sbox{padding:8px 12px;border-bottom:1px solid var(--bd)}
+.zl-sbox input{width:100%;border-radius:99px!important;padding:7px 13px!important;font-size:13px!important;background:color-mix(in srgb,var(--bd) 35%,var(--card))!important;border:1px solid transparent!important;min-height:36px!important}
+.zl-sbox input:focus{border-color:var(--pri)!important;background:var(--card)!important}
+.zl-clist{flex:1;overflow-y:auto;padding:6px}
+.zl-citem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;cursor:pointer;transition:background .15s ease;position:relative;margin-bottom:2px}
+.zl-citem:hover{background:color-mix(in srgb,var(--pri) 8%,transparent)}
+.zl-citem.on{background:color-mix(in srgb,var(--pri) 14%,transparent)}
+.zl-av{width:42px;height:42px;border-radius:50%;flex:0 0 42px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,#059669,#0d9488);box-shadow:0 3px 10px rgba(5,150,105,.25)}
+.zl-av.sm{width:34px;height:34px;flex:0 0 34px;font-size:12px}
+.zl-av.c1{background:linear-gradient(135deg,#2563eb,#06b6d4)}
+.zl-av.c2{background:linear-gradient(135deg,#7c3aed,#ec4899)}
+.zl-av.c3{background:linear-gradient(135deg,#ea580c,#f59e0b)}
+.zl-av.c4{background:linear-gradient(135deg,#059669,#10b981)}
+.zl-cmeta{flex:1;min-width:0}
+.zl-ctop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.zl-cname{font-size:13.5px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zl-ctime{font-size:11px;color:var(--mut);white-space:nowrap;flex:0 0 auto}
+.zl-cprev{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.zl-cprev.unr{color:var(--tx);font-weight:700}
+.zl-ubdg{background:#e11d48;color:#fff;font-size:10.5px;font-weight:800;min-width:18px;height:18px;padding:0 5px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.zl-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:color-mix(in srgb,var(--bd) 22%,var(--bg))}
+.zl-mh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--bd);flex:0 0 auto}
+.zl-back{display:none;border:0;background:transparent;color:var(--tx);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px}
+.zl-mtitle{flex:1;min-width:0}
+.zl-mtitle b{display:block;font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zl-mtitle small{display:block;font-size:11.5px;color:var(--mut)}
+.zl-stream{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.zl-day{align-self:center;font-size:11px;font-weight:700;color:var(--mut);background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--bd);padding:3px 11px;border-radius:99px;margin:6px 0}
+.zl-row{display:flex;align-items:flex-end;gap:8px;max-width:80%}
+.zl-row.me{align-self:flex-end;flex-direction:row-reverse}
+.zl-row.ot{align-self:flex-start}
+.zl-bub{
+ padding:9px 13px;border-radius:18px;font-size:13.5px;line-height:1.45;
+ word-break:break-word;white-space:pre-wrap;cursor:pointer;
+ box-shadow:0 2px 6px rgba(15,23,42,.06);transition:transform .12s ease;
+}
+.zl-bub:hover{filter:brightness(.98)}
+.zl-row.ot .zl-bub{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-bottom-left-radius:5px}
+.zl-row.me .zl-bub{background:linear-gradient(135deg,#059669,#10b981);color:#fff;border-bottom-right-radius:5px}
+.zl-bub.ho{border-left:4px solid #f59e0b}
+.zl-row.me .zl-bub.ho{border-left:0;border-right:4px solid #fde047}
+.zl-btit{font-size:12.5px;font-weight:800;margin-bottom:3px;opacity:.92}
+.zl-bho{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:rgba(245,158,11,.18);color:#b45309;margin-bottom:4px}
+.zl-row.me .zl-bho{background:rgba(255,255,255,.22);color:#fff}
+.zl-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px;color:var(--mut);margin-top:3px;padding:0 4px}
+.zl-row.me .zl-meta{justify-content:flex-end}
+.zl-ack{color:var(--pri);font-weight:700}
+.zl-ack-btn{border:0;background:var(--pri);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;cursor:pointer;margin-top:5px;display:inline-flex;align-items:center;gap:4px}
+.zl-ack-btn:hover{filter:brightness(1.08)}
+.zl-comp{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--bd);flex:0 0 auto}
+.zl-comp textarea{flex:1;min-width:0;resize:none;border-radius:20px!important;padding:9px 14px!important;font-size:13.5px!important;line-height:1.35!important;min-height:40px!important;max-height:110px!important;background:color-mix(in srgb,var(--bd) 30%,var(--card))!important;border:1px solid var(--bd)!important}
+.zl-comp textarea:focus{border-color:var(--pri)!important;background:var(--card)!important}
+.zl-send{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:0;background:linear-gradient(135deg,#059669,#10b981);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:17px;box-shadow:0 4px 12px rgba(5,150,105,.32);transition:transform .15s ease}
+.zl-send:hover{transform:scale(1.06)}
+.zl-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:var(--mut)}
+@media(max-width:760px){
+ .zl-shell{display:block;height:calc(100vh - 148px);min-height:420px;border-radius:14px}
+ .zl-side,.zl-main{height:100%}
+ .zl-shell.chat-open .zl-side{display:none}
+ .zl-shell:not(.chat-open) .zl-main{display:none}
+ .zl-back{display:inline-flex;align-items:center}
+ .zl-row{max-width:88%}
+}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
 <header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
@@ -898,7 +972,7 @@ const upd=(k,id,p,a)=>{const o=D[k].find(x=>x.id===id);if(o)put(k,{...o,...p},a)
 const soft=async(k,id)=>{if(!can('del'))return alert('Bạn chưa được cấp quyền xóa dữ liệu.');if(await ask('Bạn sắp xóa mục này.\nDữ liệu được ẩn (xóa mềm) và ghi vào nhật ký. Nhập mật khẩu của bạn để xác nhận.',{pw:true,ok:'Xóa',danger:true}))upd(k,id,{deleted:true,deletedAt:Date.now(),deletedBy:me},'Xóa')};
 const live=k=>D[k].filter(x=>!x.deleted&&!x.gone);
 const dcd=p=>p.dcDate||(p.status==='discharged'?(p.dischargeDate||TODAY):'');
-const isDc=p=>{const d=dcd(p);return !!d&&d<=TODAY};
+const isDc=p=>{const d=dcd(p);return !!d&&(p.sameDay?d<TODAY:d<=TODAY)};
 const act=()=>live('patients').filter(p=>!isDc(p));
 const days=p=>{const e=isDc(p)?dcd(p):TODAY;return Math.max(1,Math.round((new Date(e)-new Date(p.admitDate))/864e5)+1)};
 let total=Object.values(ROOMS).reduce((a,b)=>a+b.length,0);
@@ -1146,7 +1220,7 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  <div class="w">${alEdHtml(AL0)}</div><div class="w"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="yc" style="width:auto" ${v.yc||kindOf(v.room)==='yc'?'checked':''}> Bệnh nhân yêu cầu (YC)</label></div><div class="w"><label>Chẩn đoán</label><textarea name="dx" rows="3">${g('dx')}</textarea></div>
  <div class="w" style="margin-top:4px;padding:8px 10px;border-radius:9px;border:1px solid color-mix(in srgb,#0891b2 40%,var(--bd));background:color-mix(in srgb,#0891b2 7%,var(--card))">
   <label style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer;font-weight:700;color:#0e7490"><input type="checkbox" name="sameDay" id="sameDayChk" style="width:auto" ${v.sameDay?'checked':''}> ⚡ Bệnh nhân ra viện trong ngày (VD: rút JJ niệu quản)</label>
-  <div class="mut" style="font-size:11.5px;margin-top:3px">Vẫn tính là 1 bệnh nhân điều trị (1 ngày điều trị cho thống kê) và tự động đẩy sang danh sách Ra viện trong ngày.</div>
+  <div class="mut" style="font-size:11.5px;margin-top:3px">Vẫn có trong danh sách khoa phòng hôm nay, tự động thêm lịch Ra viện hôm nay (tính 1 ngày điều trị cho thống kê) và chuyển vào Lưu trữ khi sang ngày mới.</div>
  </div></div>${btns}</form>`);
  const f=$('#f'),F=n=>f.elements[n],ad=$('#ad'),sg=$('#sg');alBind(AL0);enableModalDrag(f);
  let ocrSaveData='';
@@ -1208,50 +1282,51 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  };
  const cnt=b=>act().filter(p=>p.id!==id&&+p.bed===b).length,rng=r=>ROOMS[r].slice();
  const free=r=>rng(r).filter(b=>!cnt(b)),share=r=>rng(r).filter(b=>cnt(b)>0&&cnt(b)<3);
- const isR12=rm=>['1','2'].includes(shortRoom(rm)),isR3=rm=>shortRoom(rm)==='3';
+ const isB149=b=>+b>=1&&+b<=49,isB5055=b=>+b>=50&&+b<=55;
+ const allBedsNum=()=>Object.values(ROOMS).flat().map(Number);
+ const free149=()=>allBedsNum().filter(b=>isB149(b)&&!cnt(b)).sort((a,b)=>a-b);
+ const free5055=()=>allBedsNum().filter(b=>isB5055(b)&&!cnt(b)).sort((a,b)=>a-b);
+ const share149=()=>allBedsNum().filter(b=>isB149(b)&&cnt(b)>0&&cnt(b)<3).sort((a,b)=>cnt(a)-cnt(b)||a-b);
  const showBedWarn=b=>{
   const wb=$('#w_bed');if(!wb)return;
   const bn=+b;if(!bn){wb.textContent='';return}
   const oc=act().filter(p=>p.id!==id&&+p.bed===bn);
+  const f1=free149(),f3=free5055();
   if(oc.length>=3){wb.innerHTML='<span style="color:#e11d48;font-weight:700">⚠️ Giường '+bn+' đã kín (3/3 BN), không thể ghép thêm!</span>';}
+  else if(isB5055(bn)&&f1.length>0&&!oc.length){wb.innerHTML='<span style="color:#d97706;font-weight:700">⚠️ Giường 1–49 vẫn còn trống ('+f1.length+' giường). Quy tắc: chỉ xếp giường 50–55 khi 1–49 kín hết!</span>';}
+  else if(isB149(bn)&&oc.length>0&&f3.length>0){wb.innerHTML='<span style="color:#d97706;font-weight:700">⚠️ Giường 50–55 vẫn còn trống ('+f3.length+' giường). Quy tắc: chỉ xếp đôi giường 1–49 khi 50–55 kín hết!</span>';}
   else if(oc.length>0){wb.innerHTML='<span style="color:#d97706;font-weight:700">⚠️ Cảnh báo nằm ghép: Giường '+bn+' đang có '+oc.length+' BN ('+esc(oc.map(p=>p.name).join(', '))+').</span>';}
   else{wb.textContent='';}
  };
  const pickRoom=sx=>{
-  const all=Object.keys(ROOMS);
-  const r12=all.filter(isR12),r3=all.filter(isR3);
-  const base=[...roomsOf(sx==='Nữ'?'nu':'nam'),...roomsOf('chung')].filter(rm=>!isR3(rm)&&kindOf(rm)!=='yc');
-  const hit12=base.find(x=>free(x).length)||r12.find(x=>free(x).length);
-  if(hit12)return hit12;
-  // Phòng 3 CHỈ được xếp khi Phòng 1 và Phòng 2 đều kín hết (phòng YC có thể trống)
-  const p12Exist=r12.length>0;
-  const p12Full=p12Exist&&r12.every(x=>free(x).length===0);
-  if((p12Full||!p12Exist)&&r3.some(x=>free(x).length))return r3.find(x=>free(x).length);
-  return base[0]||r12[0]||r3[0]||all[0];
+  const f1=free149();
+  if(f1.length)return roomOf(f1[0])||Object.keys(ROOMS)[0];
+  const f3=free5055();
+  if(f3.length)return roomOf(f3[0])||Object.keys(ROOMS)[0];
+  const sh1=share149();
+  if(sh1.length)return roomOf(sh1[0])||Object.keys(ROOMS)[0];
+  return roomsOf(sx==='Nữ'?'nu':'nam')[0]||Object.keys(ROOMS)[0];
  };
  const sug=auto=>{
   let r=F('room').value,L=free(r);
-  if(auto&&!L.length){
-   const all=Object.keys(ROOMS),r12=all.filter(isR12),r3=all.filter(isR3);
-   let a='';
-   if(F('yc').checked){a=roomsOf('yc').find(k=>k!==r&&free(k).length)||'';}
-   else{
-    a=r12.find(k=>k!==r&&free(k).length)||'';
-    if(!a&&r12.every(x=>free(x).length===0))a=r3.find(k=>k!==r&&free(k).length)||'';
-    if(!a)a=[kindOf(r),'chung'].flatMap(roomsOf).find(k=>!isR3(k)&&kindOf(k)!=='yc'&&k!==r&&free(k).length)||'';
-   }
-   if(a){F('room').value=a;r=a;L=free(r)}
-  }
-  const c=+F('bed').value;
   if(auto){
-   if(L.length&&!(c&&roomOf(c)===r&&!cnt(c)))F('bed').value=L[0];
-   else if(!L.length){
-    const shAll=share(r).length?share(r):Object.keys(ROOMS).filter(rm=>!F('yc').checked?kindOf(rm)!=='yc':kindOf(rm)==='yc').flatMap(share);
-    if(shAll.length&&!(c&&cnt(c)>0&&cnt(c)<3)){
-     F('bed').value=shAll[0];
-     const rm2=roomOf(shAll[0]);if(rm2)F('room').value=rm2;r=F('room').value;
-     const oc=act().filter(p=>p.id!==id&&+p.bed===shAll[0]);
-     if(typeof toast==='function')toast('⚠️ Các phòng thường đều hết giường trống! Đang chọn nằm ghép giường '+shAll[0]+' ('+oc.length+'/3 BN).','err');
+   if(F('yc').checked){
+    if(!L.length){const a=roomsOf('yc').find(k=>k!==r&&free(k).length);if(a){F('room').value=a;r=a;L=free(r)}}
+    const c=+F('bed').value;if(L.length&&!(c&&roomOf(c)===r&&!cnt(c)))F('bed').value=L[0];
+   }else{
+    // Thứ tự ưu tiên chuẩn: (1) Giường trống 1–49 -> (2) Giường trống 50–55 (Phòng 3) -> (3) Xếp đôi 1–49
+    const f1=free149(),f3=free5055(),sh1=share149();
+    const c=+F('bed').value;
+    if(f1.length){
+     if(!(c&&isB149(c)&&!cnt(c))){const b1=f1[0],rm1=roomOf(b1);if(rm1){F('room').value=rm1;r=rm1;L=free(r)}F('bed').value=b1;}
+    }else if(f3.length){
+     if(!(c&&isB5055(c)&&!cnt(c))){const b3=f3[0],rm3=roomOf(b3);if(rm3){F('room').value=rm3;r=rm3;L=free(r)}F('bed').value=b3;}
+    }else if(sh1.length){
+     if(!(c&&isB149(c)&&cnt(c)>0&&cnt(c)<3)){
+      const bs=sh1[0],rms=roomOf(bs);if(rms){F('room').value=rms;r=rms;L=free(r)}F('bed').value=bs;
+      const oc=act().filter(p=>p.id!==id&&+p.bed===bs);
+      if(typeof toast==='function')toast('⚠️ Giường 1–49 và 50–55 đều kín hết! Đang chọn xếp đôi giường '+bs+' ('+oc.length+'/3 BN).','err');
+     }
     }
    }
   }
@@ -1266,7 +1341,7 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  const sdChk=$('#sameDayChk');
  if(sdChk)sdChk.addEventListener('change',async()=>{
   if(sdChk.checked){
-   const ok=await ask('Xác nhận đây đúng là bệnh nhân ra viện trong ngày (VD: rút JJ niệu quản)?\n\nVui lòng hỏi trước ý kiến bác sĩ điều trị trước khi xác nhận.\nBệnh nhân vẫn được tính 1 ngày điều trị cho thống kê và sẽ tự động chuyển sang danh sách Ra viện trong ngày.',{ok:'Đúng, xác nhận ra viện trong ngày',cancel:'Chưa, hủy chọn'});
+   const ok=await ask('Xác nhận đây đúng là bệnh nhân ra viện trong ngày (VD: rút JJ niệu quản)?\n\nVui lòng hỏi trước ý kiến bác sĩ điều trị trước khi xác nhận.\nBệnh nhân vẫn nằm trong danh sách khoa phòng hôm nay, tự động có lịch Ra viện hôm nay (tính 1 ngày điều trị cho thống kê) và sẽ chuyển vào Lưu trữ khi sang ngày mới.',{ok:'Đúng, xác nhận ra viện trong ngày',cancel:'Chưa, hủy chọn'});
    if(!ok)sdChk.checked=false;
    else dirty=true;
   }
@@ -1343,7 +1418,8 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
   if(o.sameDay&&!id){o.dcDate=o.admitDate||TODAY;}
   else if(o.sameDay&&id&&!dcd(v)){o.dcDate=o.admitDate||TODAY;}
   const bn=+o.bed;if(o.bed){const r2=roomOf(bn);if(!r2)return alert('Số giường này không có trong sơ đồ giường hiện tại.');o.room=r2;
-   if(!id&&isR3(r2)&&Object.keys(ROOMS).filter(isR12).some(x=>free(x).length>0)){if(!(await ask('Phòng 1 và Phòng 2 vẫn còn giường trống.\nTheo quy định, Phòng 3 chỉ xếp khi Phòng 1 & 2 kín hết (Phòng YC có thể trống).\n\nBạn vẫn muốn xếp bệnh nhân vào '+r2+'?',{ok:'Vẫn xếp Phòng 3',cancel:'Chọn lại giường'})))return}const oc=act().filter(p=>p.id!==o.id&&+p.bed===bn);if(oc.length>=3)return alert('Giường '+bn+' đã có 3 bệnh nhân, không thể ghép thêm.');if(oc.length&&!(await ask('Giường '+bn+' đang có '+oc.length+' bệnh nhân ('+oc.map(p=>p.name).join(', ')+').\nGhép thêm bệnh nhân này vào giường?',{ok:'Ghép giường'})))return}
+   if(!id&&isB5055(bn)&&free149().length>0){if(!(await ask('Giường 1–49 vẫn còn '+free149().length+' giường trống.\nTheo quy tắc: chỉ xếp vào giường 50–55 (Phòng 3) khi giường 1–49 kín hết (Phòng YC có thể trống).\n\nBạn vẫn muốn xếp vào giường '+bn+'?',{ok:'Vẫn xếp giường '+bn,cancel:'Chọn lại giường'})))return}
+   if(!id&&isB149(bn)&&act().some(p=>p.id!==o.id&&+p.bed===bn)&&free5055().length>0){if(!(await ask('Giường 50–55 (Phòng 3) vẫn còn '+free5055().length+' giường trống.\nTheo quy tắc: chỉ xếp đôi giường 1–49 khi giường 50–55 đã kín hết.\n\nBạn vẫn muốn xếp đôi vào giường '+bn+'?',{ok:'Vẫn xếp đôi',cancel:'Chọn lại giường'})))return}const oc=act().filter(p=>p.id!==o.id&&+p.bed===bn);if(oc.length>=3)return alert('Giường '+bn+' đã có 3 bệnh nhân, không thể ghép thêm.');if(oc.length&&!(await ask('Giường '+bn+' đang có '+oc.length+' bệnh nhân ('+oc.map(p=>p.name).join(', ')+').\nGhép thêm bệnh nhân này vào giường?',{ok:'Ghép giường'})))return}
   if(o.zalo!==v.zalo&&o.zalo!==ZS[0]){o.zaloBy=me||'Ẩn danh';o.zaloAt=Date.now()}
   if(id&&(v.bed!=o.bed||v.room!==o.room))log('Chuyển giường',o.name+': '+v.room+' g'+v.bed+' → '+o.room+' g'+o.bed);
   if(o.bhyt)o.bhyt=String(o.bhyt).replace(/\s+/g,'').toUpperCase();
@@ -1615,6 +1691,26 @@ function msgOpen(id){const m=D.msgs.find(x=>x.id===id);if(!m||(m.fid!==curId&&m.
  const row=(l,v)=>v?`<div class="mrow"><span class="lb">${l}</span><div>${esc(v)}</div></div>`:'';
  modal(`<div class="bx"><h2>${esc(m.title||'Tin nhắn')}</h2>${row('Từ',m.fname)}${row('Đến',m.tname)}${row('Thời gian',tm(m.at))}${h?row('Bệnh nhân',h.name+' · '+(h.sex||'')+' · '+(h.age||'')+' tuổi · Mã '+(h.code||''))+row('Chẩn đoán',h.dx)+row('Ngày bàn giao',h.date):row('Bệnh nhân',m.pname)}<div class="mrow"><span class="lb">Nội dung</span><div style="white-space:pre-wrap">${esc(h?h.content:m.body)}</div></div>
  <div class="tools" style="margin-top:12px">${m.ack?`<span class="tag ok">Đã xem ${tm(m.ackAt)}</span>`:inb?'':'<span class="tag">Người nhận chưa xem</span>'}<span class="sp"></span>${inb?`<button class="b" onclick="closeM();msgForm('${m.fid}')">Trả lời</button>`:''}${inb&&!m.ack?`<button class="b p" onclick="ackMsg('${m.id}')">Xác nhận đã xem</button>`:''}<button class="b" onclick="closeM()">Đóng</button></div></div>`)}
+let _zlPeer='',_zlMobOpen=false,_zlQ='';
+const zlIni=n=>{const p=String(n||'?').trim().split(/\s+/);return (p.length>1?p[0][0]+p[p.length-1][0]:(p[0]||'?').slice(0,2)).toUpperCase()};
+const zlCol=id=>{let h=0;const s=String(id||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return 'c'+(Math.abs(h)%4+1)};
+const zlShortTm=ts=>{if(!ts)return '';const d=new Date(ts),n=new Date();const hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return d.toDateString()===n.toDateString()?hh:String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+const zlDayLbl=ts=>{const d=new Date(ts),n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===n.toDateString())return 'Hôm nay';if(d.toDateString()===y.toDateString())return 'Hôm qua';return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+function zlPickPeer(pid){_zlPeer=pid;_zlMobOpen=true;render();setTimeout(()=>{const st=$('#zlStream');if(st)st.scrollTop=st.scrollHeight;const ip=$('#zlInp');if(ip&&window.innerWidth>760)ip.focus()},30)}
+function zlBack(){_zlMobOpen=false;render()}
+function zlFilter(v){_zlQ=v;render();setTimeout(()=>{const e=$('#zlSearch');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},0)}
+async function zlSendQuick(tid){
+ if(!can('ms'))return alert('Bạn chưa được cấp quyền dùng tin nhắn riêng.');
+ const ip=$('#zlInp');if(!ip)return;const body=ip.value.trim();if(!body)return;
+ const acc=ACCS().find(a=>a.id===tid);
+ const ref=mineMsg().find(m=>m.fid===tid||m.tid===tid);
+ const tname=acc?acc.name:(ref?(ref.fid===tid?ref.fname:ref.tname):'Người nhận');
+ ip.value='';
+ await put('msgs',{kind:'msg',fid:curId,fname:me,tid,tname,title:'Tin nhắn',name:body.slice(0,50),body,at:Date.now(),ack:false},'Gửi tin nhắn riêng');
+ _zlPeer=tid;_zlMobOpen=true;render();
+ setTimeout(()=>{const st=$('#zlStream');if(st)st.scrollTop=st.scrollHeight;const ip2=$('#zlInp');if(ip2)ip2.focus()},40);
+}
+function zlKey(e,tid){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();zlSendQuick(tid)}}
 function msgForm(to){if(!can('ms'))return alert('Bạn chưa được cấp quyền dùng tin nhắn riêng.');const A2=ACCS().filter(a=>a.id!==curId&&!a.off&&a.prov);
  modal(`<form id="f"><h2>Soạn tin nhắn riêng</h2><label>Gửi tới</label><select name="to" required><option value="">-- Chọn người nhận --</option>${Object.entries(GR).map(([r,l])=>{const L=A2.filter(a=>a.role===r);return L.length?`<optgroup label="${l}">${L.map(a=>`<option value="${a.id}" ${a.id===to?'selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>`:''}).join('')}</select><label>Tiêu đề</label><input name="title" placeholder="Ví dụ: Bàn giao theo dõi bệnh nhân..."><label>Nội dung</label><textarea name="body" rows="5" required></textarea>${btns}</form>`);
  $('#f').onsubmit=async e=>{e.preventDefault();const E=e.target.elements,t=A2.find(a=>a.id===E.to.value);if(!t)return alert('Hãy chọn người nhận.');
@@ -3023,9 +3119,85 @@ nt(){const ls=lastSeen(),L=activeNotes();setTimeout(()=>{markSeen();nav()},0);
  <div class="tools" style="margin-top:8px"><select id="nt_p" class="oin"><option>Thường</option><option>Quan trọng</option><option>Khẩn</option></select><span class="sp"></span><button class="b p" onclick="noteSend()">Đăng thông báo</button></div></div>
  <div class="card"><h2>Thông báo (${L.length})</h2>${L.map(n=>{const left=Math.max(1,Math.ceil(((retMs('notes')||H48)-(Date.now()-n.at))/36e5));return `<div class="note ${n.pr==='Khẩn'?'u':n.pr==='Quan trọng'?'i':''}"><div class="tools"><b>${esc(n.by)}</b><span class="tag">${esc(n.role||'')}</span>${n.pr&&n.pr!=='Thường'?`<span class="tag ${n.pr==='Khẩn'?'bad':'w'}">${esc(n.pr)}</span>`:''}${n.at>ls&&n.by!==me?'<span class="tag fx">Mới</span>':''}<span class="sp"></span><span class="mut">${tm(n.at)} · còn ${left} giờ</span>${(n.by===me||role==='admin')?`<button class="l d" onclick="noteDel('${n.id}')">Xóa</button>`:''}</div><div style="white-space:pre-wrap;margin-top:4px">${esc(n.t)}</div></div>`}).join('')||'<div class="empty">Chưa có thông báo.</div>'}</div>`},
 
-ms(){const L=mineMsg();
- return `<div class="card"><div class="tools"><h2 style="margin:0">Tin nhắn riêng</h2><span class="sp"></span><button class="b p" onclick="msgForm()">+ Soạn tin nhắn</button></div><div class="mut" style="margin-bottom:10px">Chỉ người gửi và người nhận thấy tin nhắn. Bàn giao bệnh nhân tự gửi tới người nhận. Bấm vào tin để xem chi tiết, bấm Xác nhận khi đã xem nội dung.${retMs('msgs')==null?'':' Tin nhắn tự động xóa sau '+retLbl('msgs')+'.'}</div>
- ${L.map(m=>{const inb=m.tid===curId;return `<div class="msg ${inb&&!m.ack?'nw':''}" onclick="msgOpen('${m.id}')"><div class="tools"><span class="tag ${inb?'fx':''}">${inb?'Đến từ':'Gửi cho'}</span><b>${esc(inb?m.fname:m.tname)}</b>${m.kind==='handover'?`<span class="tag w">${m.hk==='yl'?'Bàn giao y lệnh':'Bàn giao'}</span>`:''}<span class="sp"></span>${m.ack?`<span class="tag ok">Đã xem ${tm(m.ackAt)}</span>`:inb?'<span class="tag bad blink">Chưa xác nhận</span>':'<span class="tag">Chưa xem</span>'}<span class="mut">${tm(m.at)}${msLeft(m)}</span></div><div style="margin-top:4px"><b>${esc(m.title||'')}</b></div><div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((m.body||'').replace(/\s+/g,' '))}</div></div>`}).join('')||'<div class="empty">Chưa có tin nhắn.</div>'}</div>`},
+ms(){
+ const L=mineMsg().slice().sort((a,b)=>(a.at||0)-(b.at||0));
+ const grp=new Map();
+ L.forEach(m=>{
+  const pid=m.tid===curId?m.fid:m.tid;
+  const pname=m.tid===curId?m.fname:m.tname;
+  if(!pid)return;
+  if(!grp.has(pid))grp.set(pid,{pid,name:pname||'Người dùng',msgs:[],unread:0,last:m});
+  const g=grp.get(pid);
+  if(pname)g.name=pname;
+  g.msgs.push(m);
+  if(m.tid===curId&&!m.ack)g.unread++;
+  if((m.at||0)>=(g.last.at||0))g.last=m;
+ });
+ let convs=[...grp.values()].sort((a,b)=>(b.last.at||0)-(a.last.at||0));
+ if(_zlQ){const q=_zlQ.toLowerCase();convs=convs.filter(c=>c.name.toLowerCase().includes(q)||(c.last.body||'').toLowerCase().includes(q)||(c.last.title||'').toLowerCase().includes(q));}
+ if(!_zlPeer&&convs.length)_zlPeer=convs[0].pid;
+ const active=grp.get(_zlPeer)||null;
+ const sideHtml=convs.length?convs.map(c=>{
+  const lm=c.last,prev=(lm.tid!==curId?'Bạn: ':'')+(lm.kind==='handover'?'[Bàn giao] ':'')+(lm.body||lm.title||'').replace(/\s+/g,' ');
+  return `<div class="zl-citem ${c.pid===_zlPeer?'on':''}" onclick="zlPickPeer('${c.pid}')">
+   <div class="zl-av ${zlCol(c.pid)}">${esc(zlIni(c.name))}</div>
+   <div class="zl-cmeta">
+    <div class="zl-ctop"><span class="zl-cname">${esc(c.name)}</span><span class="zl-ctime">${zlShortTm(lm.at)}</span></div>
+    <div class="zl-cprev ${c.unread?'unr':''}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(prev)}</span>${c.unread?`<span class="zl-ubdg">${c.unread}</span>`:''}</div>
+   </div>
+  </div>`;
+ }).join(''):`<div class="zl-empty" style="font-size:13px">Chưa có cuộc trò chuyện nào.<br>Bấm <b>+ Mới</b> để nhắn tin.</div>`;
+ let mainHtml='';
+ if(active){
+  let lastDay='';
+  const bubs=active.msgs.map(m=>{
+   const isMe=m.fid===curId,day=zlDayLbl(m.at);
+   const sep=day!==lastDay?`<div class="zl-day">${day}</div>`:'';lastDay=day;
+   const h=m.hid?D.handovers.find(x=>x.id===m.hid):null;
+   const txt=h?h.content:(m.body||'');
+   const showTit=m.title&&m.title!=='Tin nhắn';
+   const ackLbl=m.ack?`<span class="zl-ack">✓✓ Đã xem ${tm(m.ackAt)}</span>`:isMe?'<span>✓ Đã gửi</span>':'<span style="color:#e11d48;font-weight:700">Chưa xác nhận</span>';
+   return `${sep}<div class="zl-row ${isMe?'me':'ot'}">
+    ${!isMe?`<div class="zl-av sm ${zlCol(active.pid)}">${esc(zlIni(active.name))}</div>`:''}
+    <div style="min-width:0;max-width:100%">
+     <div class="zl-bub ${m.kind==='handover'?'ho':''}" onclick="msgOpen('${m.id}')" title="Bấm xem chi tiết">
+      ${m.kind==='handover'?`<div class="zl-bho">📋 ${m.hk==='yl'?'Bàn giao y lệnh':'Bàn giao bệnh nhân'}</div>`:''}
+      ${showTit?`<div class="zl-btit">${esc(m.title)}</div>`:''}
+      <div>${esc(txt)}</div>
+     </div>
+     ${!isMe&&!m.ack?`<div style="padding-left:4px"><button type="button" class="zl-ack-btn" onclick="event.stopPropagation();ackMsg('${m.id}')">✓ Xác nhận đã xem</button></div>`:''}
+     <div class="zl-meta"><span>${zlShortTm(m.at)}</span>${ackLbl}</div>
+    </div>
+   </div>`;
+  }).join('');
+  mainHtml=`<div class="zl-mh">
+   <button type="button" class="zl-back" onclick="zlBack()" title="Quay lại">←</button>
+   <div class="zl-av sm ${zlCol(active.pid)}">${esc(zlIni(active.name))}</div>
+   <div class="zl-mtitle"><b>${esc(active.name)}</b><small>Tin nhắn riêng bảo mật${retMs('msgs')==null?'':' · Tự xóa sau '+retLbl('msgs')}</small></div>
+   <button type="button" class="b" style="padding:5px 10px;font-size:12px" onclick="msgForm('${active.pid}')">Soạn có tiêu đề</button>
+  </div>
+  <div class="zl-stream" id="zlStream">${bubs}</div>
+  <div class="zl-comp">
+   <textarea id="zlInp" rows="1" placeholder="Nhập tin nhắn gửi ${esc(active.name)}... (Enter để gửi)" onkeydown="zlKey(event,'${active.pid}')"></textarea>
+   <button type="button" class="zl-send" onclick="zlSendQuick('${active.pid}')" title="Gửi tin nhắn">➤</button>
+  </div>`;
+ }else{
+  mainHtml=`<div class="zl-empty">
+   <div style="font-size:38px">💬</div>
+   <b style="font-size:15px;color:var(--tx)">Tin nhắn riêng Khoa Ngoại</b>
+   <div style="font-size:13px;max-width:300px">Chọn một cuộc trò chuyện bên trái hoặc bấm nút bên dưới để bắt đầu nhắn tin bảo mật với đồng nghiệp.</div>
+   <button type="button" class="b p" onclick="msgForm()">+ Soạn tin nhắn mới</button>
+  </div>`;
+ }
+ return `<div class="zl-shell ${_zlMobOpen&&active?'chat-open':''}">
+  <aside class="zl-side">
+   <div class="zl-sh"><h2>Tin nhắn</h2><button type="button" class="b p" style="padding:5px 11px;font-size:12.5px" onclick="msgForm()">+ Mới</button></div>
+   <div class="zl-sbox"><input id="zlSearch" placeholder="🔍 Tìm người hoặc nội dung..." value="${esc(_zlQ)}" oninput="zlFilter(this.value)"></div>
+   <div class="zl-clist">${sideHtml}</div>
+  </aside>
+  <section class="zl-main">${mainHtml}</section>
+ </div>`;
+},
 
 tl(){if(!tid){const q=tq.trim().toLowerCase(),L=TL.filter(t=>!q||(t.t+' '+t.d+' '+(t.src||'')).toLowerCase().includes(q));
   return `<div class="card"><div class="tools"><h2 style="margin:0">Tiện ích y khoa</h2><span class="sp"></span><input id="tlq" class="oin" placeholder="Tìm công cụ..." value="${esc(tq)}" oninput="tq=this.value;render()"></div><div class="mut">Công thức và thang điểm đối chiếu với guideline mới nhất, nguồn ghi ở từng công cụ. Chỉ hỗ trợ ra quyết định, không thay thế phán đoán lâm sàng.</div></div>
