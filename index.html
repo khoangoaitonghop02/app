@@ -850,6 +850,50 @@ main.vt .grid>*{animation:vpopSmooth .44s cubic-bezier(.22,1,.36,1) both!importa
  .zl-back{display:inline-flex;align-items:center}
  .zl-row{max-width:88%}
 }
+
+/* === GỬI ẢNH, CHỤP ẢNH, FILE & STICKER KIỂU ZALO === */
+.zl-notice{display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:11.5px;color:var(--mut);background:color-mix(in srgb,#f59e0b 10%,var(--card));border-bottom:1px solid var(--bd);flex:0 0 auto;line-height:1.35}
+.zl-notice b{color:#b45309}
+:root[data-theme="dark"] .zl-notice b{color:#fcd34d}
+.zl-tools{display:flex;align-items:center;gap:4px;padding:5px 12px 2px;background:var(--card);border-top:1px solid var(--bd);flex:0 0 auto;position:relative;flex-wrap:wrap}
+.zl-tbtn{border:0;background:transparent;color:var(--tx);font-size:17px;padding:5px 8px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background .15s ease}
+.zl-tbtn:hover{background:color-mix(in srgb,var(--pri) 12%,transparent)}
+.zl-tbtn span{font-size:11.5px;font-weight:600;color:var(--mut)}
+.zl-comp{border-top:0!important;padding-top:4px!important}
+.zl-stk-pop{position:absolute;bottom:100%;left:10px;margin-bottom:6px;width:min(310px,calc(100vw - 36px));background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;box-shadow:0 12px 32px rgba(0,0,0,.2);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:30}
+.zl-stk-it{border:1px solid transparent;background:color-mix(in srgb,var(--bd) 22%,transparent);border-radius:10px;padding:7px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s ease,background .12s ease}
+.zl-stk-it:hover{transform:scale(1.08);background:color-mix(in srgb,var(--pri) 14%,transparent);border-color:var(--pri)}
+.zl-stk-it .em{font-size:26px;line-height:1.1}
+.zl-stk-it .lb{font-size:10px;font-weight:700;color:var(--mut);white-space:nowrap}
+.zl-bub.stk{background:transparent!important;border:0!important;box-shadow:none!important;padding:2px 4px!important;text-align:center}
+.zl-bub.stk .em{font-size:54px;line-height:1.05;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.15))}
+.zl-bub.stk .lb{display:inline-block;margin-top:2px;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--tx);border:1px solid var(--bd)}
+.zl-bub.img{padding:4px!important;overflow:hidden}
+.zl-bub.img img{display:block;max-width:240px;max-height:260px;width:auto;height:auto;border-radius:14px;cursor:zoom-in;object-fit:cover}
+.zl-file-card{display:flex;align-items:center;gap:9px;min-width:190px;max-width:260px}
+.zl-file-ic{width:36px;height:36px;border-radius:9px;flex:0 0 36px;display:grid;place-items:center;font-size:18px;background:rgba(15,23,42,.08)}
+.zl-row.me .zl-file-ic{background:rgba(255,255,255,.2)}
+.zl-file-meta{flex:1;min-width:0}
+.zl-file-meta b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zl-file-meta small{display:block;font-size:10.5px;opacity:.82}
+.zl-file-dl{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:7px;background:rgba(15,23,42,.08);color:inherit;text-decoration:none;flex:0 0 auto}
+.zl-row.me .zl-file-dl{background:rgba(255,255,255,.22);color:#fff}
+
+/* === RA VIỆN / CHUYỂN TUYẾN / CHUYỂN KHOA (TT 39/2024/TT-BYT) === */
+.out-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 12px}
+.out-tab{border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 6px;font-size:12.5px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s ease}
+.out-tab.on.rv{border-color:#16a34a;background:#f0fdf4;color:#15803d}
+.out-tab.on.ct{border-color:#ea580c;background:#fff7ed;color:#c2410c}
+.out-tab.on.ck{border-color:#7c3aed;background:#f5f3ff;color:#6d28d9}
+:root[data-theme="dark"] .out-tab.on.rv{background:rgba(22,163,74,.18);color:#86efac}
+:root[data-theme="dark"] .out-tab.on.ct{background:rgba(234,88,12,.18);color:#fdba74}
+:root[data-theme="dark"] .out-tab.on.ck{background:rgba(124,58,237,.2);color:#c4b5fd}
+.out-rule{margin:10px 0 6px;padding:9px 11px;border-radius:9px;border:1px solid color-mix(in srgb,var(--pri) 35%,var(--bd));background:color-mix(in srgb,var(--pri) 6%,var(--card));font-size:12px;line-height:1.45}
+.out-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.out-sc{border:1px solid var(--bd);border-radius:11px;padding:10px 12px;background:color-mix(in srgb,var(--bd) 14%,var(--card))}
+.out-sc h3{margin:0 0 6px;font-size:12.5px;text-transform:uppercase;color:var(--mut);letter-spacing:.03em}
+.out-srow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed color-mix(in srgb,var(--bd) 70%,transparent)}
+.out-srow:last-child{border-bottom:0}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
 <header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
@@ -1147,7 +1191,7 @@ function parseHisOcr(rawTxt){
  if(mCode){const dig=mCode[1].replace(/\D/g,'');if(dig.length>=8)out.code=dig.slice(-8);}
  if(!out.code){const mBa=txt.match(/S[ốo]\s*b[ệe]nh\s*[áa]n[^\d]{0,10}(\d{2}[.\-\s]?\d{6})/i);if(mBa)out.code=mBa[1].replace(/\D/g,'').slice(-8);}
  // 2. Họ tên / Tên BN
- const cleanName=s=>s.replace(/^[:\-\s.]+/,'').replace(/\s*(Ng[àa]y\s*sinh|NS|Tu[ổo]i|Gi[ớo]i\s*t[íi]nh|N[ữư]|Nam|\d{2}\/\d{2}\/\d{4}).*$/i,'').replace(/[^\p{L}\s]/gu,' ').replace(/\s+/g,' ').trim().toUpperCase();
+ const cleanName=s=>s.replace(/^[:\-\s.]+/,'').replace(/\s*(Ng[àaáảãạăâ]?[yv]?\s*s[iíìỉĩịl1|]?n?h?|N\.?\s*S\b|Tu[ổoốồổỗộô]?[iíìỉĩịl1]?|Gi[ớoớờởỡợơ]?[iíìỉĩị]?\s*t[íiìỉĩị]?nh|N[ữưừứửữự]|Nam|[ĐD][ịi]a\s*ch[ỉi]|\d{1,2}\/\d{1,2}\/\d{2,4}|\b\d{4}\b).*$/i,'').replace(/[^\p{L}\s]/gu,' ').replace(/\s+(ng[àaáảãạăâ]?y\s*s[iíìỉĩị]?n?h?|ng[àa]ys[iíìỉĩị]?n?h?|ng[àa]y|sinh|snh|ns|tu[ổo]i|gi[ớo]i|t[íi]nh).*$/i,'').replace(/\s+/g,' ').trim().toUpperCase();
  const candNames=[];
  for(const ln of lines){
   let m=ln.match(/H[ọo]\s*(?:v[àa]\s*)?t[êe]n\s*[:\-]?\s*(.+)/i);
@@ -1428,19 +1472,129 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
   put('patients',o,id?'Sửa':'Thêm');
   if(ocrSaveData){const imObj={id:uid(),pid:o.id,key:'ocr|'+o.id,data:ocrSaveData,delAt:Date.now()+30*60*1000,createdAt:Date.now()};put('hsimg',imObj,'Lưu ảnh OCR tạm (tự xóa sau 30 phút)',true);setTimeout(()=>{try{purgeAll()}catch(x){}},30*60*1000+5000)}
   closeM()}}
-function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quyền cập nhật ra viện.');
+const OUT_DEPTS=[
+ 'Khoa Nội tổng hợp',
+ 'Khoa Hồi sức tích cực',
+ 'Khoa Y học cổ truyền',
+ 'Khoa 3 chuyên khoa',
+ 'Khoa Thận lọc máu'
+];
+const OUT_HOSPS=[
+ 'Bệnh viện Hữu nghị Đa khoa Nghệ An',
+ 'Bệnh viện Sản Nhi Nghệ An',
+ 'Bệnh viện Ung bướu Nghệ An',
+ 'Bệnh viện Y học cổ truyền Nghệ An',
+ 'Bệnh viện Chấn thương - Chỉnh hình Nghệ An'
+];
+const OUT_REASONS=[
+ 'Qua cấp cứu, cần ĐT nội trú tiếp (+1 ngày)',
+ 'Diễn biến nặng / gia đình xin về (+1 ngày)',
+ 'Vượt khả năng chuyên môn',
+ 'Theo yêu cầu gia đình'
+];
+const OUT_LBL={ra_vien:'Ra viện',chuyen_tuyen:'Chuyển tuyến',chuyen_khoa:'Chuyển khoa'};
+let _arF='all';
+function bedDaysTT39(p,ovr){
+ const o=ovr?{...p,...ovr}:p;
+ const d=ovr&&ovr.dcDate?ovr.dcDate:dcd(o);
+ const adm=o.admitDate||TODAY;
+ if(!d)return {n:days(o),note:'Đang điều trị'};
+ const diff=Math.max(0,Math.round((new Date(d)-new Date(adm))/864e5));
+ const ot=o.outType||'ra_vien';
+ let opNote='';
+ if(o.outOpDate&&d>=o.outOpDate){
+  const po=Math.round((new Date(d)-new Date(o.outOpDate))/864e5)+1;
+  if(po<=10)opNote=` · Ngày ${po}/10 sau PT (trần 10 ngày giường ngoại khoa theo TT 39/2024)`;
+ }
+ if(ot==='chuyen_tuyen'){
+  if(diff===0){
+   if(o.outDur==='le4h')return {n:0,note:'Chuyển tuyến trong ngày ≤ 4 giờ: không tính tiền ngày giường nội trú (TT 39/2024)'+opNote};
+   return {n:1,note:'Chuyển tuyến trong ngày > 4 giờ đến < 24 giờ: tính 1 ngày giường'+opNote};
+  }
+  const plus1=/\+1 ngày/.test(o.outReason||'');
+  const n=plus1?diff+1:diff;
+  return {n,note:(plus1?'Qua cấp cứu / diễn biến nặng: (Ngày chuyển − Ngày vào) + 1':'Chuyển tuyến thường: Ngày chuyển − Ngày vào')+opNote};
+ }
+ if(ot==='chuyen_khoa'){
+  const base=diff===0?1:diff+1;
+  if(o.outDeptsCnt==='3+')return {n:base,note:'Chuyển ≥ 3 khoa/ngày: tính giá bình quân khoa cao nhất & thấp nhất (> 4h)'+opNote};
+  const n=Math.max(0.5,base-0.5);
+  return {n,note:'Chuyển 2 khoa cùng ngày: ngày chuyển tính 0,5 ngày giường tại khoa'+opNote};
+ }
+ return {n:Math.max(1,diff+1),note:'Ra viện thông thường'+(o.sameDay?' (trong ngày = 1 ngày ĐT)':'')+opNote};
+}
+function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quyền cập nhật kết thúc điều trị.');
  const p0=id?D.patients.find(x=>x.id===id):null,cand=act().filter(p=>!dcd(p)||p.id===id);
- if(p0&&dcd(p0)&&dcd(p0)<TODAY)return alert('Bệnh nhân đã ra viện quá ngày, không được sửa lại.');
- if(!cand.length)return alert('Không còn bệnh nhân nào chưa có ngày ra viện.');
- modal(`<form id="f"><h2>${p0?'Sửa ngày ra viện':'Thêm bệnh nhân ra viện'}</h2><label>Bệnh nhân</label><select name="pid" required ${p0?'disabled':''}><option value="">-- Chọn bệnh nhân --</option>${cand.map(p=>`<option value="${p.id}" ${p.id===id?'selected':''}>${esc(p.name)} · ${esc(p.room)} - ${esc(p.bed)} · vào ${esc(p.admitDate)}</option>`).join('')}</select>
- <div class="mut" id="ai"></div><label>Ngày ra viện</label><div class="tools"><input name="d" type="date" required style="flex:1;min-width:0" value="${p0&&dcd(p0)||TOM}"><button type="button" class="b" id="t0">Hôm nay</button><button type="button" class="b" id="t1">Ngày mai</button></div>${btns}</form>`);
+ if(p0&&dcd(p0)&&dcd(p0)<TODAY)return alert('Bệnh nhân đã ra viện/chuyển quá ngày, không được sửa lại.');
+ if(!cand.length)return alert('Không còn bệnh nhân nào chưa có ngày kết thúc điều trị.');
+ let curT=(p0&&p0.outType)||'ra_vien';
+ const hSel=(p0&&p0.outType==='chuyen_tuyen'&&p0.outDest&&!OUT_HOSPS.includes(p0.outDest))?'__khac__':((p0&&p0.outType==='chuyen_tuyen'&&p0.outDest)||OUT_HOSPS[0]);
+ const dSel=(p0&&p0.outType==='chuyen_khoa'&&p0.outDest&&!OUT_DEPTS.includes(p0.outDest))?'__khac__':((p0&&p0.outType==='chuyen_khoa'&&p0.outDest)||OUT_DEPTS[0]);
+ modal(`<form id="f" style="width:min(620px,100%)"><h2>${p0?'Cập nhật kết thúc điều trị':'Kết thúc điều trị (Ra viện · Chuyển)'}</h2>
+ <div class="out-tabs">
+  <button type="button" class="out-tab rv ${curT==='ra_vien'?'on':''}" data-ot="ra_vien">🏠 Ra viện</button>
+  <button type="button" class="out-tab ct ${curT==='chuyen_tuyen'?'on':''}" data-ot="chuyen_tuyen">🚑 Chuyển tuyến</button>
+  <button type="button" class="out-tab ck ${curT==='chuyen_khoa'?'on':''}" data-ot="chuyen_khoa">🔄 Chuyển khoa</button>
+ </div>
+ <label>Bệnh nhân</label><select name="pid" required ${p0?'disabled':''}><option value="">-- Chọn bệnh nhân --</option>${cand.map(p=>`<option value="${p.id}" ${p.id===id?'selected':''}>${esc(p.name)} · ${esc(p.room)} - ${esc(p.bed)} · vào ${esc(p.admitDate)}</option>`).join('')}</select>
+ <div class="mut" id="ai" style="margin-top:3px"></div>
+ <div class="fg" style="margin-top:6px">
+  <div><label id="dlbl">Ngày kết thúc</label><div class="tools"><input name="d" type="date" required style="flex:1;min-width:0" value="${p0&&dcd(p0)||TODAY}"><button type="button" class="b" id="t0">Hôm nay</button><button type="button" class="b" id="t1">Ngày mai</button></div></div>
+  <div id="boxTime" hidden><label>Giờ chuyển</label><input name="outTime" type="time" value="${esc(p0&&p0.outTime||'')}"></div>
+ </div>
+ <div id="boxCT" hidden>
+  <label>Bệnh viện chuyển tuyến đến (Hạng I Nghệ An)</label>
+  <select name="hospSel">${OUT_HOSPS.map(h=>`<option value="${esc(h)}" ${hSel===h?'selected':''}>${esc(h)}</option>`).join('')}<option value="__khac__" ${hSel==='__khac__'?'selected':''}>Khác (tự nhập tên bệnh viện)...</option></select>
+  <input name="hospOther" placeholder="Nhập tên bệnh viện khác..." style="margin-top:6px" ${hSel==='__khac__'?'':'hidden'} value="${hSel==='__khac__'?esc(p0.outDest||''):''}">
+  <div class="fg" style="margin-top:6px">
+   <div><label>Lý do chuyển tuyến</label><select name="outReason">${OUT_REASONS.map(r=>`<option value="${esc(r)}" ${(p0&&p0.outReason)===r?'selected':''}>${esc(r)}</option>`).join('')}</select></div>
+   <div><label>Thời gian ĐT (nếu chuyển trong ngày)</label><select name="outDur"><option value="gt4h" ${(p0&&p0.outDur)!=='le4h'?'selected':''}>&gt; 4 giờ đến &lt; 24 giờ (1 ngày)</option><option value="le4h" ${(p0&&p0.outDur)==='le4h'?'selected':''}>≤ 4 giờ (0 ngày giường)</option></select></div>
+  </div>
+ </div>
+ <div id="boxCK" hidden>
+  <label>Khoa chuyển đến (nội bộ)</label>
+  <select name="deptSel">${OUT_DEPTS.map(k=>`<option value="${esc(k)}" ${dSel===k?'selected':''}>${esc(k)}</option>`).join('')}<option value="__khac__" ${dSel==='__khac__'?'selected':''}>Khác (tự nhập tên khoa)...</option></select>
+  <input name="deptOther" placeholder="Nhập tên khoa khác..." style="margin-top:6px" ${dSel==='__khac__'?'':'hidden'} value="${dSel==='__khac__'?esc(p0.outDest||''):''}">
+  <label style="margin-top:6px">Số khoa điều trị trong ngày chuyển</label>
+  <select name="outDeptsCnt"><option value="2" ${(p0&&p0.outDeptsCnt)!=='3+'?'selected':''}>Chuyển 2 khoa trong ngày (mỗi khoa tính 0,5 ngày giường)</option><option value="3+" ${(p0&&p0.outDeptsCnt)==='3+'?'selected':''}>Chuyển ≥ 3 khoa trong ngày (giá bình quân cao/thấp &gt; 4h)</option></select>
+ </div>
+ <div id="boxOp" hidden style="margin-top:6px"><label>Ngày phẫu thuật gần nhất (nếu có — để xét trần 10 ngày giường ngoại khoa)</label><input name="outOpDate" type="date" value="${esc(p0&&p0.outOpDate||'')}"></div>
+ <div class="out-rule" id="outRule"></div>
+ ${btns}</form>`);
  const f=$('#f'),P=()=>D.patients.find(x=>x.id===(id||f.pid.value));
- const info=()=>{const p=P();$('#ai').textContent=p?'Ngày vào viện: '+p.admitDate+'. Ngày ra viện phải từ ngày này trở đi.':'';if(p)f.d.min=p.admitDate};
- f.pid.onchange=()=>{info();alWarn(f.pid.value)};info();$('#t0').onclick=()=>{f.d.value=TODAY;dirty=true};$('#t1').onclick=()=>{f.d.value=TOM;dirty=true};
+ const updRule=()=>{
+  const p=P();const isTr=curT!=='ra_vien';
+  $('#boxTime').hidden=!isTr;$('#boxOp').hidden=!isTr;
+  $('#boxCT').hidden=curT!=='chuyen_tuyen';$('#boxCK').hidden=curT!=='chuyen_khoa';
+  $('#dlbl').textContent=curT==='chuyen_tuyen'?'Ngày chuyển tuyến':curT==='chuyen_khoa'?'Ngày chuyển khoa':'Ngày ra viện';
+  f.hospOther.hidden=f.hospSel.value!=='__khac__';f.deptOther.hidden=f.deptSel.value!=='__khac__';
+  if(!p){$('#ai').textContent='';$('#outRule').innerHTML='Chọn bệnh nhân để xem số ngày giường dự kiến theo <b>Thông tư 39/2024/TT-BYT</b>.';return}
+  $('#ai').textContent='Ngày vào viện: '+p.admitDate+'.';f.d.min=p.admitDate;
+  const r=bedDaysTT39(p,{outType:curT,dcDate:f.d.value||TODAY,outReason:f.outReason.value,outDur:f.outDur.value,outDeptsCnt:f.outDeptsCnt.value,outOpDate:f.outOpDate.value});
+  $('#outRule').innerHTML=`<b>Số ngày giường áp dụng (TT 39/2024): <span style="color:var(--pri);font-size:14px">${r.n} ngày</span></b><br><span class="mut">${esc(r.note)}</span>`;
+ };
+ f.querySelectorAll('.out-tab').forEach(bt=>bt.onclick=()=>{
+  curT=bt.dataset.ot;
+  f.querySelectorAll('.out-tab').forEach(x=>x.classList.toggle('on',x===bt));
+  dirty=true;updRule();
+ });
+ ['pid','d','hospSel','deptSel','outReason','outDur','outDeptsCnt','outOpDate'].forEach(k=>{if(f[k])f[k].addEventListener('change',updRule)});
+ $('#t0').onclick=()=>{f.d.value=TODAY;dirty=true;updRule()};$('#t1').onclick=()=>{f.d.value=TOM;dirty=true;updRule()};
+ updRule();
  f.onsubmit=e=>{e.preventDefault();const p=P(),d=f.d.value;if(!p)return alert('Hãy chọn bệnh nhân.');
-  if(d<p.admitDate)return alert('Ngày ra viện ('+d+') không được trước ngày vào viện ('+p.admitDate+').');
-  if(dcd(p)&&dcd(p)<TODAY)return alert('Bệnh nhân đã ra viện quá ngày, không được sửa lại.');
-  put('patients',{...p,dcDate:d},dcd(p)?'Sửa ngày ra viện':'Cho ra viện');if(rdCtxOk(p.id))rdAuto(p.id,'dc',(dcd(p)?'Đổi ngày ra viện sang ':'Ra viện ngày ')+bnDF(d));closeM()}}
+  if(d<p.admitDate)return alert('Ngày kết thúc ('+d+') không được trước ngày vào viện ('+p.admitDate+').');
+  if(dcd(p)&&dcd(p)<TODAY)return alert('Bệnh nhân đã ra viện/chuyển quá ngày, không được sửa lại.');
+  let dest='';
+  if(curT==='chuyen_tuyen'){dest=f.hospSel.value==='__khac__'?f.hospOther.value.trim():f.hospSel.value;if(!dest)return alert('Hãy chọn hoặc nhập tên bệnh viện chuyển đến.')}
+  if(curT==='chuyen_khoa'){dest=f.deptSel.value==='__khac__'?f.deptOther.value.trim():f.deptSel.value;if(!dest)return alert('Hãy chọn hoặc nhập tên khoa chuyển đến.')}
+  const extra={outType:curT,outDest:dest,outTime:curT==='ra_vien'?'':f.outTime.value,outReason:curT==='chuyen_tuyen'?f.outReason.value:'',outDur:curT==='chuyen_tuyen'?f.outDur.value:'',outDeptsCnt:curT==='chuyen_khoa'?f.outDeptsCnt.value:'',outOpDate:curT==='ra_vien'?'':f.outOpDate.value};
+  const r=bedDaysTT39(p,{...extra,dcDate:d});
+  extra.bedDaysFinal=r.n;
+  const actLbl=curT==='chuyen_tuyen'?'Chuyển tuyến':curT==='chuyen_khoa'?'Chuyển khoa':(dcd(p)?'Sửa ngày ra viện':'Cho ra viện');
+  put('patients',{...p,dcDate:d,...extra},actLbl+(dest?' → '+dest:''));
+  if(rdCtxOk(p.id))rdAuto(p.id,'dc',actLbl+(dest?' → '+dest:'')+' ngày '+bnDF(d));
+  closeM()}}
+
 async function dcCancel(id){if(!can('rv'))return alert('Bạn chưa được cấp quyền cập nhật ra viện.');const p=D.patients.find(x=>x.id===id);if(!p)return;if(dcd(p)<TODAY)return alert('Bệnh nhân đã ra viện quá ngày, không được sửa lại.');
  if(await ask('Hủy ra viện của '+p.name+'?'))put('patients',{...p,dcDate:'',status:'active'},'Hủy ra viện')}
 function suForm(id){if(!can('suw'))return alert('Bạn chưa được cấp quyền đề xuất/sửa ca mổ.');
@@ -1605,8 +1759,8 @@ const roomOf=b=>Object.keys(ROOMS).find(k=>ROOMS[k].includes(b));
 const PLd=()=>({yc:['YC','#7c3aed','Bệnh nhân yêu cầu','<path d="m12 2 3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/>'],op:['Mổ','#d97706','Có lịch mổ hôm nay',IC.su],rv:['RV','#0d9488','Ra viện hôm nay',IC.rv],al:['DỊ ỨNG','#dc2626','Dị ứng thuốc','<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>']});
 const pill=(k,tt)=>{const d=PLd()[k];return `<span class="pl" style="background:${d[1]}" title="${esc(tt||d[2])}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d[3]}</svg>${d[0]}</span>`};
 const hasOp=p=>live('surgeries').some(s=>s.date===TODAY&&!hoan(s)&&(s.pid?s.pid===p.id:nz(s.name)===nz(p.name)));
-const bdg=p=>(alList(p).length?pill('al','Dị ứng: '+alList(p).map(a=>a.n).join(', ')):'')+(p.yc||kindOf(p.room)==='yc'?pill('yc'):'')+(hasOp(p)?pill('op'):'')+(dcd(p)===TODAY?pill('rv'):'')+(p.sameDay?'<span class="pl" style="background:#0891b2" title="Bệnh nhân ra viện trong ngày (tính 1 ngày điều trị)">⚡ Trong ngày</span>':'');
-const legend=()=>`<div class="mut" style="margin-top:10px">Ký hiệu: ${pill('yc')} bệnh nhân yêu cầu ${pill('op')} có lịch mổ hôm nay ${pill('rv')} có lịch ra viện hôm nay <span class="pl" style="background:#0891b2">⚡ Trong ngày</span> ra viện trong ngày ${pill('al')} dị ứng thuốc</div>`;
+const bdg=p=>(alList(p).length?pill('al','Dị ứng: '+alList(p).map(a=>a.n).join(', ')):'')+(p.yc||kindOf(p.room)==='yc'?pill('yc'):'')+(hasOp(p)?pill('op'):'')+(dcd(p)===TODAY?pill('rv'):'')+(p.sameDay?'<span class="pl" style="background:#0891b2" title="Bệnh nhân ra viện trong ngày (tính 1 ngày điều trị)">⚡ Trong ngày</span>':'')+(p.outType==='chuyen_tuyen'?'<span class="pl" style="background:#ea580c" title="Chuyển tuyến'+(p.outDest?': '+esc(p.outDest):'')+'">🚑 Chuyển tuyến</span>':'')+(p.outType==='chuyen_khoa'?'<span class="pl" style="background:#7c3aed" title="Chuyển khoa'+(p.outDest?': '+esc(p.outDest):'')+'">🔄 Chuyển khoa</span>':'');
+const legend=()=>`<div class="mut" style="margin-top:10px">Ký hiệu: ${pill('yc')} bệnh nhân yêu cầu ${pill('op')} có lịch mổ hôm nay ${pill('rv')} có lịch ra viện hôm nay <span class="pl" style="background:#0891b2">⚡ Trong ngày</span> ra viện trong ngày <span class="pl" style="background:#ea580c">🚑 Chuyển tuyến</span> <span class="pl" style="background:#7c3aed">🔄 Chuyển khoa</span> ${pill('al')} dị ứng thuốc</div>`;
 function dlg(msg,o){o=o||{};return new Promise(res=>{const d=$('#dg');
  d.innerHTML=`<div class="bx" role="dialog"><p style="margin:0 0 10px;white-space:pre-wrap">${esc(msg)}</p>${o.pw?'<input id="dgp" type="password" placeholder="Nhập mật khẩu của bạn" autocomplete="current-password"><div class="wn" id="dge"></div>':''}<div class="tools" style="margin-top:12px"><span class="sp"></span>${o.cancel?`<button class="b" id="dgc">${o.cancel}</button>`:''}<button class="b ${o.danger?'dng':'p'}" id="dgo">${o.ok||'Đồng ý'}</button></div></div>`;
  d.classList.add('o');const f=()=>{d.classList.remove('o');d.innerHTML=''};
@@ -1711,6 +1865,73 @@ async function zlSendQuick(tid){
  setTimeout(()=>{const st=$('#zlStream');if(st)st.scrollTop=st.scrollHeight;const ip2=$('#zlInp');if(ip2)ip2.focus()},40);
 }
 function zlKey(e,tid){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();zlSendQuick(tid)}}
+let _zlStkOpen=false;
+const ZL_STK=[
+ ['👍','Ok!'],['❤️','Cảm ơn'],['👌','Đã nhận'],['✅','Xong rồi'],
+ ['🩺','Đang khám'],['🚨','Gấp!'],['💉','Tiêm xong'],['🏃','Qua ngay'],
+ ['🙏','Nhờ hỗ trợ'],['⏳','Chờ chút'],['☕','Nghỉ tay'],['🎉','Tuyệt vời']
+];
+const zlPeerName=tid=>{const acc=ACCS().find(a=>a.id===tid);const ref=mineMsg().find(m=>m.fid===tid||m.tid===tid);return acc?acc.name:(ref?(ref.fid===tid?ref.fname:ref.tname):'Người nhận')};
+const zlFmtSz=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const zlRetTxt=()=>retMs('msgs')==null?'khi hết hạn lưu trữ':'sau '+retLbl('msgs');
+function zlToggleStk(){_zlStkOpen=!_zlStkOpen;render()}
+async function zlSendSticker(tid,em,lb){
+ if(!can('ms'))return alert('Bạn chưa được cấp quyền dùng tin nhắn riêng.');
+ _zlStkOpen=false;
+ await put('msgs',{kind:'msg',mtype:'sticker',stkEm:em,stkLb:lb,fid:curId,fname:me,tid,tname:zlPeerName(tid),title:'Sticker',name:em+' '+lb,body:em+' '+lb,at:Date.now(),ack:false},'Gửi sticker');
+ _zlPeer=tid;_zlMobOpen=true;render();
+ setTimeout(()=>{const st=$('#zlStream');if(st)st.scrollTop=st.scrollHeight},40);
+}
+function zlCompImg(file){
+ return new Promise((res,rej)=>{
+  const rd=new FileReader();
+  rd.onload=ev=>{
+   const im=new Image();
+   im.onload=()=>{
+    const sc=Math.min(1,1100/Math.max(im.width,im.height,1));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
+    res(c.toDataURL('image/jpeg',0.72));
+   };
+   im.onerror=()=>rej(new Error('Không đọc được ảnh'));im.src=ev.target.result;
+  };
+  rd.onerror=()=>rej(new Error('Lỗi đọc file ảnh'));rd.readAsDataURL(file);
+ });
+}
+async function zlSendImg(tid,file){
+ if(!file||!can('ms'))return;
+ try{
+  const data=await zlCompImg(file);
+  if(data.length>750000)return alert('Ảnh quá lớn sau khi nén. Hãy chọn ảnh nhỏ hơn.');
+  await put('msgs',{kind:'msg',mtype:'image',imgData:data,fid:curId,fname:me,tid,tname:zlPeerName(tid),title:'Hình ảnh',name:'[Hình ảnh]',body:'[Hình ảnh]',at:Date.now(),ack:false},'Gửi ảnh trong tin nhắn');
+  if(typeof toast==='function')toast('📷 Đã gửi ảnh (tự động xóa '+zlRetTxt()+')');
+  _zlPeer=tid;_zlMobOpen=true;render();
+  setTimeout(()=>{const st=$('#zlStream');if(st)st.scrollTop=st.scrollHeight},40);
+ }catch(err){alert('Không gửi được ảnh: '+(err&&err.message||err))}
+}
+async function zlSendFile(tid,file){
+ if(!file||!can('ms'))return;
+ if(file.type&&file.type.startsWith('image/'))return zlSendImg(tid,file);
+ if(file.size>550*1024)return alert('File quá lớn ('+zlFmtSz(file.size)+'). Giới hạn tối đa 550 KB để lưu đồng bộ ổn định. (File sẽ tự xóa '+zlRetTxt()+')');
+ const rd=new FileReader();
+ rd.onload=async ev=>{
+  const data=ev.target.result;
+  await put('msgs',{kind:'msg',mtype:'file',fname2:file.name,fsize:file.size,ftype:file.type||'application/octet-stream',fdata:data,fid:curId,fname:me,tid,tname:zlPeerName(tid),title:'Tệp đính kèm',name:'[File] '+file.name,body:'[File] '+file.name,at:Date.now(),ack:false},'Gửi file trong tin nhắn');
+  if(typeof toast==='function')toast('📎 Đã gửi file '+file.name+' (tự động xóa '+zlRetTxt()+')');
+  _zlPeer=tid;_zlMobOpen=true;render();
+  setTimeout(()=>{const st=$('#zlStream');if(st)st.scrollTop=st.scrollHeight},40);
+ };
+ rd.onerror=()=>alert('Lỗi đọc file.');
+ rd.readAsDataURL(file);
+}
+function zlPasteMsg(e,tid){
+ const items=(e.clipboardData&&e.clipboardData.items)||[];
+ for(const it of items){if(it.type&&it.type.startsWith('image/')){e.preventDefault();zlSendImg(tid,it.getAsFile());return}}
+}
+function zlViewImg(src){
+ modal(`<div class="bx" style="width:min(92vw,760px);text-align:center"><img src="${src}" style="max-width:100%;max-height:76vh;border-radius:10px" alt="Ảnh tin nhắn"><div class="mut" style="font-size:11.5px;margin-top:6px">Ảnh trong tin nhắn tự động xóa ${zlRetTxt()}.</div><div class="tools" style="justify-content:center;margin-top:10px"><a class="b p" download="anh-tin-nhan.jpg" href="${src}">⬇ Tải ảnh</a><button type="button" class="b" onclick="closeM()">Đóng</button></div></div>`);
+}
+
 function msgForm(to){if(!can('ms'))return alert('Bạn chưa được cấp quyền dùng tin nhắn riêng.');const A2=ACCS().filter(a=>a.id!==curId&&!a.off&&a.prov);
  modal(`<form id="f"><h2>Soạn tin nhắn riêng</h2><label>Gửi tới</label><select name="to" required><option value="">-- Chọn người nhận --</option>${Object.entries(GR).map(([r,l])=>{const L=A2.filter(a=>a.role===r);return L.length?`<optgroup label="${l}">${L.map(a=>`<option value="${a.id}" ${a.id===to?'selected':''}>${esc(a.name)}</option>`).join('')}</optgroup>`:''}).join('')}</select><label>Tiêu đề</label><input name="title" placeholder="Ví dụ: Bàn giao theo dõi bệnh nhân..."><label>Nội dung</label><textarea name="body" rows="5" required></textarea>${btns}</form>`);
  $('#f').onsubmit=async e=>{e.preventDefault();const E=e.target.elements,t=A2.find(a=>a.id===E.to.value);if(!t)return alert('Hãy chọn người nhận.');
@@ -3160,11 +3381,14 @@ ms(){
    return `${sep}<div class="zl-row ${isMe?'me':'ot'}">
     ${!isMe?`<div class="zl-av sm ${zlCol(active.pid)}">${esc(zlIni(active.name))}</div>`:''}
     <div style="min-width:0;max-width:100%">
-     <div class="zl-bub ${m.kind==='handover'?'ho':''}" onclick="msgOpen('${m.id}')" title="Bấm xem chi tiết">
+     ${m.mtype==='sticker'?`<div class="zl-bub stk"><span class="em">${esc(m.stkEm||'👍')}</span><span class="lb">${esc(m.stkLb||'')}</span></div>`
+     :m.mtype==='image'&&m.imgData?`<div class="zl-bub img" onclick="zlViewImg('${m.imgData}')" title="Bấm xem ảnh lớn"><img src="${m.imgData}" alt="Ảnh"></div>`
+     :m.mtype==='file'&&m.fdata?`<div class="zl-bub"><div class="zl-file-card"><div class="zl-file-ic">📄</div><div class="zl-file-meta"><b>${esc(m.fname2||'Tệp đính kèm')}</b><small>${zlFmtSz(m.fsize||0)}</small></div><a class="zl-file-dl" download="${esc(m.fname2||'file')}" href="${m.fdata}" onclick="event.stopPropagation()">⬇ Tải</a></div></div>`
+     :`<div class="zl-bub ${m.kind==='handover'?'ho':''}" onclick="msgOpen('${m.id}')" title="Bấm xem chi tiết">
       ${m.kind==='handover'?`<div class="zl-bho">📋 ${m.hk==='yl'?'Bàn giao y lệnh':'Bàn giao bệnh nhân'}</div>`:''}
       ${showTit?`<div class="zl-btit">${esc(m.title)}</div>`:''}
       <div>${esc(txt)}</div>
-     </div>
+     </div>`}
      ${!isMe&&!m.ack?`<div style="padding-left:4px"><button type="button" class="zl-ack-btn" onclick="event.stopPropagation();ackMsg('${m.id}')">✓ Xác nhận đã xem</button></div>`:''}
      <div class="zl-meta"><span>${zlShortTm(m.at)}</span>${ackLbl}</div>
     </div>
@@ -3176,9 +3400,20 @@ ms(){
    <div class="zl-mtitle"><b>${esc(active.name)}</b><small>Tin nhắn riêng bảo mật${retMs('msgs')==null?'':' · Tự xóa sau '+retLbl('msgs')}</small></div>
    <button type="button" class="b" style="padding:5px 10px;font-size:12px" onclick="msgForm('${active.pid}')">Soạn có tiêu đề</button>
   </div>
+  <div class="zl-notice">🕒 <span>Tin nhắn, ảnh, file và sticker trong hội thoại này sẽ <b>tự động xóa ${zlRetTxt()}</b> theo cài đặt mặc định.</span></div>
   <div class="zl-stream" id="zlStream">${bubs}</div>
+  <div class="zl-tools">
+   ${_zlStkOpen?`<div class="zl-stk-pop">${ZL_STK.map(([em,lb])=>`<button type="button" class="zl-stk-it" onclick="zlSendSticker('${active.pid}','${em}','${lb}')"><span class="em">${em}</span><span class="lb">${lb}</span></button>`).join('')}</div>`:''}
+   <button type="button" class="zl-tbtn" onclick="zlToggleStk()" title="Chọn sticker">😊 <span>Sticker</span></button>
+   <button type="button" class="zl-tbtn" onclick="$('#zlImgPick').click()" title="Gửi ảnh">🖼 <span>Ảnh</span></button>
+   <button type="button" class="zl-tbtn" onclick="$('#zlCamPick').click()" title="Chụp ảnh gửi">📷 <span>Chụp</span></button>
+   <button type="button" class="zl-tbtn" onclick="$('#zlFilePick').click()" title="Gửi file (≤550KB)">📎 <span>File</span></button>
+   <input type="file" id="zlImgPick" accept="image/*" hidden onchange="if(this.files[0])zlSendImg('${active.pid}',this.files[0]);this.value=''">
+   <input type="file" id="zlCamPick" accept="image/*" capture="environment" hidden onchange="if(this.files[0])zlSendImg('${active.pid}',this.files[0]);this.value=''">
+   <input type="file" id="zlFilePick" hidden onchange="if(this.files[0])zlSendFile('${active.pid}',this.files[0]);this.value=''">
+  </div>
   <div class="zl-comp">
-   <textarea id="zlInp" rows="1" placeholder="Nhập tin nhắn gửi ${esc(active.name)}... (Enter để gửi)" onkeydown="zlKey(event,'${active.pid}')"></textarea>
+   <textarea id="zlInp" rows="1" placeholder="Nhập tin nhắn hoặc Ctrl+V dán ảnh... (Enter để gửi)" onkeydown="zlKey(event,'${active.pid}')" onpaste="zlPasteMsg(event,'${active.pid}')"></textarea>
    <button type="button" class="zl-send" onclick="zlSendQuick('${active.pid}')" title="Gửi tin nhắn">➤</button>
   </div>`;
  }else{
@@ -3209,8 +3444,39 @@ tl(){if(!tid){const q=tq.trim().toLowerCase(),L=TL.filter(t=>!q||(t.t+' '+t.d+' 
  <div class="tlp"><div class="tfg" id="tf" oninput="tlIn(event)" onchange="tlIn(event)">${t.f.map(tlF).join('')}</div><div class="tr" id="tr"><div id="tro">${tlRes(t.c(tlVals(t)))}</div><div class="tools" style="margin-top:12px"><span class="sp"></span><button class="b" onclick="tlCopy()">Sao chép kết quả</button></div></div></div></div>
  <div class="mut disc">Nội dung đối chiếu với guideline hiện hành (cập nhật tháng 10/2026). Công cụ hỗ trợ ra quyết định, không thay thế phán đoán lâm sàng; luôn kiểm tra đơn vị và bối cảnh người bệnh. Các gợi ý xử trí là tóm tắt từ nguồn đã ghi, cần đối chiếu phác đồ của khoa.</div>`},
 
-ar(){const L=live('patients').filter(isDc).filter(m).sort((a,b)=>dcd(b).localeCompare(dcd(a)));return `<div class="card"><div class="tools"><h2 style="margin:0">Lưu trữ bệnh nhân đã ra viện</h2><span class="sp"></span>${srch()}</div>
- ${tbl(['Họ tên','Mã BA','Ngày vào','Ngày RV','Số ngày','Chẩn đoán','BS ĐT',''],L.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.code)}</td><td>${esc(p.admitDate)}</td><td>${esc(dcd(p))}</td><td>${days(p)}</td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td><td>${dcd(p)===TODAY?`<button class="l" onclick="dcForm('${p.id}')">Sửa ngày</button><button class="l d" onclick="dcCancel('${p.id}')">Hủy ra viện</button>`:'<span class="tag">Đã khóa</span>'}</td></tr>`).join(''),'Chưa có bệnh nhân ra viện.')}</div>`},
+ar(){
+ const ALL=live('patients').filter(isDc).filter(m).sort((a,b)=>dcd(b).localeCompare(dcd(a)));
+ const cntRv=ALL.filter(p=>!p.outType||p.outType==='ra_vien').length;
+ const cntCt=ALL.filter(p=>p.outType==='chuyen_tuyen').length;
+ const cntCk=ALL.filter(p=>p.outType==='chuyen_khoa').length;
+ const countMap=type=>{const mp={};ALL.filter(p=>p.outType===type&&p.outDest).forEach(p=>{mp[p.outDest]=(mp[p.outDest]||0)+1});return Object.entries(mp).sort((a,b)=>b[1]-a[1])};
+ const topH=countMap('chuyen_tuyen'),topD=countMap('chuyen_khoa');
+ const L=ALL.filter(p=>_arF==='all'?true:_arF==='ra_vien'?(!p.outType||p.outType==='ra_vien'):p.outType===_arF);
+ const totBd=ALL.reduce((a,p)=>a+bedDaysTT39(p).n,0);
+ return `<div class="card">
+  <div class="tools"><h2 style="margin:0">Lưu trữ kết thúc điều trị</h2><span class="sp"></span>${srch()}</div>
+  <div class="out-stats">
+   <div class="out-sc"><h3>Tổng hợp theo hình thức</h3>
+    <div class="out-srow"><span>🏠 Ra viện</span><b>${cntRv}</b></div>
+    <div class="out-srow"><span>🚑 Chuyển tuyến</span><b style="color:#ea580c">${cntCt}</b></div>
+    <div class="out-srow"><span>🔄 Chuyển khoa</span><b style="color:#7c3aed">${cntCk}</b></div>
+    <div class="out-srow"><span>Tổng ngày giường (TT 39)</span><b style="color:var(--pri)">${totBd}</b></div>
+   </div>
+   <div class="out-sc"><h3>Thống kê Chuyển tuyến (BV)</h3>${topH.length?topH.slice(0,5).map(([n,c])=>`<div class="out-srow"><span>${esc(n)}</span><b>${c} (${cntCt?Math.round(c/cntCt*100):0}%)</b></div>`).join(''):'<div class="mut" style="font-size:12px">Chưa có ca chuyển tuyến.</div>'}</div>
+   <div class="out-sc"><h3>Thống kê Chuyển khoa</h3>${topD.length?topD.slice(0,5).map(([n,c])=>`<div class="out-srow"><span>${esc(n)}</span><b>${c} (${cntCk?Math.round(c/cntCk*100):0}%)</b></div>`).join(''):'<div class="mut" style="font-size:12px">Chưa có ca chuyển khoa.</div>'}</div>
+  </div>
+  <div class="chp" style="margin-bottom:10px">
+   <button type="button" class="${_arF==='all'?'on':''}" onclick="_arF='all';render()">Tất cả (${ALL.length})</button>
+   <button type="button" class="${_arF==='ra_vien'?'on':''}" onclick="_arF='ra_vien';render()">🏠 Ra viện (${cntRv})</button>
+   <button type="button" class="${_arF==='chuyen_tuyen'?'on':''}" onclick="_arF='chuyen_tuyen';render()">🚑 Chuyển tuyến (${cntCt})</button>
+   <button type="button" class="${_arF==='chuyen_khoa'?'on':''}" onclick="_arF='chuyen_khoa';render()">🔄 Chuyển khoa (${cntCk})</button>
+  </div>
+  ${tbl(['Họ tên','Mã BA','Hình thức / Nơi đến','Ngày vào','Ngày KT','Ngày giường (TT39)','Chẩn đoán','BS ĐT',''],L.map(p=>{
+   const ot=p.outType||'ra_vien',r=bedDaysTT39(p);
+   const badge=ot==='chuyen_tuyen'?`<span class="pl" style="background:#ea580c">🚑 Chuyển tuyến</span>`:ot==='chuyen_khoa'?`<span class="pl" style="background:#7c3aed">🔄 Chuyển khoa</span>`:`<span class="tag ok">Ra viện</span>`;
+   return `<tr><td><b>${esc(p.name)}</b> ${p.sameDay?'<span class="pl" style="background:#0891b2">⚡ Trong ngày</span>':''}</td><td>${esc(p.code)}</td><td>${badge}${p.outDest?`<div style="font-size:11.5px;margin-top:2px;color:var(--mut)">→ ${esc(p.outDest)}${p.outTime?' ('+esc(p.outTime)+')':''}</div>`:''}</td><td>${esc(p.admitDate)}</td><td>${esc(dcd(p))}</td><td title="${esc(r.note)}" style="font-weight:700;text-align:center">${r.n}</td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td><td>${dcd(p)===TODAY?`<button class="l" onclick="dcForm('${p.id}')">Sửa</button><button class="l d" onclick="dcCancel('${p.id}')">Hủy</button>`:'<span class="tag">Đã khóa</span>'}</td></tr>`;
+  }).join(''),'Chưa có bệnh nhân trong mục này.')}
+ </div>`},
 
 au(){const f=a=>!q||(a.user+' '+a.action+' '+a.target).toLowerCase().includes(q.toLowerCase()),L=D.audit.filter(a=>a.ts&&!a.gone).sort((a,b)=>b.ts-a.ts).slice(0,1000).filter(f);
  return `<div class="card"><div class="tools"><h2 style="margin:0">Nhật ký thay đổi (1000 lần gần nhất)</h2><span class="sp"></span>${role==='admin'?'<button type="button" class="b p" onclick="auditCfgForm()">⚙️ Chọn mục ghi & thời gian lưu</button>':''}<input id="q" placeholder="Tìm người dùng, hành động..." value="${esc(q)}" oninput="q=this.value;render(true)"></div>${tbl(['Thời gian','Người dùng','Hành động','Đối tượng'],L.map(a=>`<tr><td>${new Date(a.ts).toLocaleString('vi-VN')}</td><td>${esc(a.user)}</td><td>${esc(a.action)}</td><td>${esc(a.target)}</td></tr>`).join(''),'Chưa có nhật ký.')}<div class="mut" style="margin-top:8px">Hiển thị tối đa 1000 thao tác gần nhất. Các thao tác cũ hơn vẫn được giữ trong cơ sở dữ liệu.</div></div>`}};
