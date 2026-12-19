@@ -1154,6 +1154,14 @@ html[data-theme="dark"] .dc-sess button.on.c{background:rgba(99,102,241,.24);col
 .sess-bdg.c{background:#e0e7ff;color:#3730a3}
 html[data-theme="dark"] .sess-bdg.s{background:rgba(245,158,11,.2);color:#fde68a}
 html[data-theme="dark"] .sess-bdg.c{background:rgba(99,102,241,.22);color:#c7d2fe}
+
+/* === THẺ & THANH THỐNG KÊ BẤM XEM DANH SÁCH (DRILL-DOWN) === */
+.tk-kpi.clk{cursor:pointer;position:relative}
+.tk-kpi.clk:hover{border-color:var(--pri);box-shadow:var(--sh-md);transform:translateY(-2px)}
+.tk-kpi.clk .ks::after{content:'Xem DS →';margin-left:auto;color:var(--pri);font-weight:700;font-size:11px;opacity:.75}
+.tk-kpi.clk:hover .ks::after{opacity:1}
+.tk-bar-row.clk{cursor:pointer;padding:2px 4px;border-radius:6px;transition:background-color .15s ease}
+.tk-bar-row.clk:hover{background:color-mix(in srgb,var(--pri) 8%,transparent)}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
 <header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="xmb" onclick="toggleNoel()" title="Bật / tắt hiệu ứng Noel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><path d="M12 5 9.5 2.5M12 5l2.5-2.5M12 19l-2.5 2.5M12 19l2.5 2.5M5 12 2.5 9.5M5 12l-2.5 2.5M19 12l2.5-2.5M19 12l2.5 2.5"/></svg><span>Noel</span></button><button class="b hb" id="fub" onclick="fuOpenModal('all')" title="Lịch tái khám do tôi hẹn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span>Tái khám</span><i class="fucnt" id="fucnt" hidden>0</i></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
@@ -3895,31 +3903,40 @@ tk(){
   if(role==='doctor'){
    const myKey=String(me||'').trim().toLowerCase();
    const isMine=p=>String(p.doctor||'').trim().toLowerCase()===myKey;
+   const isAssist=s=>[s.assist1,s.assist2,s.assist].some(x=>String(x||'').trim().toLowerCase()===myKey);
    const myAct=ACT.filter(isMine);
    const myAdm=ca.filter(isMine);
    const myDc=cd.filter(isMine);
    const mySu=cs.filter(s=>String(s.lead||'').trim().toLowerCase()===myKey);
+   const myAs=cs.filter(isAssist);
    const myDx=Object.entries(cnt(myAdm,p=>(p.dx||'').trim())).filter(x=>x[0]!=='Chưa ghi').sort((a,b)=>b[1]-a[1]).slice(0,8);
    const myRm=Object.entries(cnt(myAct,p=>p.room||'Chưa xếp')).sort((a,b)=>b[1]-a[1]);
    const myFu=PA.filter(p=>p.fuDate&&p.fuById===curId&&isDc(p)&&inR(dcd(p),S,E));
    const myFuVis=myFu.filter(p=>p.fuStatus==='visited').length;
    const myFuPend=myFu.filter(p=>(p.fuStatus||'pending')==='pending').length;
-   return `<div class="card"><div class="tk-hd"><h2 style="margin:0">Thống kê cơ bản — Bác sĩ điều trị (${esc(me||'')})</h2><span class="sp"></span><button type="button" class="b" onclick="fuOpenModal('all')">📅 Lịch tái khám của tôi</button></div>${qBar}<div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ thống kê: <b>${fd(S)} → ${fd(E)}</b> (${el+1} ngày) · Toàn khoa hiện tại: <b>${ACT.length}/${totBeds}</b> giường (${occ}%) · Tổng ca PT kỳ này: <b>${cs.length}</b>.</div></div>
+   const ckpi=(l,v,sub,cl,act)=>`<div class="tk-kpi clk ${cl||''}" onclick="${act}" title="Bấm để xem danh sách chi tiết"><span class="kl">${l}</span><span class="kv">${v}</span><span class="ks">${sub}</span></div>`;
+   const cbarList=(items,cl,tot,kind)=>{
+    if(!items.length)return '<div class="empty">Chưa có dữ liệu.</div>';
+    const mx=Math.max(1,...items.map(x=>x[1]));
+    return items.map(([k,v])=>`<div class="tk-bar-row clk" onclick="tkDocDrill('${kind}',this.dataset.v)" data-v="${esc(k)}" title="Bấm để xem danh sách ${esc(k)}"><span class="tk-bar-lbl">${esc(k)}</span><div class="tk-bar-trk ${cl||''}"><i style="width:${Math.max(v?3:0,v/mx*100)}%"></i></div><span class="tk-bar-val">${v}${tot?' ('+pct(v,tot)+'%)':''}</span></div>`).join('');
+   };
+   return `<div class="card"><div class="tk-hd"><h2 style="margin:0">Thống kê cơ bản — Bác sĩ điều trị (${esc(me||'')})</h2><span class="sp"></span><button type="button" class="b" onclick="fuOpenModal('all')">📅 Lịch tái khám của tôi</button></div>${qBar}<div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ thống kê: <b>${fd(S)} → ${fd(E)}</b> (${el+1} ngày) · Bấm vào từng ô hoặc thanh biểu đồ để xem danh sách chi tiết.</div></div>
    <div class="tk-kpis">
-    ${kpi('BN đang ĐT của tôi',myAct.length,`<span>Trên tổng ${ACT.length} BN tại khoa</span>`,'')}
-    ${kpi('Nhập viện của tôi',myAdm.length,`<span>Toàn khoa: ${ca.length} BN</span>`,'bl')}
-    ${kpi('Ra viện của tôi',myDc.length,`<span>Toàn khoa: ${cd.length} BN</span>`,'cy')}
-    ${kpi('Ca mổ tôi PTV chính',mySu.length,`<span>Thời lượng TB: ${avgDur(mySu)} phút</span>`,'pu')}
+    ${ckpi('BN đang ĐT của tôi',myAct.length,`<span>Tổng khoa: ${ACT.length}</span>`,'',"tkDocDrill('act')")}
+    ${ckpi('Nhập viện của tôi',myAdm.length,`<span>Tổng khoa: ${ca.length}</span>`,'bl',"tkDocDrill('adm')")}
+    ${ckpi('Ra viện của tôi',myDc.length,`<span>Tổng khoa: ${cd.length}</span>`,'cy',"tkDocDrill('dc')")}
+    ${ckpi('Ca tôi PTV chính',mySu.length,`<span>TB: ${avgDur(mySu)} phút</span>`,'pu',"tkDocDrill('lead')")}
+    ${ckpi('Ca tôi phụ mổ',myAs.length,`<span>Phụ 1 / Phụ 2</span>`,'am',"tkDocDrill('assist')")}
    </div>
    <div class="tk-hgrid">
-    <div class="card"><h2>Top chẩn đoán của tôi (kỳ này)</h2>${barList(myDx,'',myAdm.length)}</div>
-    <div class="card"><h2>Phân bổ BN của tôi theo phòng</h2>${barList(myRm,'bl',myAct.length)}</div>
+    <div class="card"><h2>Top chẩn đoán của tôi (bấm để xem DS)</h2>${cbarList(myDx,'',myAdm.length,'dx')}</div>
+    <div class="card"><h2>Phân bổ BN của tôi theo phòng (bấm để xem DS)</h2>${cbarList(myRm,'bl',myAct.length,'room')}</div>
    </div>
    <div class="card"><h2>Theo dõi hẹn tái khám của tôi (BN ra viện kỳ này)</h2>
     <div class="tk-kpis" style="margin-bottom:0">
-     ${kpi('Tổng hẹn tái khám',myFu.length,`<span>Đã nhắc Zalo: ${myFu.filter(p=>p.fuZaloAt).length}</span>`,'')}
-     ${kpi('Đã tái khám',myFuVis,`<span>Tỷ lệ quay lại: ${pct(myFuVis,myFu.length)}%</span>`,'bl')}
-     ${kpi('Đang chờ / Quá hẹn',myFuPend,`<span>Đã gọi điện: ${myFu.filter(p=>p.fuCallAt).length}</span>`,'am')}
+     ${ckpi('Tổng hẹn tái khám',myFu.length,`<span>Zalo: ${myFu.filter(p=>p.fuZaloAt).length}</span>`,'',"fuOpenModal('all')")}
+     ${ckpi('Đã tái khám',myFuVis,`<span>${pct(myFuVis,myFu.length)}% quay lại</span>`,'bl',"fuOpenModal('done')")}
+     ${ckpi('Đang chờ / Quá hẹn',myFuPend,`<span>Gọi: ${myFu.filter(p=>p.fuCallAt).length}</span>`,'am',"fuOpenModal('pend')")}
     </div>
    </div>`;
   }
@@ -5804,4 +5821,50 @@ init();
  };
  setInterval(()=>{if(curId)window.fuUpdateBadge()},15000);
 })();
+</script><script>
+window.tkDocDrill=function(kind,extra){
+ const S=window._tkCurS||TODAY,E=window._tkCurE||TODAY;
+ const inR=(d,a,b)=>!!d&&d>=a&&d<=b;
+ const myKey=String(me||'').trim().toLowerCase();
+ const isMine=p=>String(p.doctor||'').trim().toLowerCase()===myKey;
+ const isAssist=s=>[s.assist1,s.assist2,s.assist].some(x=>String(x||'').trim().toLowerCase()===myKey);
+ const PA=live('patients'),ACT=act(),SU=live('surgeries').filter(s=>!s.ext&&!hoan(s));
+ const pRow=(p,sub)=>`<tr><td><b>${esc(p.name||'')}</b><div class="mut" style="font-size:11.5px">${esc(p.age||'')} tuổi · ${esc(p.sex||'')} · ${esc(p.code||'')}</div></td><td>${esc(p.room||'')} ${p.bed?'- G'+esc(p.bed):''}</td><td>${esc(p.dx||'—')}</td><td>${sub}</td><td><button type="button" class="b" onclick="closeM();editP('${p.id}')">Mở HS</button></td></tr>`;
+ let title='',body='';
+ if(kind==='act'){
+  const L=ACT.filter(isMine);
+  title=`BN đang điều trị của tôi (${L.length} BN)`;
+  body=tbl(['Bệnh nhân','Phòng / Giường','Chẩn đoán','Ngày vào / Số ngày',''],L.map(p=>pRow(p,`${esc(p.admitDate||'')} · <b>${days(p)} ngày</b>`)).join(''),'Không có bệnh nhân đang điều trị.');
+ }else if(kind==='adm'){
+  const L=PA.filter(p=>isMine(p)&&inR(p.admitDate,S,E));
+  title=`BN nhập viện của tôi (${fd(S)} → ${fd(E)} · ${L.length} BN)`;
+  body=tbl(['Bệnh nhân','Phòng / Giường','Chẩn đoán','Ngày vào',''],L.map(p=>pRow(p,esc(p.admitDate||''))).join(''),'Không có bệnh nhân nhập viện trong kỳ.');
+ }else if(kind==='dc'){
+  const L=PA.filter(p=>isMine(p)&&isDc(p)&&inR(dcd(p),S,E));
+  title=`BN ra viện / chuyển của tôi (${fd(S)} → ${fd(E)} · ${L.length} BN)`;
+  body=tbl(['Bệnh nhân','Phòng / Giường','Chẩn đoán','Ngày ra viện / Hình thức',''],L.map(p=>pRow(p,`${esc(dcd(p))} · ${p.outType==='chuyen_tuyen'?'Chuyển tuyến':p.outType==='chuyen_khoa'?'Chuyển khoa':'Ra viện'}`)).join(''),'Không có bệnh nhân ra viện trong kỳ.');
+ }else if(kind==='dx'){
+  const dx=String(extra||'').trim();
+  const L=PA.filter(p=>isMine(p)&&inR(p.admitDate,S,E)&&(p.dx||'').trim()===dx);
+  title=`BN chẩn đoán "${dx}" (${L.length} BN)`;
+  body=tbl(['Bệnh nhân','Phòng / Giường','Chẩn đoán','Ngày vào',''],L.map(p=>pRow(p,esc(p.admitDate||''))).join(''),'Không có bệnh nhân khớp chẩn đoán.');
+ }else if(kind==='room'){
+  const rm=String(extra||'').trim();
+  const L=ACT.filter(p=>isMine(p)&&(p.room||'Chưa xếp')===rm);
+  title=`BN của tôi tại ${rm} (${L.length} BN)`;
+  body=tbl(['Bệnh nhân','Phòng / Giường','Chẩn đoán','Ngày vào / Số ngày',''],L.map(p=>pRow(p,`${esc(p.admitDate||'')} · <b>${days(p)} ngày</b>`)).join(''),'Không có bệnh nhân tại phòng này.');
+ }else if(kind==='lead'){
+  const L=SU.filter(s=>inR(s.date,S,E)&&String(s.lead||'').trim().toLowerCase()===myKey).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  title=`Ca phẫu thuật tôi làm PTV chính (${fd(S)} → ${fd(E)} · ${L.length} ca)`;
+  body=tbl(['Ngày','Bệnh nhân','Phương pháp PT','Phụ mổ','Vô cảm / Thời lượng'],L.map(s=>`<tr><td>${esc(s.date||'')}</td><td><b>${esc(s.pn||s.name||'')}</b></td><td>${esc(s.method||'—')}</td><td>${esc([s.assist1,s.assist2,s.assist].filter(Boolean).join(', ')||'—')}</td><td>${esc(s.anesFinal||s.anesPlan||'—')}${s.dur?' · '+s.dur+' ph':''}</td></tr>`).join(''),'Không có ca mổ chính nào trong kỳ.');
+ }else if(kind==='assist'){
+  const L=SU.filter(s=>inR(s.date,S,E)&&isAssist(s)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  title=`Ca phẫu thuật tôi tham gia phụ mổ (${fd(S)} → ${fd(E)} · ${L.length} ca)`;
+  body=tbl(['Ngày','Bệnh nhân','Vai trò','PTV chính','Phương pháp PT'],L.map(s=>{
+   const roleLbl=String(s.assist1||'').trim().toLowerCase()===myKey?'Phụ 1':(String(s.assist2||'').trim().toLowerCase()===myKey?'Phụ 2':'Phụ mổ');
+   return `<tr><td>${esc(s.date||'')}</td><td><b>${esc(s.pn||s.name||'')}</b></td><td><span class="tag">${roleLbl}</span></td><td>${esc(s.lead||'—')}</td><td>${esc(s.method||'—')}</td></tr>`;
+  }).join(''),'Không có ca phụ mổ nào trong kỳ.');
+ }
+ modal(`<div class="bx" style="width:min(940px,100%)"><h2>${esc(title)}</h2><div style="max-height:62vh;overflow:auto">${body}</div><div class="tools" style="margin-top:12px"><span class="sp"></span><button type="button" class="b" onclick="closeM()">Đóng</button></div></div>`);
+};
 </script></body></html>
