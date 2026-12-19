@@ -1096,6 +1096,22 @@ main.vt .card:nth-child(4){animation-delay:.12s}
 /* Hide topbar Noel button when logged in (Noel is strictly Login-screen only!) */
 body.app-in #xmb{display:none!important}
 body.app-in #xm-canvas,body.app-in #xm-lights,body.app-in .xm-hat{display:none!important;opacity:0!important}
+
+/* === THANH CHỌN KỲ TÙY CHỌN & XUẤT BÁO CÁO ĐẸP TRONG THỐNG KÊ === */
+.tk-range{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--card2,#f7faf9);border:1px solid var(--bd)}
+.tk-range label{font-size:12px;font-weight:600;color:var(--mut)}
+.tk-range input[type="date"]{padding:5px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:12.5px}
+.tk-qbtn{padding:4px 9px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:11.5px;font-weight:600;cursor:pointer;transition:all .16s ease}
+.tk-qbtn:hover{border-color:var(--pri);color:var(--pri)}
+.tk-qbtn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tk-exp-btn{display:inline-flex;align-items:center;gap:5px}
+.tk-exp-btn.pptx{background:linear-gradient(135deg,#c2410c,#ea580c);color:#fff;border-color:#c2410c}
+.tk-exp-btn.pptx:hover{filter:brightness(1.07)}
+.tk-exp-btn.rpt{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border-color:#0f766e}
+.tk-exp-btn.rpt:hover{filter:brightness(1.07)}
+.rpt-pv{background:#eef3f2;border:1px solid var(--bd);border-radius:12px;padding:12px;max-height:70vh;overflow:auto}
+.rpt-pv iframe{width:100%;height:66vh;border:0;border-radius:8px;background:#fff;box-shadow:0 4px 20px rgba(15,23,42,.12)}
+@media(max-width:760px){.tk-range{gap:5px;padding:7px}.tk-range input[type="date"]{flex:1;min-width:128px}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
 <header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="xmb" onclick="toggleNoel()" title="Bật / tắt hiệu ứng Noel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><path d="M12 5 9.5 2.5M12 5l2.5-2.5M12 19l-2.5 2.5M12 19l2.5 2.5M5 12 2.5 9.5M5 12l-2.5 2.5M19 12l2.5-2.5M19 12l2.5 2.5"/></svg><span>Noel</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
@@ -3624,12 +3640,20 @@ tk(){
  if(typeof window._tkSec==='undefined')window._tkSec='all';
  const sec=window._tkSec;
  const U=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))},F=d=>d.toISOString().slice(0,10),AD=(s,n)=>F(new Date(U(s).getTime()+n*864e5)),pad=n=>String(n).padStart(2,'0');
- const[y,m]=TODAY.split('-').map(Number);let S,S2;
- if(tp==='week'){S=AD(TODAY,-((U(TODAY).getUTCDay()+6)%7));S2=tc==='prev'?AD(S,-7):AD(S,-364)}
+ const[y,m]=TODAY.split('-').map(Number);let S,E=TODAY,S2;
+ if(tp==='custom'){
+  S=(window._tkS&&/^\d{4}-\d{2}-\d{2}$/.test(window._tkS))?window._tkS:`${y}-${pad(m)}-01`;
+  E=(window._tkE&&/^\d{4}-\d{2}-\d{2}$/.test(window._tkE))?window._tkE:TODAY;
+  if(S>E){const _t=S;S=E;E=_t;window._tkS=S;window._tkE=E;}
+  const _span=Math.max(0,Math.round((U(E)-U(S))/864e5));
+  S2=tc==='prev'?AD(S,-(_span+1)):(String(+S.slice(0,4)-1)+S.slice(4));
+ }else if(tp==='week'){S=AD(TODAY,-((U(TODAY).getUTCDay()+6)%7));S2=tc==='prev'?AD(S,-7):AD(S,-364)}
  else if(tp==='month'){S=`${y}-${pad(m)}-01`;S2=tc==='prev'?(m==1?`${y-1}-12-01`:`${y}-${pad(m-1)}-01`):`${y-1}-${pad(m)}-01`}
  else if(tp==='quarter'){const q=Math.floor((m-1)/3)*3+1;S=`${y}-${pad(q)}-01`;S2=tc==='prev'?(q==1?`${y-1}-10-01`:`${y}-${pad(q-3)}-01`):`${y-1}-${pad(q)}-01`}
  else{S=`${y}-01-01`;S2=`${y-1}-01-01`}
- const el=Math.round((U(TODAY)-U(S))/864e5),E=TODAY,E2=AD(S2,el),inR=(d,a,b)=>!!d&&d>=a&&d<=b;
+ window._tkCurS=S;window._tkCurE=E;window._tkCurS2=S2;
+ const el=Math.max(0,Math.round((U(E)-U(S))/864e5)),E2=AD(S2,el),inR=(d,a,b)=>!!d&&d>=a&&d<=b;
+ window._tkCurE2=E2;
  const ALL_SU=live('surgeries').filter(s=>!s.ext),SU=ALL_SU.filter(s=>!hoan(s)),PA=live('patients'),ACT=act();
  const cs=SU.filter(s=>inR(s.date,S,E)),ps=SU.filter(s=>inR(s.date,S2,E2));
  const ca=PA.filter(p=>inR(p.admitDate,S,E)),pa=PA.filter(p=>inR(p.admitDate,S2,E2));
@@ -3695,11 +3719,25 @@ tk(){
   <div class="tk-hd">
    <h2 style="margin:0">Thống kê khoa học & chi tiết</h2>
    <span class="sp"></span>
-   <select onchange="tp=this.value;render()">${[['week','Theo tuần'],['month','Theo tháng'],['quarter','Theo quý'],['year','Theo năm']].map(o=>`<option value="${o[0]}" ${tp===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+   <select onchange="tp=this.value;if(tp==='custom'){window._tkS=window._tkCurS||TODAY;window._tkE=window._tkCurE||TODAY;}render()">${[['week','Theo tuần'],['month','Theo tháng'],['quarter','Theo quý'],['year','Theo năm'],['custom','Tùy chọn ngày...']].map(o=>`<option value="${o[0]}" ${tp===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
    <select onchange="tc=this.value;render()"><option value="prev" ${tc==='prev'?'selected':''}>So với kỳ trước</option><option value="ly" ${tc==='ly'?'selected':''}>So với cùng kỳ năm trước</option></select>
-   <button type="button" class="b" onclick="window.print()">🖨 In báo cáo</button>
+   <button type="button" class="b tk-exp-btn rpt" onclick="tkOpenReport()">📄 Xuất file báo cáo</button>
+   <button type="button" class="b tk-exp-btn pptx" onclick="tkExportPptx()">📊 Xuất PowerPoint</button>
+   <button type="button" class="b" onclick="window.print()">🖨 In</button>
   </div>
-  <div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ này: <b>${S} → ${E}</b> (${el+1} ngày) · Kỳ so sánh: <b>${S2} → ${E2}</b>. Loại trừ ca mổ khoa khác (GMHS) và ca hoãn mổ khỏi sản lượng PT.</div>
+  <div class="tk-range">
+   <label>Từ ngày</label><input type="date" id="tkFrom" value="${S}" onchange="tkSetRange(this.value,document.getElementById('tkTo').value)">
+   <label>đến ngày</label><input type="date" id="tkTo" value="${E}" onchange="tkSetRange(document.getElementById('tkFrom').value,this.value)">
+   <span style="flex:1"></span>
+   <button type="button" class="tk-qbtn ${tp==='custom'&&S===TODAY&&E===TODAY?'on':''}" onclick="tkQuickRange(0)">Hôm nay</button>
+   <button type="button" class="tk-qbtn ${tp==='custom'&&el===2?'on':''}" onclick="tkQuickRange(2)">3 ngày</button>
+   <button type="button" class="tk-qbtn ${tp==='week'?'on':''}" onclick="tp='week';render()">Tuần này</button>
+   <button type="button" class="tk-qbtn ${tp==='custom'&&el===6?'on':''}" onclick="tkQuickRange(6)">7 ngày</button>
+   <button type="button" class="tk-qbtn ${tp==='month'?'on':''}" onclick="tp='month';render()">Tháng này</button>
+   <button type="button" class="tk-qbtn ${tp==='custom'&&el===29?'on':''}" onclick="tkQuickRange(29)">30 ngày</button>
+   <button type="button" class="tk-qbtn ${tp==='quarter'?'on':''}" onclick="tp='quarter';render()">Quý này</button>
+  </div>
+  <div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ báo cáo: <b>${fd(S)} → ${fd(E)}</b> (${el+1} ngày) · Kỳ so sánh: <b>${fd(S2)} → ${fd(E2)}</b>. Loại trừ ca mổ khoa khác (GMHS) và ca hoãn mổ khỏi sản lượng PT.</div>
   <div class="tk-tabs">${TABS.map(([k,l])=>`<button type="button" class="tk-tab ${sec===k?'on':''}" onclick="window._tkSec='${k}';render();const _m=$('#main');if(_m){_m.classList.remove('vt');void _m.offsetWidth;_m.classList.add('vt');}">${l}</button>`).join('')}</div>
  </div>
 
@@ -4582,5 +4620,528 @@ init();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initNoel);
  else initNoel();
+})();
+</script><script>
+// ===== BÁO CÁO THỐNG KÊ TÙY CHỌN NGÀY · XUẤT FILE HTML/PDF & POWERPOINT (.PPTX) SINH ĐỘNG =====
+(function(){
+ function fmtD(s){if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return s||'';const p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+ function fmtS(s){if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return s||'';const p=s.split('-');return p[2]+'/'+p[1];}
+ window.tkSetRange=function(a,b){
+  if(!a||!b)return;
+  if(a>b){const t=a;a=b;b=t;}
+  window._tkS=a;window._tkE=b;tp='custom';render();
+ };
+ window.tkQuickRange=function(backDays){
+  const U=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+  const F=d=>d.toISOString().slice(0,10);
+  const s=F(new Date(U(TODAY).getTime()-backDays*864e5));
+  window._tkS=s;window._tkE=TODAY;tp='custom';render();
+ };
+
+ window.tkCollectData=function(){
+  const U=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+  const F=d=>d.toISOString().slice(0,10);
+  const AD=(s,n)=>F(new Date(U(s).getTime()+n*864e5));
+  const S=window._tkCurS||TODAY,E=window._tkCurE||TODAY,S2=window._tkCurS2||S,E2=window._tkCurE2||E;
+  const span=Math.max(0,Math.round((U(E)-U(S))/864e5));
+  const inR=(d,a,b)=>!!d&&d>=a&&d<=b;
+  const ALL_SU=live('surgeries').filter(s=>!s.ext),SU=ALL_SU.filter(s=>!hoan(s)),PA=live('patients'),ACT=act();
+  const cs=SU.filter(s=>inR(s.date,S,E)),ps=SU.filter(s=>inR(s.date,S2,E2));
+  const ca=PA.filter(p=>inR(p.admitDate,S,E)),pa=PA.filter(p=>inR(p.admitDate,S2,E2));
+  const cd=PA.filter(p=>isDc(p)&&inR(dcd(p),S,E)),pd=PA.filter(p=>isDc(p)&&inR(dcd(p),S2,E2));
+  const ch=ALL_SU.filter(s=>hoan(s)&&inR(s.date,S,E)),ph=ALL_SU.filter(s=>hoan(s)&&inR(s.date,S2,E2));
+  const cnt=(L,f)=>{const o={};L.forEach(x=>{const k=(f(x)||'').toString().trim()||'Chưa ghi';o[k]=(o[k]||0)+1});return o};
+  const rows=(A,B)=>[...new Set([...Object.keys(A),...Object.keys(B)])].map(k=>({k,a:A[k]||0,b:B[k]||0})).sort((x,y)=>y.a-x.a||y.b-x.b);
+  const pct=(n,tot)=>tot?Math.round(n/tot*100):0;
+  const sumBedTT39=L=>Math.round(L.reduce((a,p)=>a+bedDaysTT39(p).n,0)*10)/10;
+  const avgLOS=L=>L.length?Math.round(sumBedTT39(L)/L.length*10)/10:0;
+  const avgDur=L=>{const v=L.filter(s=>+s.dur);return v.length?Math.round(v.reduce((a,s)=>a+ +s.dur,0)/v.length):0};
+  const totBeds=Object.values(ROOMS).reduce((a,b)=>a+b.length,0);
+  const occ=pct(ACT.length,totBeds);
+  const bdCur=sumBedTT39(cd),bdPrev=sumBedTT39(pd);
+  const alosCur=avgLOS(cd),alosPrev=avgLOS(pd);
+  const cancelRate=pct(ch.length,ch.length+cs.length);
+  const ycAct=ACT.filter(p=>p.yc||kindOf(p.room)==='yc').length;
+  const long10=ACT.filter(p=>days(p)>10).length;
+  const sdCur=PA.filter(p=>p.sameDay&&inR(p.admitDate,S,E)).length;
+  const ctList=cd.filter(p=>p.outType==='chuyen_tuyen');
+  const ckList=cd.filter(p=>p.outType==='chuyen_khoa');
+  const rvList=cd.filter(p=>!p.outType||p.outType==='ra_vien');
+  const ageGrp=p=>{const a=+p.age||0;return a<18?'< 18 tuổi':a<40?'18–39 tuổi':a<60?'40–59 tuổi':a<75?'60–74 tuổi':'≥ 75 tuổi'};
+  const byAge=[['< 18 tuổi',0],['18–39 tuổi',0],['40–59 tuổi',0],['60–74 tuổi',0],['≥ 75 tuổi',0]];
+  const agM=cnt(ca,ageGrp);byAge.forEach(x=>{x[1]=agM[x[0]]||0});
+  const bySex=Object.entries(cnt(ca,p=>p.sex||'Chưa ghi')).sort((a,b)=>b[1]-a[1]);
+  const byRoom=Object.entries(cnt(ACT,p=>p.room||'Chưa xếp')).sort((a,b)=>b[1]-a[1]);
+  const topDx=Object.entries(cnt(ca,p=>(p.dx||'').trim())).filter(x=>x[0]!=='Chưa ghi').sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const T=rows(cnt(cs,s=>s.stype),cnt(ps,s=>s.stype));
+  const leadR=rows(cnt(cs,s=>s.lead),cnt(ps,s=>s.lead));
+  const anesR=Object.entries(cnt(cs,s=>s.anesFinal||s.anesPlan||'Chưa ghi')).sort((a,b)=>b[1]-a[1]);
+  const D2=rows(cnt(ca,p=>p.doctor),cnt(pa,p=>p.doctor));
+  const N2=rows(cnt(ca,p=>p.nurse),cnt(pa,p=>p.nurse));
+  const topH=Object.entries(cnt(ctList,p=>p.outDest)).sort((a,b)=>b[1]-a[1]);
+  const topD=Object.entries(cnt(ckList,p=>p.outDest)).sort((a,b)=>b[1]-a[1]);
+  const alDone=ACT.filter(p=>!!p.alst).length;
+  const alHas=ACT.filter(p=>alList(p).length>0).length;
+  const zlOk=ACT.filter(p=>p.zalo==='Dùng được Zalo').length;
+  const zlNo=ACT.filter(p=>p.zalo==='Không có Zalo'||p.zalo==='Sai số / không liên lạc được').length;
+  const zlUn=Math.max(0,ACT.length-zlOk-zlNo);
+  // Chuỗi diễn biến theo ngày (gộp tự động nếu > 31 ngày)
+  const daily=[];
+  const step=span>90?7:(span>31?3:1);
+  for(let i=0;i<=span;i+=step){
+   const d1=AD(S,i),d2=AD(S,Math.min(span,i+step-1));
+   daily.push({
+    lbl:step===1?fmtS(d1):fmtS(d1)+'–'+fmtS(d2),
+    adm:PA.filter(p=>inR(p.admitDate,d1,d2)).length,
+    dc:PA.filter(p=>isDc(p)&&inR(dcd(p),d1,d2)).length,
+    su:SU.filter(s=>inR(s.date,d1,d2)).length
+   });
+  }
+  const insights=[];
+  const admDiff=ca.length-pa.length;
+  insights.push(`Trong kỳ ${fmtD(S)} – ${fmtD(E)} (${span+1} ngày), khoa tiếp nhận ${ca.length} BN (${admDiff>=0?'+':''}${admDiff} so với kỳ so sánh) và kết thúc điều trị ${cd.length} BN (tổng ${bdCur} ngày giường TT39).`);
+  if(topDx.length)insights.push(`Chẩn đoán thường gặp nhất là "${topDx[0][0]}" với ${topDx[0][1]} ca (${pct(topDx[0][1],ca.length)}% tổng nhập viện).`);
+  insights.push(`Hoạt động phẫu thuật đạt ${cs.length} ca (thời lượng TB ${avgDur(cs)} phút), có ${ch.length} ca hoãn/hủy (${cancelRate}%).`);
+  insights.push(occ>=95?`Cảnh báo: Công suất giường hiện tại đạt ${occ}% (${ACT.length}/${totBeds} giường) — cần điều phối luân chuyển giường sớm.`:`Công suất giường hiện tại ở mức ${occ}% (${ACT.length}/${totBeds} giường, trong đó YC: ${ycAct} BN), còn dư địa tiếp nhận.`);
+  if(long10>0)insights.push(`Hiện có ${long10} BN nằm viện > 10 ngày cần rà soát hội chẩn & kế hoạch điều trị/chuyển tuyến.`);
+  return {
+   S,E,S2,E2,span:span+1,rangeTxt:`${fmtD(S)} – ${fmtD(E)}`,prevTxt:`${fmtD(S2)} – ${fmtD(E2)}`,
+   ca,pa,cd,pd,cs,ps,ch,ph,ACT,totBeds,occ,bdCur,bdPrev,alosCur,alosPrev,cancelRate,ycAct,long10,sdCur,
+   avgDurCur:avgDur(cs),avgDurPrev:avgDur(ps),
+   rvList,ctList,ckList,byAge,bySex,byRoom,topDx,T,leadR,anesR,D2,N2,topH,topD,
+   alDone,alHas,zlOk,zlNo,zlUn,daily,insights,pct
+  };
+ };
+
+ // ===== BỘ VẼ BIỂU ĐỒ CANVAS ĐỘ NÉT CAO (2X RETINA PNG) =====
+ function mkCv(w,h){
+  const cv=document.createElement('canvas');
+  cv.width=w*2;cv.height=h*2;
+  const ctx=cv.getContext('2d');
+  ctx.scale(2,2);
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
+  ctx.textBaseline='middle';
+  return {cv,ctx,w,h};
+ }
+ function rr(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);if(w<=0||h<=0)return;
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+ }
+ const PAL=['#0f766e','#0ea5e9','#f59e0b','#7c3aed','#e11d48','#10b981','#6366f1','#14b8a6','#f97316','#64748b'];
+
+ function drawGroupedBar(labels,curVals,prevVals,w=620,h=290){
+  const {cv,ctx}=mkCv(w,h);
+  const pl=46,pr=18,pt=38,pb=44,cw=w-pl-pr,ch=h-pt-pb;
+  // Legend
+  ctx.font='bold 11.5px system-ui,Segoe UI,sans-serif';
+  ctx.fillStyle='#0f766e';rr(ctx,pl,10,12,12,3);ctx.fill();
+  ctx.fillStyle='#1e293b';ctx.fillText('Kỳ báo cáo',pl+18,16);
+  ctx.fillStyle='#94a3b8';rr(ctx,pl+108,10,12,12,3);ctx.fill();
+  ctx.fillStyle='#475569';ctx.fillText('Kỳ so sánh',pl+126,16);
+  const mx=Math.max(1,...curVals,...prevVals)*1.18;
+  // Grid
+  ctx.font='10.5px system-ui,Segoe UI,sans-serif';ctx.textAlign='right';
+  for(let i=0;i<=4;i++){
+   const yy=pt+ch-(ch*i/4),val=Math.round(mx*i/4);
+   ctx.strokeStyle=i===0?'#cbd5e1':'#eef2f6';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(pl,yy);ctx.lineTo(w-pr,yy);ctx.stroke();
+   ctx.fillStyle='#64748b';ctx.fillText(String(val),pl-8,yy);
+  }
+  const n=Math.max(1,labels.length),gw=cw/n,bw=Math.min(28,(gw-18)/2);
+  ctx.textAlign='center';
+  labels.forEach((lbl,i)=>{
+   const cx=pl+gw*i+gw/2;
+   const h1=(curVals[i]||0)/mx*ch,h2=(prevVals[i]||0)/mx*ch;
+   // Cur bar
+   const g1=ctx.createLinearGradient(0,pt+ch-h1,0,pt+ch);
+   g1.addColorStop(0,'#0d9488');g1.addColorStop(1,'#0f766e');
+   ctx.fillStyle=g1;rr(ctx,cx-bw-2,pt+ch-h1,bw,h1,4);ctx.fill();
+   // Prev bar
+   ctx.fillStyle='#cbd5e1';rr(ctx,cx+2,pt+ch-h2,bw,h2,4);ctx.fill();
+   // Value labels
+   ctx.font='bold 10.5px system-ui,Segoe UI,sans-serif';
+   ctx.fillStyle='#0f766e';ctx.fillText(String(curVals[i]||0),cx-bw/2-2,pt+ch-h1-9);
+   ctx.fillStyle='#64748b';ctx.fillText(String(prevVals[i]||0),cx+bw/2+2,pt+ch-h2-9);
+   // X label
+   ctx.font='11px system-ui,Segoe UI,sans-serif';ctx.fillStyle='#334155';
+   const short=lbl.length>14?lbl.slice(0,13)+'…':lbl;
+   ctx.fillText(short,cx,pt+ch+20);
+  });
+  return cv.toDataURL('image/png');
+ }
+
+ function drawDonut(items,centerTitle='Tổng',w=520,h=260){
+  const {cv,ctx}=mkCv(w,h);
+  const filt=items.filter(x=>x[1]>0);
+  const tot=filt.reduce((a,x)=>a+x[1],0);
+  const cx=122,cy=h/2,R=92,r=56;
+  if(!tot){
+   ctx.strokeStyle='#e2e8f0';ctx.lineWidth=32;
+   ctx.beginPath();ctx.arc(cx,cy,74,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle='#64748b';ctx.textAlign='center';ctx.font='bold 14px system-ui,Segoe UI,sans-serif';
+   ctx.fillText('Chưa có dữ liệu',cx,cy);
+   return cv.toDataURL('image/png');
+  }
+  let ang=-Math.PI/2;
+  filt.forEach((it,i)=>{
+   const slice=(it[1]/tot)*Math.PI*2;
+   ctx.beginPath();ctx.arc(cx,cy,R,ang,ang+slice);ctx.arc(cx,cy,r,ang+slice,ang,true);ctx.closePath();
+   ctx.fillStyle=PAL[i%PAL.length];ctx.fill();
+   ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+   ang+=slice;
+  });
+  ctx.textAlign='center';
+  ctx.fillStyle='#0f172a';ctx.font='bold 24px system-ui,Segoe UI,sans-serif';ctx.fillText(String(tot),cx,cy-6);
+  ctx.fillStyle='#64748b';ctx.font='11px system-ui,Segoe UI,sans-serif';ctx.fillText(centerTitle,cx,cy+15);
+  // Legend right
+  const lx=242;let ly=Math.max(26,(h-Math.min(filt.length,8)*26)/2+10);
+  ctx.textAlign='left';
+  filt.slice(0,8).forEach((it,i)=>{
+   ctx.fillStyle=PAL[i%PAL.length];rr(ctx,lx,ly-6,12,12,3);ctx.fill();
+   ctx.fillStyle='#1e293b';ctx.font='12px system-ui,Segoe UI,sans-serif';
+   const nm=String(it[0]).length>24?String(it[0]).slice(0,23)+'…':String(it[0]);
+   ctx.fillText(nm,lx+18,ly);
+   ctx.textAlign='right';ctx.font='bold 12px system-ui,Segoe UI,sans-serif';ctx.fillStyle='#0f172a';
+   ctx.fillText(`${it[1]} (${Math.round(it[1]/tot*100)}%)`,w-16,ly);
+   ctx.textAlign='left';
+   ly+=26;
+  });
+  return cv.toDataURL('image/png');
+ }
+
+ function drawHBar(items,color='#0f766e',totOverride=0,w=580,h=260){
+  const list=items.slice(0,8);
+  const {cv,ctx}=mkCv(w,h);
+  if(!list.length){
+   ctx.fillStyle='#64748b';ctx.textAlign='center';ctx.font='13px system-ui,Segoe UI,sans-serif';
+   ctx.fillText('Chưa có dữ liệu trong kỳ này',w/2,h/2);
+   return cv.toDataURL('image/png');
+  }
+  const tot=totOverride||list.reduce((a,x)=>a+x[1],0);
+  const mx=Math.max(1,...list.map(x=>x[1]));
+  const pl=170,pr=82,pt=16,pb=14,rowH=(h-pt-pb)/Math.max(1,list.length),bh=Math.min(18,rowH*0.56);
+  list.forEach(([k,v],i)=>{
+   const yy=pt+rowH*i+rowH/2;
+   ctx.textAlign='right';ctx.font='11.5px system-ui,Segoe UI,sans-serif';ctx.fillStyle='#1e293b';
+   const nm=String(k).length>24?String(k).slice(0,23)+'…':String(k);
+   ctx.fillText(nm,pl-10,yy);
+   const tw=w-pl-pr;
+   ctx.fillStyle='#eef2f6';rr(ctx,pl,yy-bh/2,tw,bh,bh/2);ctx.fill();
+   const bw=Math.max(v?6:0,(v/mx)*tw);
+   if(bw>0){ctx.fillStyle=Array.isArray(color)?color[i%color.length]:color;rr(ctx,pl,yy-bh/2,bw,bh,bh/2);ctx.fill();}
+   ctx.textAlign='left';ctx.font='bold 11.5px system-ui,Segoe UI,sans-serif';ctx.fillStyle='#0f172a';
+   ctx.fillText(tot?`${v} (${Math.round(v/tot*100)}%)`:String(v),pl+tw+8,yy);
+  });
+  return cv.toDataURL('image/png');
+ }
+
+ function drawTrend(daily,w=680,h=250){
+  const {cv,ctx}=mkCv(w,h);
+  if(!daily.length)return cv.toDataURL('image/png');
+  const pl=42,pr=18,pt=36,pb=36,cw=w-pl-pr,ch=h-pt-pb;
+  const series=[
+   {name:'Nhập viện',color:'#0f766e',data:daily.map(x=>x.adm)},
+   {name:'Kết thúc ĐT',color:'#2563eb',data:daily.map(x=>x.dc)},
+   {name:'Phẫu thuật',color:'#7c3aed',data:daily.map(x=>x.su)}
+  ];
+  // Legend
+  let lx=pl;
+  ctx.font='bold 11px system-ui,Segoe UI,sans-serif';ctx.textAlign='left';
+  series.forEach(s=>{
+   ctx.fillStyle=s.color;rr(ctx,lx,11,14,4,2);ctx.fill();
+   ctx.fillStyle='#1e293b';ctx.fillText(s.name,lx+20,13);lx+=108;
+  });
+  const mx=Math.max(1,...series.flatMap(s=>s.data))*1.22;
+  ctx.font='10.5px system-ui,Segoe UI,sans-serif';ctx.textAlign='right';
+  for(let i=0;i<=4;i++){
+   const yy=pt+ch-(ch*i/4),v=Math.round(mx*i/4);
+   ctx.strokeStyle=i===0?'#cbd5e1':'#eef2f6';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(pl,yy);ctx.lineTo(w-pr,yy);ctx.stroke();
+   ctx.fillStyle='#64748b';ctx.fillText(String(v),pl-8,yy);
+  }
+  const n=daily.length;
+  const X=i=>n===1?pl+cw/2:pl+(cw*i/(n-1));
+  const Y=v=>pt+ch-(v/mx)*ch;
+  series.forEach(s=>{
+   if(n>1){
+    ctx.beginPath();ctx.moveTo(X(0),pt+ch);
+    s.data.forEach((v,i)=>ctx.lineTo(X(i),Y(v)));
+    ctx.lineTo(X(n-1),pt+ch);ctx.closePath();
+    ctx.fillStyle=s.color+'18';ctx.fill();
+   }
+   ctx.beginPath();
+   s.data.forEach((v,i)=>{if(i===0)ctx.moveTo(X(i),Y(v));else ctx.lineTo(X(i),Y(v));});
+   ctx.strokeStyle=s.color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+   s.data.forEach((v,i)=>{
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(i),Y(v),4,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.stroke();
+    if(n<=12){ctx.fillStyle=s.color;ctx.textAlign='center';ctx.font='bold 10px system-ui,Segoe UI,sans-serif';ctx.fillText(String(v),X(i),Y(v)-11);}
+   });
+  });
+  ctx.textAlign='center';ctx.font='10.5px system-ui,Segoe UI,sans-serif';ctx.fillStyle='#475569';
+  const stepLbl=Math.max(1,Math.ceil(n/10));
+  daily.forEach((d,i)=>{if(i%stepLbl===0||i===n-1)ctx.fillText(d.lbl,X(i),pt+ch+18);});
+  return cv.toDataURL('image/png');
+ }
+
+ function buildAllCharts(D){
+  return {
+   trend:drawTrend(D.daily,720,250),
+   overviewBar:drawGroupedBar(['Nhập viện','Kết thúc ĐT','Phẫu thuật','Hoãn mổ'],[D.ca.length,D.cd.length,D.cs.length,D.ch.length],[D.pa.length,D.pd.length,D.ps.length,D.ph.length],640,260),
+   outDonut:drawDonut([['Ra viện thường',D.rvList.length],['Chuyển tuyến (BV)',D.ctList.length],['Chuyển khoa nội bộ',D.ckList.length]],'Lượt kết thúc',500,250),
+   roomBar:drawHBar(D.byRoom,'#0f766e',D.ACT.length,560,230),
+   ageBar:drawHBar(D.byAge,'#0891b2',D.ca.length,560,230),
+   sexDonut:drawDonut(D.bySex,'Nhập viện',460,220),
+   dxBar:drawHBar(D.topDx,'#0d9488',D.ca.length,680,290),
+   suTypeBar:drawGroupedBar(D.T.slice(0,6).map(x=>x.k),D.T.slice(0,6).map(x=>x.a),D.T.slice(0,6).map(x=>x.b),620,250),
+   anesDonut:drawDonut(D.anesR,'Ca PT',500,250),
+   docBar:drawHBar(D.D2.slice(0,8).map(x=>[x.k,x.a]),'#0f766e',D.ca.length,580,260),
+   nurBar:drawHBar(D.N2.slice(0,8).map(x=>[x.k,x.a]),'#7c3aed',D.ca.length,580,260),
+   hospBar:drawHBar(D.topH,'#d97706',D.ctList.length,560,210),
+   deptBar:drawHBar(D.topD,'#7c3aed',D.ckList.length,560,210)
+  };
+ }
+
+ function buildHtmlReport(D,C){
+  const dl=(a,b)=>{const d=Math.round((a-b)*10)/10,cls=d>0?'up':d<0?'dn':'eq';return `<span class="dl ${cls}">${d>0?'+':''}${d}${b?' ('+Math.round(d/b*100)+'%)':''}</span>`};
+  const nowTxt=new Date().toLocaleString('vi-VN');
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo thống kê ${esc(D.rangeTxt)}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef3f2;color:#0f2420;line-height:1.45}
+.page{max-width:1040px;margin:0 auto;padding:24px}
+.hero{background:linear-gradient(135deg,#0b2429 0%,#0f766e 62%,#15803d 100%);color:#fff;border-radius:18px;padding:30px 32px;position:relative;overflow:hidden;box-shadow:0 12px 32px rgba(11,36,41,.22)}
+.hero::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero small{letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700;font-size:12px}
+.hero h1{margin:8px 0 10px;font-size:28px;line-height:1.2}
+.pill{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;margin-right:8px;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.kpi{background:#fff;border-radius:14px;padding:15px 16px;border:1px solid #dce7e4;border-top:4px solid #0f766e;box-shadow:0 2px 10px rgba(15,36,32,.05)}
+.kpi.b{border-top-color:#2563eb}.kpi.p{border-top-color:#7c3aed}.kpi.c{border-top-color:#0891b2}.kpi.a{border-top-color:#d97706}.kpi.r{border-top-color:#e11d48}
+.kpi .kl{font-size:11.5px;font-weight:700;text-transform:uppercase;color:#5b706b}
+.kpi .kv{font-size:28px;font-weight:800;margin:4px 0;color:#0f2420}
+.dl{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#e2e8f0;color:#475569}
+.dl.up{background:#dcfce7;color:#166534}.dl.dn{background:#fee2e2;color:#991b1b}
+.sec{font-size:15px;font-weight:800;text-transform:uppercase;color:#0f766e;letter-spacing:.03em;margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid #b8dbd5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid #dce7e4;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(15,36,32,.04);margin-bottom:14px;break-inside:avoid}
+.card h3{margin:0 0 10px;font-size:14px;color:#0f2420}
+.card img{width:100%;height:auto;display:block;border-radius:8px}
+.ins{background:linear-gradient(135deg,#f0fdfa,#ecfdf5);border:1px solid #99f6e4;border-left:5px solid #0f766e;border-radius:12px;padding:14px 18px;margin-top:16px}
+.ins ul{margin:6px 0 0;padding-left:18px}.ins li{margin:4px 0;font-size:13.5px}
+.ft{text-align:center;color:#5b706b;font-size:12px;margin-top:24px}
+@media print{body{background:#fff}.page{padding:0;max-width:none}.hero{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kpi,.card,.ins{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:760px){.kpis,.g2{grid-template-columns:1fr}}
+</style></head><body><div class="page">
+<div class="hero">
+ <small>Bệnh viện Đa khoa Thành phố Vinh · Khoa Ngoại Tổng hợp 02</small>
+ <h1>BÁO CÁO THỐNG KÊ HOẠT ĐỘNG LÂM SÀNG</h1>
+ <div><span class="pill">📅 Kỳ báo cáo: ${esc(D.rangeTxt)} (${D.span} ngày)</span><span class="pill">📊 So sánh: ${esc(D.prevTxt)}</span><span class="pill">🕒 Xuất lúc: ${esc(nowTxt)}</span></div>
+</div>
+<div class="kpis">
+ <div class="kpi"><div class="kl">Nhập viện kỳ này</div><div class="kv">${D.ca.length}</div><div>${dl(D.ca.length,D.pa.length)} <span style="color:#64748b;font-size:12px">so với ${D.pa.length}</span></div></div>
+ <div class="kpi b"><div class="kl">Kết thúc ĐT (RV/CT/CK)</div><div class="kv">${D.cd.length}</div><div>${dl(D.cd.length,D.pd.length)} <span style="color:#64748b;font-size:12px">so với ${D.pd.length}</span></div></div>
+ <div class="kpi p"><div class="kl">Ca phẫu thuật</div><div class="kv">${D.cs.length}</div><div>${dl(D.cs.length,D.ps.length)} <span style="color:#64748b;font-size:12px">hoãn: ${D.ch.length} (${D.cancelRate}%)</span></div></div>
+ <div class="kpi c"><div class="kl">Tổng ngày giường (TT39)</div><div class="kv">${D.bdCur}</div><div>${dl(D.bdCur,D.bdPrev)} <span style="color:#64748b;font-size:12px">so với ${D.bdPrev}</span></div></div>
+ <div class="kpi a"><div class="kl">Ngày nằm viện TB (ALOS)</div><div class="kv">${D.alosCur} ngày</div><div>${dl(D.alosCur,D.alosPrev)} <span style="color:#64748b;font-size:12px">so với ${D.alosPrev}</span></div></div>
+ <div class="kpi ${D.occ>=95?'r':''}"><div class="kl">Công suất giường hiện tại</div><div class="kv">${D.occ}%</div><div style="color:#64748b;font-size:12px">${D.ACT.length}/${D.totBeds} giường · Yêu cầu: ${D.ycAct} BN</div></div>
+</div>
+<div class="ins"><b>✨ Nhận định & điểm nổi bật tự động</b><ul>${D.insights.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+<div class="sec">I. Diễn biến theo ngày & so sánh tổng quan</div>
+<div class="card"><h3>Biểu đồ diễn biến Nhập viện · Kết thúc ĐT · Phẫu thuật (${esc(D.rangeTxt)})</h3><img src="${C.trend}" alt="Diễn biến theo ngày"></div>
+<div class="card"><h3>So sánh sản lượng Kỳ báo cáo vs Kỳ so sánh</h3><img src="${C.overviewBar}" alt="So sánh tổng quan"></div>
+<div class="sec">II. Người bệnh, Công suất giường & Dịch tễ</div>
+<div class="g2">
+ <div class="card"><h3>Phân bổ hiện tại theo phòng</h3><img src="${C.roomBar}" alt="Phòng bệnh"></div>
+ <div class="card"><h3>Cơ cấu giới tính (Nhập viện)</h3><img src="${C.sexDonut}" alt="Giới tính"></div>
+</div>
+<div class="g2">
+ <div class="card"><h3>Cơ cấu nhóm tuổi (Nhập viện)</h3><img src="${C.ageBar}" alt="Nhóm tuổi"></div>
+ <div class="card"><h3>Top 10 chẩn đoán thường gặp</h3><img src="${C.dxBar}" alt="Top chẩn đoán"></div>
+</div>
+<div class="sec">III. Kết thúc điều trị & Ngày giường (Thông tư 39/2024/TT-BYT)</div>
+<div class="g2">
+ <div class="card"><h3>Tỷ lệ Ra viện / Chuyển tuyến / Chuyển khoa</h3><img src="${C.outDonut}" alt="Kết thúc ĐT"></div>
+ <div class="card"><h3>Top BV chuyển tuyến & Khoa nội bộ nhận</h3><img src="${C.hospBar}" alt="BV chuyển tuyến"><div style="height:8px"></div><img src="${C.deptBar}" alt="Khoa nhận"></div>
+</div>
+<div class="sec">IV. Phẫu thuật, Vô cảm & Nhân sự</div>
+<div class="g2">
+ <div class="card"><h3>Loại phẫu thuật (Kỳ này vs Kỳ so sánh)</h3><img src="${C.suTypeBar}" alt="Loại PT"></div>
+ <div class="card"><h3>Phương pháp vô cảm</h3><img src="${C.anesDonut}" alt="Vô cảm"></div>
+</div>
+<div class="g2">
+ <div class="card"><h3>Bệnh nhân nhập viện theo Bác sĩ ĐT</h3><img src="${C.docBar}" alt="Bác sĩ"></div>
+ <div class="card"><h3>Bệnh nhân nhập viện theo Điều dưỡng</h3><img src="${C.nurBar}" alt="Điều dưỡng"></div>
+</div>
+<div class="ft">Báo cáo tạo tự động từ hệ thống Quản lý Khoa Ngoại Tổng hợp 02 · Số liệu đã loại trừ ca mổ khoa khác (GMHS) và ca hoãn mổ.</div>
+</div></body></html>`;
+ }
+
+ window.tkOpenReport=function(){
+  const D=window.tkCollectData(),C=buildAllCharts(D),html=buildHtmlReport(D,C);
+  window._tkLastRptHtml=html;
+  window._tkLastRptName='Bao_Cao_Thong_Ke_'+D.S+'_den_'+D.E+'.html';
+  modal(`<div class="bx" style="width:min(1120px,100%)"><h2>Xem trước báo cáo trực quan (${esc(D.rangeTxt)})</h2><div class="mut" style="margin-bottom:8px;font-size:12.5px">Báo cáo gồm đầy đủ biểu đồ độ nét cao, số liệu so sánh và nhận định tự động.</div><div class="rpt-pv"><iframe id="rptFr" title="Xem trước báo cáo"></iframe></div><div class="tools" style="margin-top:12px"><span class="sp"></span><button type="button" class="b" onclick="closeM()">Đóng</button><button type="button" class="b" onclick="tkPrintReport()">🖨 In / Lưu PDF</button><button type="button" class="b p" onclick="tkDownloadReport()">⬇ Tải file báo cáo (.html)</button></div></div>`);
+  setTimeout(()=>{const f=document.getElementById('rptFr');if(f)f.srcdoc=html;},30);
+ };
+ window.tkPrintReport=function(){
+  const f=document.getElementById('rptFr');
+  if(f&&f.contentWindow){try{f.contentWindow.focus();f.contentWindow.print();return}catch(x){}}
+  window.print();
+ };
+ window.tkDownloadReport=function(){
+  if(!window._tkLastRptHtml)return;
+  const blob=new Blob([window._tkLastRptHtml],{type:'text/html;charset=utf-8'});
+  saveBlob(window._tkLastRptName||'Bao_Cao_Thong_Ke.html',blob);
+  log('Xuất báo cáo','HTML trực quan '+window._tkLastRptName);
+ };
+
+ // ===== XUẤT POWERPOINT (.PPTX) 7 SLIDE CHUYÊN NGHIỆP BẰNG PPTXGENJS =====
+ function loadPptx(){
+  return new Promise((res,rej)=>{
+   if(window.PptxGenJS)return res(window.PptxGenJS);
+   const s=document.createElement('script');
+   s.src='https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
+   s.onload=()=>window.PptxGenJS?res(window.PptxGenJS):rej(new Error('Không khởi tạo được PptxGenJS'));
+   s.onerror=()=>rej(new Error('Cần kết nối Internet để tải thư viện PowerPoint (.pptx).'));
+   document.head.appendChild(s);
+  });
+ }
+ window.tkExportPptx=async function(){
+  const tEl=document.getElementById('ts');
+  const tip=msg=>{if(tEl){tEl.textContent=msg;tEl.hidden=false;clearTimeout(tEl._t);tEl._t=setTimeout(()=>{tEl.hidden=true},3500)}};
+  tip('Đang tạo bản trình chiếu PowerPoint (.pptx)...');
+  let Pptx;
+  try{Pptx=await loadPptx()}catch(e){alert(e.message||'Không tải được thư viện PowerPoint.');return}
+  const D=window.tkCollectData(),C=buildAllCharts(D);
+  const pptx=new Pptx();
+  pptx.layout='LAYOUT_WIDE';
+  pptx.title='Báo cáo Thống kê '+D.rangeTxt;
+  const PRI='0F766E',DARK='0B2429',ACC='15803D',BG='F2F6F5',MUT='5B706B',TX='0F2420';
+  const hdr=(sl,title,sub)=>{
+   sl.background={color:BG};
+   sl.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.33,h:0.08,fill:{color:PRI},line:{color:PRI}});
+   sl.addText(title,{x:0.55,y:0.26,w:9.6,h:0.45,fontSize:22,bold:true,color:DARK,fontFace:'Arial'});
+   sl.addText(sub,{x:0.55,y:0.68,w:10,h:0.26,fontSize:11,color:MUT,fontFace:'Arial'});
+   sl.addText(D.rangeTxt,{x:10.3,y:0.32,w:2.48,h:0.34,fontSize:10.5,bold:true,color:PRI,align:'center',valign:'middle',fill:{color:'CCFBF1'},line:{color:'99F6E4',pt:0.75},shape:pptx.ShapeType.roundRect,fontFace:'Arial'});
+  };
+  const ftr=(sl,pg)=>{
+   sl.addText('Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh',{x:0.55,y:7.12,w:8,h:0.25,fontSize:9,color:'64748B',fontFace:'Arial'});
+   sl.addText(`Trang ${pg}/7`,{x:11.6,y:7.12,w:1.2,h:0.25,fontSize:9,bold:true,color:PRI,align:'right',fontFace:'Arial'});
+  };
+  const cardBox=(sl,x,y,w,h,topCol)=>{
+   sl.addShape(pptx.ShapeType.roundRect,{x,y,w,h,fill:{color:'FFFFFF'},line:{color:'DCE7E4',pt:0.75},rectRadius:0.08});
+   if(topCol)sl.addShape(pptx.ShapeType.rect,{x,y,w,h:0.06,fill:{color:topCol},line:{color:topCol}});
+  };
+
+  // SLIDE 1: COVER
+  const s1=pptx.addSlide();
+  s1.background={color:DARK};
+  s1.addShape(pptx.ShapeType.ellipse,{x:9.2,y:-1.2,w:5.6,h:5.6,fill:{color:PRI,transparency:45},line:{color:PRI,transparency:100}});
+  s1.addShape(pptx.ShapeType.ellipse,{x:10.4,y:3.8,w:4.2,h:4.2,fill:{color:ACC,transparency:55},line:{color:ACC,transparency:100}});
+  s1.addText('BỆNH VIỆN ĐA KHOA THÀNH PHỐ VINH\nKHOA NGOẠI TỔNG HỢP 02',{x:0.85,y:1.55,w:9,h:0.75,fontSize:14,bold:true,color:'5EEAD4',fontFace:'Arial',lineSpacing:22});
+  s1.addText('BÁO CÁO THỐNG KÊ\nHOẠT ĐỘNG LÂM SÀNG',{x:0.85,y:2.55,w:10.2,h:1.75,fontSize:40,bold:true,color:'FFFFFF',fontFace:'Arial',lineSpacing:48});
+  s1.addText(`Kỳ báo cáo: ${D.rangeTxt} (${D.span} ngày)`,{x:0.85,y:4.55,w:4.8,h:0.52,fontSize:15,bold:true,color:DARK,align:'center',valign:'middle',fill:{color:'5EEAD4'},shape:pptx.ShapeType.roundRect,fontFace:'Arial'});
+  s1.addText(`So sánh với kỳ: ${D.prevTxt}  ·  Xuất lúc: ${new Date().toLocaleString('vi-VN')}`,{x:0.85,y:5.3,w:9,h:0.35,fontSize:12.5,color:'CBD5E1',fontFace:'Arial'});
+
+  // SLIDE 2: KPI SUMMARY
+  const s2=pptx.addSlide();hdr(s2,'TỔNG QUAN CHỈ SỐ CHÍNH (KPI)',`So sánh kỳ ${D.rangeTxt} với kỳ ${D.prevTxt}`);ftr(s2,2);
+  const kList=[
+   ['NHẬP VIỆN KỲ NÀY',String(D.ca.length),`Trước: ${D.pa.length}`,'0F766E'],
+   ['KẾT THÚC ĐT (RV/CT/CK)',String(D.cd.length),`Trước: ${D.pd.length}`,'2563EB'],
+   ['CA PHẪU THUẬT',String(D.cs.length),`Hoãn: ${D.ch.length} (${D.cancelRate}%)`,'7C3AED'],
+   ['TỔNG NGÀY GIƯỜNG (TT39)',String(D.bdCur),`Trước: ${D.bdPrev}`,'0891B2'],
+   ['NGÀY NẰM VIỆN TB (ALOS)',D.alosCur+' ngày',`Trước: ${D.alosPrev} ngày`,'D97706'],
+   ['CÔNG SUẤT GIƯỜNG',D.occ+'%',`${D.ACT.length}/${D.totBeds} giường · YC: ${D.ycAct}`,D.occ>=95?'E11D48':'15803D']
+  ];
+  kList.forEach((k,i)=>{
+   const x=0.55+(i%3)*4.16,y=1.18+Math.floor(i/3)*1.92;
+   cardBox(s2,x,y,3.92,1.65,k[3]);
+   s2.addText(k[0],{x:x+0.25,y:y+0.22,w:3.4,h:0.28,fontSize:11,bold:true,color:MUT,fontFace:'Arial'});
+   s2.addText(k[1],{x:x+0.25,y:y+0.56,w:3.4,h:0.65,fontSize:34,bold:true,color:TX,fontFace:'Arial'});
+   s2.addText(k[2],{x:x+0.25,y:y+1.22,w:3.4,h:0.28,fontSize:11.5,color:k[3],bold:true,fontFace:'Arial'});
+  });
+  cardBox(s2,0.55,5.12,12.23,1.8,PRI);
+  s2.addText('ĐIỂM NỔI BẬT & NHẬN ĐỊNH TỰ ĐỘNG',{x:0.8,y:5.28,w:6,h:0.28,fontSize:11.5,bold:true,color:PRI,fontFace:'Arial'});
+  s2.addText(D.insights.slice(0,4).map(t=>'• '+t).join('\n'),{x:0.8,y:5.62,w:11.7,h:1.2,fontSize:11.5,color:TX,fontFace:'Arial',lineSpacing:17});
+
+  // SLIDE 3: TREND & COMPARISON
+  const s3=pptx.addSlide();hdr(s3,'DIỄN BIẾN THEO NGÀY & SO SÁNH SẢN LƯỢNG','Theo dõi xu hướng Nhập viện, Kết thúc điều trị và Phẫu thuật');ftr(s3,3);
+  cardBox(s3,0.55,1.15,12.23,3.0,PRI);
+  s3.addText('Biểu đồ diễn biến theo ngày',{x:0.78,y:1.26,w:6,h:0.28,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s3.addImage({data:C.trend,x:0.75,y:1.58,w:11.8,h:2.42});
+  cardBox(s3,0.55,4.3,12.23,2.68,'2563EB');
+  s3.addText('So sánh Kỳ báo cáo vs Kỳ so sánh',{x:0.78,y:4.4,w:6,h:0.28,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s3.addImage({data:C.overviewBar,x:2.35,y:4.68,w:8.6,h:2.18});
+
+  // SLIDE 4: PATIENTS & EPIDEMIOLOGY
+  const s4=pptx.addSlide();hdr(s4,'NGƯỜI BỆNH, PHÒNG BỆNH & DỊCH TỄ','Phân bổ hiện tại, nhóm tuổi và mặt bệnh thường gặp');ftr(s4,4);
+  cardBox(s4,0.55,1.15,5.95,2.75,PRI);
+  s4.addText('Phân bổ hiện tại theo phòng',{x:0.78,y:1.26,w:5,h:0.26,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s4.addImage({data:C.roomBar,x:0.72,y:1.58,w:5.6,h:2.2});
+  cardBox(s4,6.78,1.15,6.0,2.75,'0891B2');
+  s4.addText('Cơ cấu nhóm tuổi (Nhập viện)',{x:7.0,y:1.26,w:5,h:0.26,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s4.addImage({data:C.ageBar,x:6.95,y:1.58,w:5.65,h:2.2});
+  cardBox(s4,0.55,4.08,12.23,2.88,'0D9488');
+  s4.addText('Top 10 chẩn đoán thường gặp (Nhập viện kỳ này)',{x:0.78,y:4.2,w:7,h:0.26,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s4.addImage({data:C.dxBar,x:1.5,y:4.48,w:10.3,h:2.38});
+
+  // SLIDE 5: DISCHARGES & TT39
+  const s5=pptx.addSlide();hdr(s5,'KẾT THÚC ĐIỀU TRỊ & NGÀY GIƯỜNG (TT 39/2024/TT-BYT)','Cơ cấu Ra viện, Chuyển tuyến và Chuyển khoa nội bộ');ftr(s5,5);
+  cardBox(s5,0.55,1.15,5.95,3.2,PRI);
+  s5.addText('Cơ cấu hình thức kết thúc ĐT',{x:0.78,y:1.28,w:5,h:0.26,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s5.addImage({data:C.outDonut,x:0.75,y:1.62,w:5.55,h:2.55});
+  cardBox(s5,6.78,1.15,6.0,3.2,'D97706');
+  s5.addText('Top bệnh viện chuyển tuyến đến',{x:7.0,y:1.28,w:5,h:0.26,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s5.addImage({data:C.hospBar,x:6.95,y:1.68,w:5.65,h:2.45});
+  cardBox(s5,0.55,4.55,5.95,2.4,'7C3AED');
+  s5.addText('Top khoa nội bộ nhận chuyển khoa',{x:0.78,y:4.68,w:5,h:0.26,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s5.addImage({data:C.deptBar,x:0.72,y:4.98,w:5.6,h:1.86});
+  cardBox(s5,6.78,4.55,6.0,2.4,'0891B2');
+  s5.addText('TỔNG HỢP NHANH',{x:7.0,y:4.72,w:5,h:0.26,fontSize:11.5,bold:true,color:'0891B2',fontFace:'Arial'});
+  s5.addText(`• Ra viện thông thường: ${D.rvList.length} BN\n• Chuyển tuyến (BV): ${D.ctList.length} BN\n• Chuyển khoa nội bộ: ${D.ckList.length} BN\n• Ra viện trong ngày (⚡): ${D.sdCur} BN\n• Tổng ngày giường (TT39): ${D.bdCur} ngày`,{x:7.0,y:5.08,w:5.5,h:1.7,fontSize:13,color:TX,fontFace:'Arial',lineSpacing:22});
+
+  // SLIDE 6: SURGERY & ANESTHESIA
+  const s6=pptx.addSlide();hdr(s6,'HOẠT ĐỘNG PHẪU THUẬT & VÔ CẢM','Đã loại trừ ca mổ khoa khác (GMHS) và ca hoãn mổ khỏi sản lượng');ftr(s6,6);
+  cardBox(s6,0.55,1.15,6.75,3.55,'7C3AED');
+  s6.addText('Loại phẫu thuật (Kỳ này vs Kỳ so sánh)',{x:0.78,y:1.28,w:6,h:0.26,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s6.addImage({data:C.suTypeBar,x:0.72,y:1.62,w:6.4,h:2.9});
+  cardBox(s6,7.55,1.15,5.23,3.55,'0F766E');
+  s6.addText('Phương pháp vô cảm',{x:7.78,y:1.28,w:4.8,h:0.26,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s6.addImage({data:C.anesDonut,x:7.72,y:1.65,w:4.9,h:2.8});
+  const suK=[['TỔNG CA PT',D.cs.length,'0F766E'],['THỜI LƯỢNG TB',D.avgDurCur+' phút','2563EB'],['CA HOÃN / HỦY',`${D.ch.length} (${D.cancelRate}%)`,D.cancelRate>10?'E11D48':'D97706']];
+  suK.forEach((k,i)=>{
+   const x=0.55+i*4.16;
+   cardBox(s6,x,4.95,3.92,1.8,k[2]);
+   s6.addText(k[0],{x:x+0.25,y:5.22,w:3.4,h:0.26,fontSize:11,bold:true,color:MUT,fontFace:'Arial'});
+   s6.addText(String(k[1]),{x:x+0.25,y:5.62,w:3.4,h:0.7,fontSize:30,bold:true,color:k[2],fontFace:'Arial'});
+  });
+
+  // SLIDE 7: STAFF & QUALITY
+  const s7=pptx.addSlide();hdr(s7,'NHÂN SỰ, CHẤT LƯỢNG & AN TOÀN NGƯỜI BỆNH','Phân bổ theo Bác sĩ, Điều dưỡng và các chỉ số an toàn');ftr(s7,7);
+  cardBox(s7,0.55,1.15,5.95,3.15,PRI);
+  s7.addText('Bệnh nhân nhập viện theo Bác sĩ ĐT',{x:0.78,y:1.28,w:5.4,h:0.26,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s7.addImage({data:C.docBar,x:0.72,y:1.6,w:5.6,h:2.55});
+  cardBox(s7,6.78,1.15,6.0,3.15,'7C3AED');
+  s7.addText('Bệnh nhân nhập viện theo Điều dưỡng',{x:7.0,y:1.28,w:5.4,h:0.26,fontSize:12,bold:true,color:TX,fontFace:'Arial'});
+  s7.addImage({data:C.nurBar,x:6.95,y:1.6,w:5.65,h:2.55});
+  const qK=[
+   ['KHAI THÁC DỊ ỨNG',`${D.pct(D.alDone,D.ACT.length)}%`,`${D.alDone}/${D.ACT.length} BN · Có DƯ: ${D.alHas}`,'0F766E'],
+   ['XÁC MINH ZALO',`${D.pct(D.zlOk,D.ACT.length)}%`,`Có: ${D.zlOk} · Chưa: ${D.zlUn}`,'0891B2'],
+   ['BN NẰM > 10 NGÀY',String(D.long10),'Cần rà soát kế hoạch ĐT',D.long10>0?'E11D48':'15803D'],
+   ['TỶ LỆ HOÃN MỔ',D.cancelRate+'%',`${D.ch.length} ca hoãn`,D.cancelRate>10?'E11D48':'D97706']
+  ];
+  qK.forEach((k,i)=>{
+   const x=0.55+i*3.11;
+   cardBox(s7,x,4.58,2.92,2.1,k[3]);
+   s7.addText(k[0],{x:x+0.2,y:4.82,w:2.52,h:0.28,fontSize:10.5,bold:true,color:MUT,fontFace:'Arial'});
+   s7.addText(k[1],{x:x+0.2,y:5.22,w:2.52,h:0.65,fontSize:30,bold:true,color:k[3],fontFace:'Arial'});
+   s7.addText(k[2],{x:x+0.2,y:5.98,w:2.52,h:0.45,fontSize:10.5,color:MUT,fontFace:'Arial'});
+  });
+
+  const fn='Bao_Cao_Thong_Ke_'+D.S+'_den_'+D.E+'.pptx';
+  await pptx.writeFile({fileName:fn});
+  log('Xuất PowerPoint','Báo cáo thống kê '+D.rangeTxt);
+  tip('Đã xuất PowerPoint: '+fn);
+ };
 })();
 </script></body></html>
