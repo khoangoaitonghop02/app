@@ -1141,6 +1141,19 @@ html[data-theme="dark"] .fu-bdg.can{background:rgba(100,116,139,.25);color:#cbd5
 .fu-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .fu-tabs button{padding:5px 11px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12px;font-weight:600;cursor:pointer}
 .fu-tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+/* === BUỔI RA VIỆN (SÁNG / CHIỀU) & GỢI Ý GIƯỜNG === */
+.dc-sess{display:flex;gap:8px;margin-top:5px}
+.dc-sess button{flex:1;padding:7px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .16s ease}
+.dc-sess button.on.s{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+.dc-sess button.on.c{background:#e0e7ff;color:#3730a3;border-color:#6366f1}
+html[data-theme="dark"] .dc-sess button.on.s{background:rgba(245,158,11,.22);color:#fde68a;border-color:#f59e0b}
+html[data-theme="dark"] .dc-sess button.on.c{background:rgba(99,102,241,.24);color:#c7d2fe;border-color:#818cf8}
+.sess-bdg{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px;margin-left:4px}
+.sess-bdg.s{background:#fef3c7;color:#92400e}
+.sess-bdg.c{background:#e0e7ff;color:#3730a3}
+html[data-theme="dark"] .sess-bdg.s{background:rgba(245,158,11,.2);color:#fde68a}
+html[data-theme="dark"] .sess-bdg.c{background:rgba(99,102,241,.22);color:#c7d2fe}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
 <header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="xmb" onclick="toggleNoel()" title="Bật / tắt hiệu ứng Noel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><path d="M12 5 9.5 2.5M12 5l2.5-2.5M12 19l-2.5 2.5M12 19l2.5 2.5M5 12 2.5 9.5M5 12l-2.5 2.5M19 12l2.5-2.5M19 12l2.5 2.5"/></svg><span>Noel</span></button><button class="b hb" id="fub" onclick="fuOpenModal('all')" title="Lịch tái khám do tôi hẹn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span>Tái khám</span><i class="fucnt" id="fucnt" hidden>0</i></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
@@ -1578,12 +1591,22 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  const free149=()=>allBedsNum().filter(b=>isB149(b)&&!cnt(b)).sort((a,b)=>a-b);
  const free5055=()=>allBedsNum().filter(b=>isB5055(b)&&!cnt(b)).sort((a,b)=>a-b);
  const share149=()=>allBedsNum().filter(b=>isB149(b)&&cnt(b)>0&&cnt(b)<3).sort((a,b)=>cnt(a)-cnt(b)||a-b);
+ const dcTodayOcc=b=>act().filter(p=>p.id!==id&&+p.bed===+b&&dcd(p)===TODAY&&!p.sameDay);
+ const isDcTodayBed=b=>{const oc=act().filter(p=>p.id!==id&&+p.bed===+b);return oc.length>0&&oc.every(p=>dcd(p)===TODAY&&!p.sameDay);};
+ const dcTodayBeds=()=>allBedsNum().filter(b=>(isB149(b)||isB5055(b))&&isDcTodayBed(b)).sort((a,b)=>{
+  const pa=dcTodayOcc(a)[0],pb=dcTodayOcc(b)[0];
+  const sa=(pa&&pa.dcSession==='chieu')?1:0,sb=(pb&&pb.dcSession==='chieu')?1:0;
+  return sa-sb||(isB149(a)?0:1)-(isB149(b)?0:1)||a-b;
+ });
  const showBedWarn=b=>{
   const wb=$('#w_bed');if(!wb)return;
   const bn=+b;if(!bn){wb.textContent='';return}
   const oc=act().filter(p=>p.id!==id&&+p.bed===bn);
   const f1=free149(),f3=free5055();
-  if(oc.length>=3){wb.innerHTML='<span style="color:#e11d48;font-weight:700">⚠️ Giường '+bn+' đã kín (3/3 BN), không thể ghép thêm!</span>';}
+  const dcOnly=oc.length>0&&oc.every(p=>dcd(p)===TODAY&&!p.sameDay);
+  const dcs=dcOnly?((oc[0].dcSession==='chieu')?'🌇 buổi chiều':'🌅 buổi sáng'):'';
+  if(dcOnly){wb.innerHTML='<span style="color:#0f766e;font-weight:700">✨ Đề xuất hợp lệ: Giường '+bn+' có BN '+esc(oc.map(p=>p.name).join(', '))+' dự kiến ra viện '+dcs+' hôm nay — không tính là giường ghép!</span>';}
+  else if(oc.length>=3){wb.innerHTML='<span style="color:#e11d48;font-weight:700">⚠️ Giường '+bn+' đã kín (3/3 BN), không thể ghép thêm!</span>';}
   else if(isB5055(bn)&&f1.length>0&&!oc.length){wb.innerHTML='<span style="color:#d97706;font-weight:700">⚠️ Giường 1–49 vẫn còn trống ('+f1.length+' giường). Quy tắc: chỉ xếp giường 50–55 khi 1–49 kín hết!</span>';}
   else if(isB149(bn)&&oc.length>0&&f3.length>0){wb.innerHTML='<span style="color:#d97706;font-weight:700">⚠️ Giường 50–55 vẫn còn trống ('+f3.length+' giường). Quy tắc: chỉ xếp đôi giường 1–49 khi 50–55 kín hết!</span>';}
   else if(oc.length>0){wb.innerHTML='<span style="color:#d97706;font-weight:700">⚠️ Cảnh báo nằm ghép: Giường '+bn+' đang có '+oc.length+' BN ('+esc(oc.map(p=>p.name).join(', '))+').</span>';}
@@ -1594,6 +1617,8 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
   if(f1.length)return roomOf(f1[0])||Object.keys(ROOMS)[0];
   const f3=free5055();
   if(f3.length)return roomOf(f3[0])||Object.keys(ROOMS)[0];
+  const dtb=dcTodayBeds();
+  if(dtb.length)return roomOf(dtb[0])||Object.keys(ROOMS)[0];
   const sh1=share149();
   if(sh1.length)return roomOf(sh1[0])||Object.keys(ROOMS)[0];
   return roomsOf(sx==='Nữ'?'nu':'nam')[0]||Object.keys(ROOMS)[0];
@@ -1606,12 +1631,14 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
     const c=+F('bed').value;if(L.length&&!(c&&roomOf(c)===r&&!cnt(c)))F('bed').value=L[0];
    }else{
     // Thứ tự ưu tiên chuẩn: (1) Giường trống 1–49 -> (2) Giường trống 50–55 (Phòng 3) -> (3) Xếp đôi 1–49
-    const f1=free149(),f3=free5055(),sh1=share149();
+    const f1=free149(),f3=free5055(),dtb=dcTodayBeds(),sh1=share149();
     const c=+F('bed').value;
     if(f1.length){
      if(!(c&&isB149(c)&&!cnt(c))){const b1=f1[0],rm1=roomOf(b1);if(rm1){F('room').value=rm1;r=rm1;L=free(r)}F('bed').value=b1;}
     }else if(f3.length){
      if(!(c&&isB5055(c)&&!cnt(c))){const b3=f3[0],rm3=roomOf(b3);if(rm3){F('room').value=rm3;r=rm3;L=free(r)}F('bed').value=b3;}
+    }else if(dtb.length){
+     if(!(c&&isDcTodayBed(c))){const bd=dtb[0],rmd=roomOf(bd);if(rmd){F('room').value=rmd;r=rmd;L=free(r)}F('bed').value=bd;}
     }else if(sh1.length){
      if(!(c&&isB149(c)&&cnt(c)>0&&cnt(c)<3)){
       const bs=sh1[0],rms=roomOf(bs);if(rms){F('room').value=rms;r=rms;L=free(r)}F('bed').value=bs;
@@ -1774,7 +1801,7 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
  const p0=id?D.patients.find(x=>x.id===id):null,cand=(role==='admin'?live('patients'):act()).filter(p=>!dcd(p)||p.id===id);
  if(p0&&dcd(p0)&&dcd(p0)<TODAY&&role!=='admin')return alert('Bệnh nhân đã ra viện/chuyển quá ngày, không được sửa lại (chỉ Admin mới sửa được).');
  if(!cand.length)return alert('Không còn bệnh nhân nào chưa có ngày kết thúc điều trị.');
- let curT=(p0&&p0.outType)||'ra_vien';
+ let curT=(p0&&p0.outType)||'ra_vien';let curSess=(p0&&p0.dcSession==='chieu')?'chieu':'sang';
  const hSel=(p0&&p0.outType==='chuyen_tuyen'&&p0.outDest&&!OUT_HOSPS.includes(p0.outDest))?'__khac__':((p0&&p0.outType==='chuyen_tuyen'&&p0.outDest)||OUT_HOSPS[0]);
  const dSel=(p0&&p0.outType==='chuyen_khoa'&&p0.outDest&&!OUT_DEPTS.includes(p0.outDest))?'__khac__':((p0&&p0.outType==='chuyen_khoa'&&p0.outDest)||OUT_DEPTS[0]);
  modal(`<form id="f" style="width:min(620px,100%)"><h2>${p0?'Cập nhật kết thúc điều trị':'Kết thúc điều trị (Ra viện · Chuyển)'}</h2>
@@ -1788,6 +1815,7 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
  <div class="fu-warn" id="dcDocWarn" style="margin-top:6px;background:#fef2f2;color:#b91c1c;border-color:#fca5a5" hidden></div>
  <div class="fg" style="margin-top:6px">
   <div><label id="dlbl">Ngày kết thúc</label><div class="tools"><input name="d" type="date" required style="flex:1;min-width:0" value="${p0&&dcd(p0)||TODAY}"><button type="button" class="b" id="t0">Hôm nay</button><button type="button" class="b" id="t1">Ngày mai</button></div></div>
+  <div id="boxSess"><label>Dự kiến ra viện buổi</label><div class="dc-sess"><button type="button" class="s ${curSess==='sang'?'on':''}" data-ss="sang">🌅 Buổi sáng</button><button type="button" class="c ${curSess==='chieu'?'on':''}" data-ss="chieu">🌇 Buổi chiều</button></div></div>
   <div id="boxTime" hidden><label>Giờ chuyển</label><input name="outTime" type="time" value="${esc(p0&&p0.outTime||'')}"></div>
  </div>
  <div id="boxCT" hidden>
@@ -1824,7 +1852,7 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
  const f=$('#f'),P=()=>D.patients.find(x=>x.id===(id||f.pid.value));
  const updRule=()=>{
   const p=P();const isTr=curT!=='ra_vien';
-  $('#boxTime').hidden=!isTr;$('#boxOp').hidden=!isTr;
+  $('#boxTime').hidden=!isTr;$('#boxOp').hidden=!isTr;if($('#boxSess'))$('#boxSess').hidden=isTr;
   $('#boxCT').hidden=curT!=='chuyen_tuyen';$('#boxCK').hidden=curT!=='chuyen_khoa';if($('#boxFU'))$('#boxFU').hidden=curT!=='ra_vien';
   $('#dlbl').textContent=curT==='chuyen_tuyen'?'Ngày chuyển tuyến':curT==='chuyen_khoa'?'Ngày chuyển khoa':'Ngày ra viện';
   f.hospOther.hidden=f.hospSel.value!=='__khac__';f.deptOther.hidden=f.deptSel.value!=='__khac__';
@@ -1847,6 +1875,11 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
   const r=bedDaysTT39(p,{outType:curT,dcDate:f.d.value||TODAY,outReason:f.outReason.value,outDur:f.outDur.value,outDeptsCnt:f.outDeptsCnt.value,outOpDate:f.outOpDate.value});
   $('#outRule').innerHTML=`<b>Số ngày giường áp dụng (TT 39/2024): <span style="color:var(--pri);font-size:14px">${r.n} ngày</span></b><br><span class="mut">${esc(r.note)}</span>`;
  };
+ f.querySelectorAll('.dc-sess button').forEach(bt=>bt.onclick=()=>{
+  curSess=bt.dataset.ss||'sang';
+  f.querySelectorAll('.dc-sess button').forEach(x=>x.classList.toggle('on',x===bt));
+  dirty=true;
+ });
  f.querySelectorAll('.out-tab').forEach(bt=>bt.onclick=()=>{
   curT=bt.dataset.ot;
   f.querySelectorAll('.out-tab').forEach(x=>x.classList.toggle('on',x===bt));
@@ -1881,7 +1914,7 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
   let dest='';
   if(curT==='chuyen_tuyen'){dest=f.hospSel.value==='__khac__'?f.hospOther.value.trim():f.hospSel.value;if(!dest)return alert('Hãy chọn hoặc nhập tên bệnh viện chuyển đến.')}
   if(curT==='chuyen_khoa'){dest=f.deptSel.value==='__khac__'?f.deptOther.value.trim():f.deptSel.value;if(!dest)return alert('Hãy chọn hoặc nhập tên khoa chuyển đến.')}
-  const extra={outType:curT,outDest:dest,outTime:curT==='ra_vien'?'':f.outTime.value,outReason:curT==='chuyen_tuyen'?f.outReason.value:'',outDur:curT==='chuyen_tuyen'?f.outDur.value:'',outDeptsCnt:curT==='chuyen_khoa'?f.outDeptsCnt.value:'',outOpDate:curT==='ra_vien'?'':f.outOpDate.value};
+  const extra={outType:curT,dcSession:curT==='ra_vien'?curSess:'',outDest:dest,outTime:curT==='ra_vien'?'':f.outTime.value,outReason:curT==='chuyen_tuyen'?f.outReason.value:'',outDur:curT==='chuyen_tuyen'?f.outDur.value:'',outDeptsCnt:curT==='chuyen_khoa'?f.outDeptsCnt.value:'',outOpDate:curT==='ra_vien'?'':f.outOpDate.value};
   const r=bedDaysTT39(p,{...extra,dcDate:d});
   extra.bedDaysFinal=r.n;
   if(curT==='ra_vien'){
@@ -1911,7 +1944,7 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
   closeM()}}
 
 async function dcCancel(id){if(!can('rv')&&role!=='admin')return alert('Bạn chưa được cấp quyền cập nhật ra viện.');const p=D.patients.find(x=>x.id===id);if(!p)return;if(dcd(p)<TODAY&&role!=='admin')return alert('Bệnh nhân đã ra viện quá ngày, chỉ Admin mới có quyền hoàn ra viện.');
- if(await ask('Hoàn ra viện cho bệnh nhân '+p.name+'?\nBệnh nhân sẽ quay lại danh sách đang điều trị tại khoa.',{ok:'Hoàn ra viện',cancel:'Hủy'}))put('patients',{...p,dcDate:'',dischargeDate:'',sameDay:false,outType:'',outDest:'',outTime:'',outReason:'',outDur:'',outDeptsCnt:'',outOpDate:'',bedDaysFinal:null,fuDate:'',fuById:'',fuByName:'',fuStatus:'',fuMuted:false,status:'active'},'Hoàn ra viện')}
+ if(await ask('Hoàn ra viện cho bệnh nhân '+p.name+'?\nBệnh nhân sẽ quay lại danh sách đang điều trị tại khoa.',{ok:'Hoàn ra viện',cancel:'Hủy'}))put('patients',{...p,dcDate:'',dischargeDate:'',sameDay:false,outType:'',outDest:'',outTime:'',outReason:'',outDur:'',outDeptsCnt:'',outOpDate:'',bedDaysFinal:null,fuDate:'',fuById:'',fuByName:'',fuStatus:'',dcSession:'',fuMuted:false,status:'active'},'Hoàn ra viện')}
 function suForm(id){if(!can('suw'))return alert('Bạn chưa được cấp quyền đề xuất/sửa ca mổ.');
  const v=id?{...D.surgeries.find(x=>x.id===id)}:{date:TODAY,status:'Chờ mổ',stype:'Mổ phiên'},head=canLead(),g=n=>esc(v[n]==null?'':v[n]),pts=act().sort((a,b)=>a.name.localeCompare(b.name));
  if(!id&&!pts.length)return alert('Chưa có bệnh nhân đang điều trị.');
@@ -3011,7 +3044,7 @@ const bnDF=d=>d?d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
 function bnMonth(ym){const set=bnSet(),days=dtMonDays(ym),d0=days[0],d1=days[days.length-1],cell={},pt={};
  live('patients').forEach(p=>{if(!p.admitDate||p.admitDate>d1)return;const e=bnEnd(p);if(e&&e<d0)return;const segs=bnSegs(p);if(!segs.length)return;
   days.forEach(d=>{if(!bnPres(p,d,set))return;const s=bnAt(segs,d);const k=s.bed+'|'+d;(cell[k]=cell[k]||[]).push({p,s});const st=pt[p.id]||(pt[p.id]={p,segs,days:0,s2:0,s3:0,q:0,beds:new Set(),est:segs.some(x=>x.est),first:d,last:d});st.days++;st.beds.add(s.bed);st.last=d})});
- let n2=0,n3=0,over=0;Object.keys(cell).forEach(k=>{const L=cell[k],n=L.length,f=n===1?1:n===2?set.f2:set.f3;if(n===2)n2++;if(n>=3)n3++;if(n>3)over++;L.forEach(o=>{const st=pt[o.p.id];st.q+=f;if(n===2)st.s2++;if(n>=3)st.s3++})});
+ let n2=0,n3=0,over=0;Object.keys(cell).forEach(k=>{const L=cell[k],dd=k.split('|')[1],shL=L.filter(o=>!(dcd(o.p)===dd&&!o.p.sameDay)),n=shL.length,f=n<=1?1:n===2?set.f2:set.f3;if(n===2)n2++;if(n>=3)n3++;if(n>3)over++;L.forEach(o=>{const st=pt[o.p.id],isDcReg=dcd(o.p)===dd&&!o.p.sameDay;st.q+=isDcReg?1:f;if(!isDcReg&&n===2)st.s2++;if(!isDcReg&&n>=3)st.s3++})});
  const lay=bedAll(),extra=[...new Set(Object.keys(cell).map(k=>+k.split('|')[0]))].filter(b=>!lay.includes(b)).sort((a,b)=>a-b),el=days.filter(d=>d<=TODAY).length;
  let used=0;Object.keys(cell).forEach(k=>{if(lay.includes(+k.split('|')[0]))used++});
  const P=Object.values(pt),bedDays=P.reduce((a,x)=>a+x.days,0),conv=P.reduce((a,x)=>a+x.q,0);
@@ -3724,7 +3757,7 @@ ho(){const yl=hk==='yl',L=live('handovers').filter(h=>(h.kind||'bs')===hk&&h.dat
  ${tbl(['Ngày','Họ tên','Tuổi / Giới','Mã HS','Chẩn đoán',yl?'Nội dung bàn giao y lệnh':'Nội dung bàn giao',yl?'ĐD giao':'BS giao',yl?'ĐD nhận':'BS nhận','Xác nhận',''],L.map(h=>`<tr><td>${esc(h.date)}</td><td><b>${esc(h.name)}</b></td><td>${esc(h.age)} / ${esc(h.sex)}</td><td>${esc(h.code)}</td><td>${esc(h.dx)}</td><td style="white-space:pre-wrap;min-width:220px">${esc(h.content)}</td><td>${esc(h.from)}</td><td>${esc(h.to)}</td><td>${h.ack?`<span class="tag ok">Đã xem · ${esc(h.ack)}${h.ackAt?' '+tm(h.ackAt):''}</span>`:h.to===me?`<button class="b p" onclick="ackHo('${h.id}')">Xác nhận</button>`:'<span class="tag w">Chưa xem</span>'}</td><td>${A('handovers',h.id)}</td></tr>`).join(''),'Không có bàn giao ngày này.')}</div>`},
 
 rv(){const P=live('patients'),tm=P.filter(p=>dcd(p)===TOM),ls=P.filter(p=>dcd(p)===rd),H=['Họ tên','Mã BA','Phòng / Giường','Ngày vào','Số ngày','Chẩn đoán','BS ĐT','Hồ sơ',''];
- const row=p=>{const h=hs(p);return `<tr><td><b>${esc(p.name)}</b> ${bdg(p)}</td><td>${esc(p.code)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td>${days(p)}</td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td><td><span class="tag ${h.c}">${h.t}</span><br>${can('hs')?`<button class="b" style="margin-top:4px" onclick="hsForm('${p.id}')">Kiểm tra</button>`:''}</td><td>${dcd(p)>=TODAY?`<button class="l" onclick="dcForm('${p.id}')">Sửa ngày</button><button class="l d" onclick="dcCancel('${p.id}')">Hủy ra viện</button>`:'<span class="tag">Đã khóa</span>'}</td></tr>`};
+ const row=p=>{const h=hs(p),sb=(!p.outType||p.outType==='ra_vien')?(p.dcSession==='chieu'?'<span class="sess-bdg c">🌇 Chiều</span>':'<span class="sess-bdg s">🌅 Sáng</span>'):'';return `<tr><td><b>${esc(p.name)}</b> ${sb} ${bdg(p)}</td><td>${esc(p.code)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td>${days(p)}</td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td><td><span class="tag ${h.c}">${h.t}</span><br>${can('hs')?`<button class="b" style="margin-top:4px" onclick="hsForm('${p.id}')">Kiểm tra</button>`:''}</td><td>${dcd(p)>=TODAY?`<button class="l" onclick="dcForm('${p.id}')">Sửa ngày</button><button class="l d" onclick="dcCancel('${p.id}')">Hủy ra viện</button>`:'<span class="tag">Đã khóa</span>'}</td></tr>`};
  return `<div class="card"><div class="tools"><h2 style="margin:0">Dự kiến ra viện ngày mai</h2><span class="tag w">${TOM}</span><span class="sp"></span><button class="b p" onclick="dcForm()">+ Thêm bệnh nhân ra viện</button></div>${tbl(H,tm.map(row).join(''),'Chưa có bệnh nhân dự kiến ra viện ngày mai.')}</div>
  <div class="card"><div class="tools"><h2 style="margin:0">Danh sách ra viện theo ngày</h2><span class="sp"></span><input type="date" value="${esc(rd)}" onchange="rd=this.value||TODAY;render()"><button class="b" onclick="rd=TODAY;render()">Hôm nay</button><button class="b" onclick="rd=TOM;render()">Ngày mai</button></div>${tbl(H,ls.map(row).join(''),'Không có bệnh nhân ra viện ngày '+esc(rd)+'.')}<div class="mut" style="margin-top:8px">Mỗi bệnh nhân chỉ có một ngày ra viện. Ngày ra viện đã qua thì bị khóa, chỉ sửa được trong ngày hoặc ngày chưa tới.</div></div>`},
 us(){if(role!=='admin')return '<div class="card empty">Chỉ Admin được xem mục này.</div>';
