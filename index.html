@@ -1785,6 +1785,7 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
  </div>
  <label>Bệnh nhân</label><select name="pid" required ${p0?'disabled':''}><option value="">-- Chọn bệnh nhân --</option>${cand.map(p=>`<option value="${p.id}" ${p.id===id?'selected':''}>${esc(p.name)} · ${esc(p.room)} - ${esc(p.bed)} · vào ${esc(p.admitDate)}</option>`).join('')}</select>
  <div class="mut" id="ai" style="margin-top:3px"></div>
+ <div class="fu-warn" id="dcDocWarn" style="margin-top:6px;background:#fef2f2;color:#b91c1c;border-color:#fca5a5" hidden></div>
  <div class="fg" style="margin-top:6px">
   <div><label id="dlbl">Ngày kết thúc</label><div class="tools"><input name="d" type="date" required style="flex:1;min-width:0" value="${p0&&dcd(p0)||TODAY}"><button type="button" class="b" id="t0">Hôm nay</button><button type="button" class="b" id="t1">Ngày mai</button></div></div>
   <div id="boxTime" hidden><label>Giờ chuyển</label><input name="outTime" type="time" value="${esc(p0&&p0.outTime||'')}"></div>
@@ -1828,7 +1829,21 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
   $('#dlbl').textContent=curT==='chuyen_tuyen'?'Ngày chuyển tuyến':curT==='chuyen_khoa'?'Ngày chuyển khoa':'Ngày ra viện';
   f.hospOther.hidden=f.hospSel.value!=='__khac__';f.deptOther.hidden=f.deptSel.value!=='__khac__';
   if(!p){$('#ai').textContent='';$('#outRule').innerHTML='Chọn bệnh nhân để xem số ngày giường dự kiến theo <b>Thông tư 39/2024/TT-BYT</b>.';return}
-  $('#ai').textContent='Ngày vào viện: '+p.admitDate+'.';f.d.min=p.admitDate;
+  $('#ai').textContent='Ngày vào viện: '+p.admitDate+'.'+(p.doctor?' · BS điều trị: '+p.doctor:'');f.d.min=p.admitDate;
+  const dw=$('#dcDocWarn');
+  if(dw){
+   const oth=!!(p.doctor&&String(p.doctor).trim().toLowerCase()!==String(me||'').trim().toLowerCase());
+   if(oth){dw.textContent='⚠️ Cảnh báo: Bệnh nhân này đang do bác sĩ '+p.doctor+' điều trị. Vui lòng liên hệ bác sĩ điều trị trước khi cho ra viện / chuyển.';dw.hidden=false;}
+   else{dw.hidden=true;}
+  }
+  if(f.fuDate){
+   const dcCur=f.d.value||TODAY;
+   f.fuDate.min=dcCur;
+   if(f.fuDate.value&&f.fuDate.value<dcCur&&$('#fuWarn')){
+    $('#fuWarn').textContent='⚠️ Ngày hẹn tái khám ('+f.fuDate.value+') không được trước ngày ra viện ('+dcCur+'). Vui lòng chọn lại.';
+    $('#fuWarn').hidden=false;
+   }
+  }
   const r=bedDaysTT39(p,{outType:curT,dcDate:f.d.value||TODAY,outReason:f.outReason.value,outDur:f.outDur.value,outDeptsCnt:f.outDeptsCnt.value,outOpDate:f.outOpDate.value});
   $('#outRule').innerHTML=`<b>Số ngày giường áp dụng (TT 39/2024): <span style="color:var(--pri);font-size:14px">${r.n} ngày</span></b><br><span class="mut">${esc(r.note)}</span>`;
  };
@@ -1841,9 +1856,16 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
  $('#t0').onclick=()=>{f.d.value=TODAY;dirty=true;updRule()};$('#t1').onclick=()=>{f.d.value=TOM;dirty=true;updRule()};
  const applyFuDate=(val)=>{
   if(!val){f.fuDate.value='';$('#fuWarn').hidden=true;return;}
+  const dcCur=f.d.value||TODAY;
+  const w=$('#fuWarn');
+  if(val<dcCur){
+   f.fuDate.value='';
+   w.textContent='⚠️ Ngày hẹn tái khám ('+val+') không được trước ngày ra viện ('+dcCur+'). Vui lòng chọn lại.';
+   w.hidden=false;
+   return;
+  }
   const res=window.fuNormalizeWorkday?window.fuNormalizeWorkday(val):{date:val,shifted:false,note:''};
   f.fuDate.value=res.date;
-  const w=$('#fuWarn');
   if(res.shifted){w.textContent=res.note;w.hidden=false;}else{w.hidden=true;}
  };
  const addFu=(n)=>{const base=f.d.value||TODAY;const dt=new Date(base+'T00:00:00');dt.setDate(dt.getDate()+n);const iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');applyFuDate(iso);dirty=true;};
@@ -1853,7 +1875,7 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
  if($('#fu30'))$('#fu30').onclick=()=>addFu(30);
  if($('#fuClr'))$('#fuClr').onclick=()=>{applyFuDate('');dirty=true;};
  updRule();
- f.onsubmit=e=>{e.preventDefault();const p=P(),d=f.d.value;if(!p)return alert('Hãy chọn bệnh nhân.');
+ f.onsubmit=async e=>{e.preventDefault();const p=P(),d=f.d.value;if(!p)return alert('Hãy chọn bệnh nhân.');
   if(d<p.admitDate)return alert('Ngày kết thúc ('+d+') không được trước ngày vào viện ('+p.admitDate+').');
   if(dcd(p)&&dcd(p)<TODAY&&role!=='admin')return alert('Bệnh nhân đã ra viện/chuyển quá ngày, không được sửa lại (chỉ Admin mới sửa được).');
   let dest='';
@@ -1864,6 +1886,7 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
   extra.bedDaysFinal=r.n;
   if(curT==='ra_vien'){
    const rawFu=(f.fuDate&&f.fuDate.value)||'';
+   if(rawFu&&rawFu<d){alert('Ngày hẹn tái khám ('+rawFu+') không được trước ngày ra viện ('+d+').');if(f.fuDate)f.fuDate.focus();return;}
    if(rawFu){
     const nfu=window.fuNormalizeWorkday?window.fuNormalizeWorkday(rawFu):{date:rawFu};
     const sameFu=p.fuDate===nfu.date;
@@ -1877,7 +1900,12 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
     extra.fuDate='';extra.fuStatus='';extra.fuMuted=false;
    }
   }
+  const isOtherDoc=!!(p.doctor&&String(p.doctor).trim().toLowerCase()!==String(me||'').trim().toLowerCase());
   const actLbl=curT==='chuyen_tuyen'?'Chuyển tuyến':curT==='chuyen_khoa'?'Chuyển khoa':(dcd(p)?'Sửa ngày ra viện':'Cho ra viện');
+  if(isOtherDoc){
+   const okGo=await ask('Bệnh nhân '+p.name+' đang do bác sĩ '+p.doctor+' điều trị.\nBạn có chắc chắn muốn '+(curT==='ra_vien'?'cho bệnh nhân ra viện':actLbl.toLowerCase())+' không, hay liên hệ bác sĩ điều trị trước?',{ok:'Vẫn thực hiện',cancel:'Hủy / Liên hệ BS ĐT'});
+   if(!okGo)return;
+  }
   put('patients',{...p,dcDate:d,...extra},actLbl+(dest?' → '+dest:''));
   if(rdCtxOk(p.id))rdAuto(p.id,'dc',actLbl+(dest?' → '+dest:'')+' ngày '+bnDF(d));
   closeM()}}
@@ -5611,8 +5639,10 @@ init();
   document.getElementById('fr7').onclick=()=>add(7);
   document.getElementById('fr14').onclick=()=>add(14);
   document.getElementById('fr30').onclick=()=>add(30);
+  const dcMin=dcd(p)||'';if(dcMin)inp.min=dcMin;
   document.getElementById('frSave').onclick=()=>{
    if(!inp.value)return;
+   if(dcMin&&inp.value<dcMin){wr.textContent='⚠️ Ngày hẹn tái khám không được trước ngày ra viện ('+fmtVi(dcMin)+').';wr.hidden=false;return;}
    const r=window.fuNormalizeWorkday(inp.value);
    updPt(id,{fuDate:r.date,fuStatus:'pending',fuMuted:false,fuReschCnt:(p.fuReschCnt||0)+1,fuNote:(document.getElementById('frNote').value||'').trim()||p.fuNote||'',fuLog:[...(p.fuLog||[]),{at:Date.now(),act:'doi_ngay',by:me,from:p.fuDate,to:r.date}]},'Dời lịch tái khám');
    setTimeout(()=>window.fuOpenModal(tab||'due'),120);
