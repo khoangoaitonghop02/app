@@ -1011,8 +1011,93 @@ body.noel-on #xmb{background:color-mix(in srgb,#dc2626 10%,var(--card));color:#b
 html[data-theme="dark"] body.noel-on #xmb,body.dark.noel-on #xmb{color:#fca5a5;background:rgba(220,38,38,.18);border-color:rgba(248,113,113,.45)}
 @media(max-width:760px){#xmb span{display:none}#xm-lights i:nth-child(even){display:none}}
 @media print{#xm-canvas,#xm-lights,.xm-hat,#xmb{display:none!important}}
+
+/* === KHUNG XEM TRƯỚC FILE WORD TRƯỚC KHI IN / TẢI === */
+.pv{background:#fff!important;color:#0f172a!important;border:1px solid #cbd5e1;border-radius:10px;padding:18px 20px;max-height:62vh;overflow:auto;box-shadow:0 4px 18px rgba(15,23,42,.12),inset 0 0 0 1px rgba(255,255,255,.7);-webkit-overflow-scrolling:touch}
+.pv table{background:#fff!important;color:#000!important}
+@media(max-width:760px){.pv{padding:12px!important;max-height:58vh}}
+
+/* === HARMONIZED MEDICAL COLOR PALETTE & PROFESSIONAL MOTION === */
+:root{
+ --card2:#f7faf9;
+ --sh-sm:0 1px 3px rgba(15,36,32,.05),0 1px 2px rgba(15,36,32,.04);
+ --sh-md:0 6px 20px rgba(15,36,32,.08),0 2px 6px rgba(15,36,32,.04);
+ --ring:color-mix(in srgb,var(--pri) 26%,transparent);
+}
+html[data-theme="dark"]{
+ --card2:#1b232e;
+ --sh-sm:0 1px 3px rgba(0,0,0,.32);
+ --sh-md:0 8px 26px rgba(0,0,0,.42);
+ --ring:rgba(45,212,191,.28);
+}
+
+/* Dark mode harmony fixes for pills, live indicator & headers */
+html[data-theme="dark"] .live.on{background:rgba(16,185,129,.18)!important;color:#6ee7b7!important;border:1px solid rgba(52,211,153,.3)}
+html[data-theme="dark"] th{background:#1b2430!important;color:#cbd5e1!important}
+html[data-theme="dark"] tbody tr:hover{background:rgba(45,212,191,.06)!important}
+html[data-theme="dark"] header{background:rgba(21,27,35,.92)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+header{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sh-sm)}
+
+/* Cohesive elevated cards & smooth hover */
+.card{box-shadow:var(--sh-sm);transition:box-shadow .22s ease,border-color .22s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+.card:hover{box-shadow:var(--sh-md);border-color:color-mix(in srgb,var(--pri) 22%,var(--bd))}
+
+/* Smooth table row highlights */
+tbody tr{transition:background-color .16s ease}
+tbody tr:hover{background:color-mix(in srgb,var(--pri) 4.5%,transparent)}
+
+/* Unified accessible focus rings */
+input:focus,select:focus,textarea:focus{
+ outline:none!important;
+ border-color:var(--pri)!important;
+ box-shadow:0 0 0 3px var(--ring)!important;
+ transition:border-color .18s ease,box-shadow .18s ease;
+}
+
+/* Professional sidebar active indicator pill */
+nav button{position:relative;transition:background-color .2s ease,color .2s ease,transform .16s ease}
+nav button::before{
+ content:'';position:absolute;left:2px;top:50%;width:3.5px;height:0;border-radius:99px;
+ background:linear-gradient(180deg,var(--pri),var(--pri2));
+ transform:translateY(-50%);opacity:0;
+ transition:height .26s cubic-bezier(.34,1.56,.64,1),opacity .2s ease;
+}
+nav button.a::before{height:62%;opacity:1}
+nav button.a{
+ background:linear-gradient(90deg,color-mix(in srgb,var(--pri) 24%,transparent),color-mix(in srgb,var(--pri) 8%,transparent))!important;
+}
+
+/* Crisp primary button polish & hover lift */
+.b{transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .18s ease,background-color .18s ease,border-color .18s ease,filter .18s ease}
+.b:hover:not(:disabled){transform:translateY(-1px);box-shadow:var(--sh-sm)}
+.b.p{box-shadow:0 2px 8px color-mix(in srgb,var(--pri) 26%,transparent)}
+.b.p:hover:not(:disabled){filter:brightness(1.06);box-shadow:0 5px 14px color-mix(in srgb,var(--pri) 34%,transparent)}
+.b:active:not(:disabled){transform:scale(.965)}
+
+/* Staggered smooth card entrance across all views */
+main.vt .card{animation:vpopSmooth .4s cubic-bezier(.22,1,.36,1) both}
+main.vt .card:nth-child(2){animation-delay:.04s}
+main.vt .card:nth-child(3){animation-delay:.08s}
+main.vt .card:nth-child(4){animation-delay:.12s}
+
+/* Tab & filter chip micro-motion */
+.tk-tab,.out-tab,.rdc2{transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.tk-tab:hover,.out-tab:hover,.rdc2:hover{transform:translateY(-1px)}
+.tk-tab.on,.out-tab.on,.rdc2.on{box-shadow:0 2px 8px color-mix(in srgb,var(--pri) 20%,transparent)}
+
+/* Live status breathing dot */
+.live.on::before{
+ content:'';display:inline-block;width:6.5px;height:6.5px;border-radius:50%;
+ background:currentColor;margin-right:5px;vertical-align:middle;
+ animation:livePulse 2.2s ease-in-out infinite;
+}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.78)}}
+
+/* Hide topbar Noel button when logged in (Noel is strictly Login-screen only!) */
+body.app-in #xmb{display:none!important}
+body.app-in #xm-canvas,body.app-in #xm-lights,body.app-in .xm-hat{display:none!important;opacity:0!important}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
-<header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="xmb" onclick="toggleNoel()" title="Bật / tắt hiệu ứng Noel">🎄<span>Noel</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
+<header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="xmb" onclick="toggleNoel()" title="Bật / tắt hiệu ứng Noel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><path d="M12 5 9.5 2.5M12 5l2.5-2.5M12 19l-2.5 2.5M12 19l2.5 2.5M5 12 2.5 9.5M5 12l-2.5 2.5M19 12l2.5-2.5M19 12l2.5 2.5"/></svg><span>Noel</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
 <div id="lk"><div class="lkbg" aria-hidden="true"></div><div class="lkc" id="lkc">
 <div class="lkpw"><div class="lkp">
@@ -3239,9 +3324,10 @@ function rdDocHtml(d,L){
 }
 function rdPreview(){
  const d=RD.od||TODAY,L=rdListDay(d);if(!L.length)return alert('Chưa có y lệnh nào phù hợp để xem trước.');
- modal(`<div class="bx" style="width:min(960px,100%)"><h2>Xem trước bảng tổng hợp y lệnh (${bnDF(d)})</h2><div class="pv">${rdDocHtml(d,L)}</div><div class="tools" style="margin-top:12px"><span class="sp"></span><button class="b" onclick="closeM()">Đóng</button><button class="b" onclick="rdWord()">Xuất Word (.docx)</button><button class="b p" onclick="rdPrint()">In ngay</button></div></div>`);
+ modal(`<div class="bx" style="width:min(1020px,100%)"><h2>Xem trước file Word — Tổng hợp y lệnh (${bnDF(d)})</h2><div class="mut" style="margin-bottom:8px;font-size:12.5px">Kiểm tra kỹ nội dung trên bản xem trước trước khi in hoặc tải file Word (.docx).</div><div class="pv">${rdDocHtml(d,L)}</div><div class="tools" style="margin-top:12px"><span class="sp"></span><button type="button" class="b" onclick="closeM()">Đóng</button><button type="button" class="b" onclick="rdPrint()">In ngay</button><button type="button" class="b p" onclick="rdWordDownload()">Tải file Word (.docx)</button></div></div>`);
 }
-async function rdWord(){
+function rdWord(){rdPreview()}
+async function rdWordDownload(){
  const d=RD.od||TODAY,L=rdListDay(d);if(!L.length)return alert('Chưa có y lệnh nào để xuất Word.');
  if(!window.JSZip)return alert('Chưa tải được thư viện tạo Word (cần Internet).');
  const cols=[550,800,2200,650,3500,1300,1500],TW=10500;
@@ -3956,7 +4042,12 @@ function ptPrint(){
  const done=()=>{st.remove();el.innerHTML=''};window.addEventListener('afterprint',done,{once:true});log('In','Danh sách bệnh nhân ('+L.length+' BN)');
  try{window.print()}catch(e){done();alert('Trình duyệt không cho in trực tiếp.')}
 }
-async function ptWord(){
+function ptPreview(){
+ const L=ptExportList();if(!L.length)return alert('Không có bệnh nhân để xem trước.');
+ modal(`<div class="bx" style="width:min(1080px,100%)"><h2>Xem trước file Word — Danh sách bệnh nhân (${fd(TODAY)} · ${L.length} BN)</h2><div class="mut" style="margin-bottom:8px;font-size:12.5px">Kiểm tra kỹ nội dung trên bản xem trước trước khi in hoặc tải file Word (.docx).</div><div class="pv">${ptDocHtml(L)}</div><div class="tools" style="margin-top:12px"><span class="sp"></span><button type="button" class="b" onclick="closeM()">Đóng</button><button type="button" class="b" onclick="ptPrint()">In ngay</button><button type="button" class="b p" onclick="ptWordDownload()">Tải file Word (.docx)</button></div></div>`);
+}
+function ptWord(){ptPreview()}
+async function ptWordDownload(){
  const L=ptExportList();if(!L.length)return alert('Không có bệnh nhân để xuất Word.');
  if(!window.JSZip)return alert('Chưa tải được thư viện tạo Word (cần Internet).');
  const cols=[500,2200,900,1150,1800,1150,750,3300,1500,1300],TW=14550;
@@ -4462,19 +4553,34 @@ init();
    lg.appendChild(h);
   }
  }
+ function isLoginScreen(){
+  var lk=document.getElementById('lk');
+  return !!(lk && !lk.hidden);
+ }
  function apply(on){
   mount();
-  document.body.classList.toggle('noel-on',!!on);
-  if(on)startLoop();else stopLoop();
+  var onLogin=isLoginScreen();
+  var active=!!on && onLogin;
+  document.body.classList.toggle('app-in',!onLogin);
+  document.body.classList.toggle('noel-on',active);
+  if(active)startLoop();else stopLoop();
   var btn=document.getElementById('xmb');
-  if(btn)btn.title=on?'Đang bật hiệu ứng Noel — bấm để tắt':'Đang tắt hiệu ứng Noel — bấm để bật';
+  if(btn)btn.title=on?'Đang bật hiệu ứng Noel (chỉ màn đăng nhập) — bấm để tắt':'Đang tắt hiệu ứng Noel — bấm để bật';
  }
+ window.syncNoel=function(){apply(isOn())};
  window.toggleNoel=function(){
   var next=!isOn();
   try{localStorage.setItem('kn_noel',next?'1':'0')}catch(x){}
   apply(next);
  };
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){apply(isOn())});
- else apply(isOn());
+ function initNoel(){
+  apply(isOn());
+  var lk=document.getElementById('lk');
+  if(lk && window.MutationObserver){
+   new MutationObserver(function(){apply(isOn())}).observe(lk,{attributes:true,attributeFilter:['hidden','style','class']});
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initNoel);
+ else initNoel();
 })();
 </script></body></html>
