@@ -1107,13 +1107,42 @@ body.app-in #xm-canvas,body.app-in #xm-lights,body.app-in .xm-hat{display:none!i
 .tk-exp-btn{display:inline-flex;align-items:center;gap:5px}
 .tk-exp-btn.pptx{background:linear-gradient(135deg,#c2410c,#ea580c);color:#fff;border-color:#c2410c}
 .tk-exp-btn.pptx:hover{filter:brightness(1.07)}
-.tk-exp-btn.rpt{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border-color:#0f766e}
-.tk-exp-btn.rpt:hover{filter:brightness(1.07)}
+.tk-exp-btn.xls{background:linear-gradient(135deg,#15803d,#16a34a);color:#fff;border-color:#15803d}
+.tk-exp-btn.xls:hover{filter:brightness(1.07)}
 .rpt-pv{background:#eef3f2;border:1px solid var(--bd);border-radius:12px;padding:12px;max-height:70vh;overflow:auto}
 .rpt-pv iframe{width:100%;height:66vh;border:0;border-radius:8px;background:#fff;box-shadow:0 4px 20px rgba(15,23,42,.12)}
 @media(max-width:760px){.tk-range{gap:5px;padding:7px}.tk-range input[type="date"]{flex:1;min-width:128px}}
+
+/* === TÍNH NĂNG TỰ ĐỘNG HẸN & NHẮC TÁI KHÁM THEO TỪNG BÁC SĨ === */
+.fu-box{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--pri) 28%,var(--bd));background:color-mix(in srgb,var(--pri) 5%,var(--card))}
+.fu-box label{margin-top:0;font-weight:700;color:var(--pri)}
+.fu-warn{margin-top:6px;padding:6px 9px;border-radius:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:12px;font-weight:600}
+html[data-theme="dark"] .fu-warn{background:rgba(217,119,6,.18);color:#fde68a;border-color:rgba(251,191,36,.38)}
+.fu-list{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto;padding-right:2px}
+.fu-card{border:1px solid var(--bd);border-left:4px solid var(--pri);border-radius:12px;padding:11px 13px;background:var(--card)}
+.fu-card.due{border-left-color:#e11d48}
+.fu-card.tom{border-left-color:#d97706}
+.fu-card.done{border-left-color:#15803d;opacity:.85}
+.fu-card.can{border-left-color:#64748b;opacity:.75}
+.fu-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fu-meta{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45}
+.fu-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.fu-acts .b,.fu-acts a.b{padding:5px 10px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.fu-bdg{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:4px}
+.fu-bdg.pend{background:#e0f2fe;color:#0369a1}
+.fu-bdg.vis{background:#dcfce7;color:#166534}
+.fu-bdg.can{background:#f1f5f9;color:#475569}
+html[data-theme="dark"] .fu-bdg.pend{background:rgba(14,165,233,.2);color:#7dd3fc}
+html[data-theme="dark"] .fu-bdg.vis{background:rgba(22,163,74,.2);color:#86efac}
+html[data-theme="dark"] .fu-bdg.can{background:rgba(100,116,139,.25);color:#cbd5e1}
+#fub{position:relative}
+#fub .fucnt{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:99px;background:#e11d48;color:#fff;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 2px 6px rgba(225,29,72,.45)}
+#fub .fucnt[hidden]{display:none}
+.fu-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fu-tabs button{padding:5px 11px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12px;font-weight:600;cursor:pointer}
+.fu-tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
-<header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="xmb" onclick="toggleNoel()" title="Bật / tắt hiệu ứng Noel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><path d="M12 5 9.5 2.5M12 5l2.5-2.5M12 19l-2.5 2.5M12 19l2.5 2.5M5 12 2.5 9.5M5 12l-2.5 2.5M19 12l2.5-2.5M19 12l2.5 2.5"/></svg><span>Noel</span></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
+<header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="xmb" onclick="toggleNoel()" title="Bật / tắt hiệu ứng Noel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><path d="M12 5 9.5 2.5M12 5l2.5-2.5M12 19l-2.5 2.5M12 19l2.5 2.5M5 12 2.5 9.5M5 12l-2.5 2.5M19 12l2.5-2.5M19 12l2.5 2.5"/></svg><span>Noel</span></button><button class="b hb" id="fub" onclick="fuOpenModal('all')" title="Lịch tái khám do tôi hẹn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span>Tái khám</span><i class="fucnt" id="fucnt" hidden>0</i></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
 <div id="lk"><div class="lkbg" aria-hidden="true"></div><div class="lkc" id="lkc">
 <div class="lkpw"><div class="lkp">
@@ -1777,13 +1806,25 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
   <select name="outDeptsCnt"><option value="2" ${(p0&&p0.outDeptsCnt)!=='3+'?'selected':''}>Chuyển 2 khoa trong ngày (mỗi khoa tính 0,5 ngày giường)</option><option value="3+" ${(p0&&p0.outDeptsCnt)==='3+'?'selected':''}>Chuyển ≥ 3 khoa trong ngày (giá bình quân cao/thấp &gt; 4h)</option></select>
  </div>
  <div id="boxOp" hidden style="margin-top:6px"><label>Ngày phẫu thuật gần nhất (nếu có — để xét trần 10 ngày giường ngoại khoa)</label><input name="outOpDate" type="date" value="${esc(p0&&p0.outOpDate||'')}"></div>
+ <div id="boxFU" class="fu-box">
+  <label>📅 Hẹn ngày tái khám (tùy chọn · tự tránh Thứ 7 &amp; Chủ nhật)</label>
+  <div class="tools" style="margin-top:5px">
+   <input name="fuDate" type="date" style="flex:1;min-width:140px" value="${esc(p0&&p0.fuDate||'')}">
+   <button type="button" class="b" id="fu7">+7 ngày</button>
+   <button type="button" class="b" id="fu14">+14 ngày</button>
+   <button type="button" class="b" id="fu30">+30 ngày</button>
+   <button type="button" class="b" id="fuClr" title="Bỏ lịch hẹn">✕</button>
+  </div>
+  <div class="fu-warn" id="fuWarn" hidden></div>
+  <div class="mut" style="font-size:11.5px;margin-top:4px">Chỉ tài khoản cho ra viện (<b>${esc(me||'bạn')}</b>) mới nhận popup nhắc trước ngày tái khám 1 ngày.</div>
+ </div>
  <div class="out-rule" id="outRule"></div>
  ${btns}</form>`);
  const f=$('#f'),P=()=>D.patients.find(x=>x.id===(id||f.pid.value));
  const updRule=()=>{
   const p=P();const isTr=curT!=='ra_vien';
   $('#boxTime').hidden=!isTr;$('#boxOp').hidden=!isTr;
-  $('#boxCT').hidden=curT!=='chuyen_tuyen';$('#boxCK').hidden=curT!=='chuyen_khoa';
+  $('#boxCT').hidden=curT!=='chuyen_tuyen';$('#boxCK').hidden=curT!=='chuyen_khoa';if($('#boxFU'))$('#boxFU').hidden=curT!=='ra_vien';
   $('#dlbl').textContent=curT==='chuyen_tuyen'?'Ngày chuyển tuyến':curT==='chuyen_khoa'?'Ngày chuyển khoa':'Ngày ra viện';
   f.hospOther.hidden=f.hospSel.value!=='__khac__';f.deptOther.hidden=f.deptSel.value!=='__khac__';
   if(!p){$('#ai').textContent='';$('#outRule').innerHTML='Chọn bệnh nhân để xem số ngày giường dự kiến theo <b>Thông tư 39/2024/TT-BYT</b>.';return}
@@ -1798,6 +1839,19 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
  });
  ['pid','d','hospSel','deptSel','outReason','outDur','outDeptsCnt','outOpDate'].forEach(k=>{if(f[k])f[k].addEventListener('change',updRule)});
  $('#t0').onclick=()=>{f.d.value=TODAY;dirty=true;updRule()};$('#t1').onclick=()=>{f.d.value=TOM;dirty=true;updRule()};
+ const applyFuDate=(val)=>{
+  if(!val){f.fuDate.value='';$('#fuWarn').hidden=true;return;}
+  const res=window.fuNormalizeWorkday?window.fuNormalizeWorkday(val):{date:val,shifted:false,note:''};
+  f.fuDate.value=res.date;
+  const w=$('#fuWarn');
+  if(res.shifted){w.textContent=res.note;w.hidden=false;}else{w.hidden=true;}
+ };
+ const addFu=(n)=>{const base=f.d.value||TODAY;const dt=new Date(base+'T00:00:00');dt.setDate(dt.getDate()+n);const iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');applyFuDate(iso);dirty=true;};
+ if(f.fuDate)f.fuDate.addEventListener('change',()=>{applyFuDate(f.fuDate.value);dirty=true;});
+ if($('#fu7'))$('#fu7').onclick=()=>addFu(7);
+ if($('#fu14'))$('#fu14').onclick=()=>addFu(14);
+ if($('#fu30'))$('#fu30').onclick=()=>addFu(30);
+ if($('#fuClr'))$('#fuClr').onclick=()=>{applyFuDate('');dirty=true;};
  updRule();
  f.onsubmit=e=>{e.preventDefault();const p=P(),d=f.d.value;if(!p)return alert('Hãy chọn bệnh nhân.');
   if(d<p.admitDate)return alert('Ngày kết thúc ('+d+') không được trước ngày vào viện ('+p.admitDate+').');
@@ -1808,13 +1862,28 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
   const extra={outType:curT,outDest:dest,outTime:curT==='ra_vien'?'':f.outTime.value,outReason:curT==='chuyen_tuyen'?f.outReason.value:'',outDur:curT==='chuyen_tuyen'?f.outDur.value:'',outDeptsCnt:curT==='chuyen_khoa'?f.outDeptsCnt.value:'',outOpDate:curT==='ra_vien'?'':f.outOpDate.value};
   const r=bedDaysTT39(p,{...extra,dcDate:d});
   extra.bedDaysFinal=r.n;
+  if(curT==='ra_vien'){
+   const rawFu=(f.fuDate&&f.fuDate.value)||'';
+   if(rawFu){
+    const nfu=window.fuNormalizeWorkday?window.fuNormalizeWorkday(rawFu):{date:rawFu};
+    const sameFu=p.fuDate===nfu.date;
+    extra.fuDate=nfu.date;
+    extra.fuById=p.fuById&&sameFu?p.fuById:curId;
+    extra.fuByName=p.fuByName&&sameFu?p.fuByName:me;
+    extra.fuStatus=sameFu?(p.fuStatus||'pending'):'pending';
+    extra.fuMuted=sameFu?!!p.fuMuted:false;
+    extra.fuLog=[...(p.fuLog||[]),{at:Date.now(),act:sameFu?'cap_nhat':'hen',by:me,date:nfu.date}];
+   }else if(p.fuDate){
+    extra.fuDate='';extra.fuStatus='';extra.fuMuted=false;
+   }
+  }
   const actLbl=curT==='chuyen_tuyen'?'Chuyển tuyến':curT==='chuyen_khoa'?'Chuyển khoa':(dcd(p)?'Sửa ngày ra viện':'Cho ra viện');
   put('patients',{...p,dcDate:d,...extra},actLbl+(dest?' → '+dest:''));
   if(rdCtxOk(p.id))rdAuto(p.id,'dc',actLbl+(dest?' → '+dest:'')+' ngày '+bnDF(d));
   closeM()}}
 
 async function dcCancel(id){if(!can('rv')&&role!=='admin')return alert('Bạn chưa được cấp quyền cập nhật ra viện.');const p=D.patients.find(x=>x.id===id);if(!p)return;if(dcd(p)<TODAY&&role!=='admin')return alert('Bệnh nhân đã ra viện quá ngày, chỉ Admin mới có quyền hoàn ra viện.');
- if(await ask('Hoàn ra viện cho bệnh nhân '+p.name+'?\nBệnh nhân sẽ quay lại danh sách đang điều trị tại khoa.',{ok:'Hoàn ra viện',cancel:'Hủy'}))put('patients',{...p,dcDate:'',dischargeDate:'',sameDay:false,outType:'',outDest:'',outTime:'',outReason:'',outDur:'',outDeptsCnt:'',outOpDate:'',bedDaysFinal:null,status:'active'},'Hoàn ra viện')}
+ if(await ask('Hoàn ra viện cho bệnh nhân '+p.name+'?\nBệnh nhân sẽ quay lại danh sách đang điều trị tại khoa.',{ok:'Hoàn ra viện',cancel:'Hủy'}))put('patients',{...p,dcDate:'',dischargeDate:'',sameDay:false,outType:'',outDest:'',outTime:'',outReason:'',outDur:'',outDeptsCnt:'',outOpDate:'',bedDaysFinal:null,fuDate:'',fuById:'',fuByName:'',fuStatus:'',fuMuted:false,status:'active'},'Hoàn ra viện')}
 function suForm(id){if(!can('suw'))return alert('Bạn chưa được cấp quyền đề xuất/sửa ca mổ.');
  const v=id?{...D.surgeries.find(x=>x.id===id)}:{date:TODAY,status:'Chờ mổ',stype:'Mổ phiên'},head=canLead(),g=n=>esc(v[n]==null?'':v[n]),pts=act().sort((a,b)=>a.name.localeCompare(b.name));
  if(!id&&!pts.length)return alert('Chưa có bệnh nhân đang điều trị.');
@@ -1901,8 +1970,8 @@ if($('#lrem'))$('#lrem').onchange=e=>{
  else{try{localStorage.setItem('kn_rem','1')}catch(x){}}
 };
 let _ovLastView='',_ovDataKey='',_ovRaf=0,_ovT0=0,_ovDur=1750;
-function enter(a){lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}const _pw=$('#lp')?$('#lp').value:'';saveRemAcc(a,_pw);curId=a.id;role=a.role;me=a.name;$('#lk').hidden=true;$('#lp').value='';$('#lm').textContent='';whoSet();['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=false});view='ov';sd='main';hk=role==='nurse'?'yl':'bs';idle=Date.now();loginAt=Date.now();render();log('Đăng nhập','');if(mustChange(a.id))pwForm(true)}
-function lockApp(){if(curId){log('Đăng xuất','');fbStop()}curId='';role='';me='';lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}closeM();rdClose();$('#main').innerHTML='';$('#nav').innerHTML='';if($('#mnav'))$('#mnav').hidden=true;if($('#mdraw'))$('#mdraw').classList.remove('o');$('#lk').hidden=false;['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=true});$('#who').textContent='';applyRemAcc()}
+function enter(a){lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}const _pw=$('#lp')?$('#lp').value:'';saveRemAcc(a,_pw);curId=a.id;role=a.role;me=a.name;$('#lk').hidden=true;$('#lp').value='';$('#lm').textContent='';whoSet();['pwb','lob','hkb','fub'].forEach(i=>{if($('#'+i))$('#'+i).hidden=false});window._fuAutoShown=false;setTimeout(()=>{if(curId&&!mustChange(curId)&&window.fuCheckLogin)window.fuCheckLogin()},1200);view='ov';sd='main';hk=role==='nurse'?'yl':'bs';idle=Date.now();loginAt=Date.now();render();log('Đăng nhập','');if(mustChange(a.id))pwForm(true)}
+function lockApp(){if(curId){log('Đăng xuất','');fbStop()}curId='';role='';me='';lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}closeM();rdClose();if($('#fub'))$('#fub').hidden=true;window._fuAutoShown=false;$('#main').innerHTML='';$('#nav').innerHTML='';if($('#mnav'))$('#mnav').hidden=true;if($('#mdraw'))$('#mdraw').classList.remove('o');$('#lk').hidden=false;['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=true});$('#who').textContent='';applyRemAcc()}
 ['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,()=>{idle=Date.now()}));
 setInterval(()=>{if(curId&&Date.now()-idle>9e5)lockApp()},30000);
 function pwForm(forced){
@@ -3721,9 +3790,8 @@ tk(){
    <span class="sp"></span>
    <select onchange="tp=this.value;if(tp==='custom'){window._tkS=window._tkCurS||TODAY;window._tkE=window._tkCurE||TODAY;}render()">${[['week','Theo tuần'],['month','Theo tháng'],['quarter','Theo quý'],['year','Theo năm'],['custom','Tùy chọn ngày...']].map(o=>`<option value="${o[0]}" ${tp===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
    <select onchange="tc=this.value;render()"><option value="prev" ${tc==='prev'?'selected':''}>So với kỳ trước</option><option value="ly" ${tc==='ly'?'selected':''}>So với cùng kỳ năm trước</option></select>
-   <button type="button" class="b tk-exp-btn rpt" onclick="tkOpenReport()">📄 Xuất file báo cáo</button>
-   <button type="button" class="b tk-exp-btn pptx" onclick="tkExportPptx()">📊 Xuất PowerPoint</button>
-   <button type="button" class="b" onclick="window.print()">🖨 In</button>
+   <button type="button" class="b tk-exp-btn xls" onclick="tkExportExcel()">📗 Xuất Excel (.xlsx)</button>
+   <button type="button" class="b tk-exp-btn pptx" onclick="tkExportPptx()">📊 Xuất PowerPoint (.pptx)</button>
   </div>
   <div class="tk-range">
    <label>Từ ngày</label><input type="date" id="tkFrom" value="${S}" onchange="tkSetRange(this.value,document.getElementById('tkTo').value)">
@@ -3801,7 +3869,28 @@ tk(){
   <div class="tk-prog"><div class="tk-prog-l"><b>Tỷ lệ bệnh nhân nằm viện kéo dài (&gt; 10 ngày)</b><small>${long10}/${ACT.length} BN đang điều trị vượt mốc 10 ngày</small></div><span class="tk-pct" style="color:${pct(long10,ACT.length)<=20?'#15803d':'#e11d48'}">${pct(long10,ACT.length)}%</span></div>
   <div class="tk-prog"><div class="tk-prog-l"><b>Tỷ lệ xác minh liên hệ Zalo</b><small>Có Zalo: ${zlOk} · Không/sai số: ${zlNo} · Chưa kiểm tra: ${zlUn}</small></div><span class="tk-pct" style="color:${pct(zlOk+zlNo,ACT.length)>=80?'#15803d':'#d97706'}">${pct(zlOk+zlNo,ACT.length)}%</span></div>
   <div class="tk-prog"><div class="tk-prog-l"><b>Tỷ lệ hoãn / hủy phẫu thuật trong kỳ</b><small>${ch.length}/${ch.length+cs.length} ca bị hoãn trong kỳ báo cáo</small></div><span class="tk-pct" style="color:${cancelRate<=5?'#15803d':cancelRate<=10?'#d97706':'#e11d48'}">${cancelRate}%</span></div>
- </div>`:''}`;
+ </div>`:''}
+ ${show('qa')?(()=>{
+  const fuAll=PA.filter(p=>p.fuDate&&isDc(p)&&inR(dcd(p),S,E));
+  const fuVis=fuAll.filter(p=>p.fuStatus==='visited').length;
+  const fuCan=fuAll.filter(p=>p.fuStatus==='cancelled').length;
+  const fuPend=fuAll.filter(p=>(p.fuStatus||'pending')==='pending').length;
+  const fuZalo=fuAll.filter(p=>p.fuZaloAt).length;
+  const fuCall=fuAll.filter(p=>p.fuCallAt).length;
+  const fuResch=fuAll.reduce((a,p)=>a+(p.fuReschCnt||0),0);
+  const byDoc={};fuAll.forEach(p=>{const k=p.fuByName||p.doctor||'Chưa rõ';if(!byDoc[k])byDoc[k]={t:0,v:0,c:0,z:0,g:0};byDoc[k].t++;if(p.fuStatus==='visited')byDoc[k].v++;if(p.fuStatus==='cancelled')byDoc[k].c++;if(p.fuZaloAt)byDoc[k].z++;if(p.fuCallAt)byDoc[k].g++;});
+  const dRows=Object.entries(byDoc).sort((a,b)=>b[1].t-a[1].t).map(([k,x])=>`<tr><td>${esc(k)}</td><td><b>${x.t}</b></td><td style="color:#15803d"><b>${x.v}</b> (${pct(x.v,x.t)}%)</td><td>${x.c}</td><td>${x.z}</td><td>${x.g}</td></tr>`).join('');
+  return `<div class="tk-sec-hdr"><b>VI. Theo dõi lịch hẹn tái khám sau ra viện</b><small>Tính theo bệnh nhân ra viện trong kỳ ${S} → ${E}</small></div>
+  <div class="tk-kpis">
+   ${kpi('Tổng ca hẹn tái khám',fuAll.length,`<span>${pct(fuAll.length,cd.length)}% số ca kết thúc ĐT</span>`,'')}
+   ${kpi('Đã tái khám',fuVis,`<span>Tỷ lệ quay lại: ${pct(fuVis,fuAll.length)}%</span>`,'bl')}
+   ${kpi('Đang chờ / Quá hẹn',fuPend,`<span>Đổi lịch: ${fuResch} lượt</span>`,'am')}
+   ${kpi('Đã hủy tái khám',fuCan,`<span>${pct(fuCan,fuAll.length)}% tổng hẹn</span>`,'rd')}
+   ${kpi('Đã nhắc qua Zalo',fuZalo,`<span>${pct(fuZalo,fuAll.length)}% tổng hẹn</span>`,'cy')}
+   ${kpi('Đã gọi điện nhắc',fuCall,`<span>${pct(fuCall,fuAll.length)}% tổng hẹn</span>`,'pu')}
+  </div>
+  <div class="card"><h2>Thống kê tái khám theo bác sĩ điều trị</h2>${tbl(['Bác sĩ hẹn','Tổng hẹn','Đã khám (%)','Đã hủy','Nhắn Zalo','Gọi điện'],dRows,'Chưa có ca hẹn tái khám nào trong kỳ.')}</div>`;
+ })():''}`;
 },
 
 nt(){const ls=lastSeen(),L=activeNotes();setTimeout(()=>{markSeen();nav();_ntRenderPrev()},0);
@@ -4995,6 +5084,202 @@ init();
   log('Xuất báo cáo','HTML trực quan '+window._tkLastRptName);
  };
 
+ 
+ // ===== XUẤT EXCEL (.XLSX) ĐA SHEET CHUYÊN NGHIỆP KÈM BIỂU ĐỒ =====
+ function loadExcelJS(){
+  return new Promise((res,rej)=>{
+   if(window.ExcelJS)return res(window.ExcelJS);
+   const s=document.createElement('script');
+   s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+   s.onload=()=>window.ExcelJS?res(window.ExcelJS):rej(new Error('Không khởi tạo được ExcelJS'));
+   s.onerror=()=>rej(new Error('Cần kết nối Internet để tải thư viện xuất Excel (.xlsx).'));
+   document.head.appendChild(s);
+  });
+ }
+ window.tkExportExcel=async function(){
+  const tEl=document.getElementById('ts');
+  const tip=msg=>{if(tEl){tEl.textContent=msg;tEl.hidden=false;clearTimeout(tEl._t);tEl._t=setTimeout(()=>{tEl.hidden=true},3500)}};
+  tip('Đang tạo file Excel (.xlsx) kèm biểu đồ...');
+  let ExcelJS;
+  try{ExcelJS=await loadExcelJS()}catch(e){alert(e.message||'Không tải được thư viện Excel.');return}
+  const D=window.tkCollectData(),C=buildAllCharts(D);
+  const wb=new ExcelJS.Workbook();
+  wb.creator='Khoa Ngoại Tổng hợp 02';
+  wb.created=new Date();
+  const TEAL='0F766E',DARK='0B2429',LITE='ECFDF5',BDR='CBD5E1',HEAD='E2E8F0',MUT='475569';
+  const thin={style:'thin',color:{argb:'FF'+BDR}};
+  const borderAll={top:thin,left:thin,bottom:thin,right:thin};
+  const addBanner=(ws,title,sub,cols)=>{
+   ws.mergeCells(1,1,1,cols);
+   const c1=ws.getCell(1,1);c1.value=title;
+   c1.font={name:'Arial',size:14,bold:true,color:{argb:'FFFFFFFF'}};
+   c1.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+DARK}};
+   c1.alignment={vertical:'middle',horizontal:'left',indent:1};
+   ws.getRow(1).height=32;
+   ws.mergeCells(2,1,2,cols);
+   const c2=ws.getCell(2,1);c2.value=sub;
+   c2.font={name:'Arial',size:10,italic:true,color:{argb:'FF0F766E'}};
+   c2.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+LITE}};
+   c2.alignment={vertical:'middle',horizontal:'left',indent:1};
+   ws.getRow(2).height=22;
+  };
+  const styleHdr=(ws,r,cols)=>{
+   const row=ws.getRow(r);row.height=24;
+   for(let i=1;i<=cols;i++){
+    const c=row.getCell(i);
+    c.font={name:'Arial',size:10.5,bold:true,color:{argb:'FFFFFFFF'}};
+    c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+TEAL}};
+    c.alignment={vertical:'middle',horizontal:i===1?'left':'center',wrapText:true};
+    c.border=borderAll;
+   }
+  };
+  const addImg=(ws,dataUrl,tlCol,tlRow,w,h)=>{
+   try{
+    const id=wb.addImage({base64:dataUrl,extension:'png'});
+    ws.addImage(id,{tl:{col:tlCol,row:tlRow},ext:{width:w,height:h}});
+   }catch(x){}
+  };
+  const fillRows=(ws,startR,data,cols,numCols)=>{
+   data.forEach((arr,idx)=>{
+    const r=ws.getRow(startR+idx);r.height=21;
+    arr.forEach((val,j)=>{
+     const c=r.getCell(j+1);c.value=val;
+     c.font={name:'Arial',size:10,color:{argb:'FF0F2420'},bold:(j===0&&arr._b)};
+     if(idx%2===1)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF8FAFC'}};
+     c.alignment={vertical:'middle',horizontal:(numCols&&numCols.includes(j+1))?'center':'left',wrapText:true};
+     c.border=borderAll;
+    });
+   });
+  };
+  const addSec=(ws,r,txt,cols)=>{
+   ws.mergeCells(r,1,r,cols);
+   const c=ws.getCell(r,1);c.value=txt;
+   c.font={name:'Arial',size:11,bold:true,color:{argb:'FF'+TEAL}};
+   c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+HEAD}};
+   c.alignment={vertical:'middle',horizontal:'left',indent:1};
+   ws.getRow(r).height=22;
+  };
+
+  // SHEET 1: TỔNG QUAN KPI + BIỂU ĐỒ
+  const w1=wb.addWorksheet('Tổng quan KPI',{properties:{tabColor:{argb:'FF0F766E'}}});
+  w1.columns=[{width:34},{width:16},{width:16},{width:16},{width:24}];
+  addBanner(w1,'BÁO CÁO THỐNG KÊ HOẠT ĐỘNG KHOA NGOẠI TỔNG HỢP 02',`Kỳ báo cáo: ${D.rangeTxt} (${D.span} ngày)  |  So sánh: ${D.prevTxt}  |  Xuất lúc: ${new Date().toLocaleString('vi-VN')}`,5);
+  w1.getRow(4).values=['Chỉ số KPI','Kỳ báo cáo','Kỳ so sánh','Chênh lệch','Ghi chú'];
+  styleHdr(w1,4,5);
+  const kpiRows=[
+   ['Nhập viện kỳ này',D.ca.length,D.pa.length,D.ca.length-D.pa.length,'Người bệnh'],
+   ['Kết thúc điều trị (RV/CT/CK)',D.cd.length,D.pd.length,D.cd.length-D.pd.length,'Lượt'],
+   ['Ca phẫu thuật (trừ khoa khác & hoãn)',D.cs.length,D.ps.length,D.cs.length-D.ps.length,`Hoãn: ${D.ch.length} (${D.cancelRate}%)`],
+   ['Tổng ngày giường (TT 39/2024)',D.bdCur,D.bdPrev,Math.round((D.bdCur-D.bdPrev)*10)/10,'Ngày giường'],
+   ['Ngày nằm viện TB (ALOS)',D.alosCur,D.alosPrev,Math.round((D.alosCur-D.alosPrev)*10)/10,'Ngày / BN'],
+   ['Công suất giường hiện tại (%)',D.occ,D.occ,'—',`${D.ACT.length}/${D.totBeds} giường · YC: ${D.ycAct}`]
+  ];
+  fillRows(w1,5,kpiRows,5,[2,3,4]);
+  addSec(w1,12,'NHẬN ĐỊNH & ĐIỂM NỔI BẬT TỰ ĐỘNG',5);
+  D.insights.forEach((txt,i)=>{
+   w1.mergeCells(13+i,1,13+i,5);
+   const c=w1.getCell(13+i,1);c.value='• '+txt;
+   c.font={name:'Arial',size:10,color:{argb:'FF1E293B'}};
+   c.alignment={vertical:'middle',horizontal:'left',wrapText:true,indent:1};
+   w1.getRow(13+i).height=22;
+  });
+  const chR=14+D.insights.length;
+  addImg(w1,C.trend,0,chR,590,210);
+  addImg(w1,C.overviewBar,0,chR+12,560,225);
+
+  // SHEET 2: NGƯỜI BỆNH & DỊCH TỄ
+  const w2=wb.addWorksheet('Người bệnh & Dịch tễ',{properties:{tabColor:{argb:'FF0891B2'}}});
+  w2.columns=[{width:38},{width:14},{width:14},{width:14}];
+  addBanner(w2,'NGƯỜI BỆNH, PHÒNG BỆNH & DỊCH TỄ',`Kỳ báo cáo: ${D.rangeTxt}`,4);
+  addSec(w2,4,'PHÂN BỔ HIỆN TẠI THEO PHÒNG',4);
+  w2.getRow(5).values=['Phòng bệnh','Số BN','Tỷ lệ (%)','Ghi chú'];styleHdr(w2,5,4);
+  fillRows(w2,6,D.byRoom.map(([k,v])=>[k,v,D.pct(v,D.ACT.length)+'%','']),4,[2,3]);
+  let r2=7+D.byRoom.length;
+  addSec(w2,r2,'CƠ CẤU NHÓM TUỔI (NHẬP VIỆN)',4);r2++;
+  w2.getRow(r2).values=['Nhóm tuổi','Số BN','Tỷ lệ (%)',''];styleHdr(w2,r2,4);r2++;
+  fillRows(w2,r2,D.byAge.map(([k,v])=>[k,v,D.pct(v,D.ca.length)+'%','']),4,[2,3]);r2+=D.byAge.length+1;
+  addSec(w2,r2,'TOP 10 CHẨN ĐOÁN THƯỜNG GẶP',4);r2++;
+  w2.getRow(r2).values=['Chẩn đoán','Số ca','Tỷ lệ (%)',''];styleHdr(w2,r2,4);r2++;
+  fillRows(w2,r2,D.topDx.map(([k,v])=>[k,v,D.pct(v,D.ca.length)+'%','']),4,[2,3]);r2+=D.topDx.length+1;
+  addImg(w2,C.roomBar,0,r2,480,200);
+  addImg(w2,C.dxBar,0,r2+11,560,240);
+
+  // SHEET 3: KẾT THÚC ĐT (TT39)
+  const w3=wb.addWorksheet('Kết thúc ĐT (TT39)',{properties:{tabColor:{argb:'FFD97706'}}});
+  w3.columns=[{width:40},{width:14},{width:16}];
+  addBanner(w3,'KẾT THÚC ĐIỀU TRỊ & NGÀY GIƯỜNG (TT 39/2024/TT-BYT)',`Kỳ báo cáo: ${D.rangeTxt}`,3);
+  w3.getRow(4).values=['Hình thức kết thúc ĐT','Số lượt','Tỷ lệ (%)'];styleHdr(w3,4,3);
+  fillRows(w3,5,[
+   ['Ra viện thông thường',D.rvList.length,D.pct(D.rvList.length,D.cd.length)+'%'],
+   ['Chuyển tuyến (BV)',D.ctList.length,D.pct(D.ctList.length,D.cd.length)+'%'],
+   ['Chuyển khoa nội bộ',D.ckList.length,D.pct(D.ckList.length,D.cd.length)+'%'],
+   ['Ra viện trong ngày (⚡)',D.sdCur,'Tính 1 ngày/ca'],
+   ['Tổng ngày giường (TT 39)',D.bdCur,'Ngày giường']
+  ],3,[2,3]);
+  addSec(w3,11,'TOP BỆNH VIỆN CHUYỂN TUYẾN ĐẾN',3);
+  w3.getRow(12).values=['Bệnh viện','Số ca','Tỷ lệ (%)'];styleHdr(w3,12,3);
+  const hData=D.topH.length?D.topH.map(([k,v])=>[k,v,D.pct(v,D.ctList.length)+'%']):[['Chưa có ca chuyển tuyến',0,'0%']];
+  fillRows(w3,13,hData,3,[2,3]);
+  let r3=14+hData.length;
+  addSec(w3,r3,'TOP KHOA NỘI BỘ NHẬN CHUYỂN KHOA',3);r3++;
+  w3.getRow(r3).values=['Khoa nhận','Số ca','Tỷ lệ (%)'];styleHdr(w3,r3,3);r3++;
+  const dData=D.topD.length?D.topD.map(([k,v])=>[k,v,D.pct(v,D.ckList.length)+'%']):[['Chưa có ca chuyển khoa',0,'0%']];
+  fillRows(w3,r3,dData,3,[2,3]);r3+=dData.length+1;
+  addImg(w3,C.outDonut,0,r3,460,230);
+
+  // SHEET 4: PHẪU THUẬT & VÔ CẢM
+  const w4=wb.addWorksheet('Phẫu thuật & Vô cảm',{properties:{tabColor:{argb:'FF7C3AED'}}});
+  w4.columns=[{width:34},{width:14},{width:14},{width:14}];
+  addBanner(w4,'HOẠT ĐỘNG PHẪU THUẬT & VÔ CẢM',`Kỳ báo cáo: ${D.rangeTxt} (Đã trừ ca khoa khác & hoãn mổ)`,4);
+  w4.getRow(4).values=['Loại phẫu thuật','Kỳ này','Kỳ so sánh','Chênh lệch'];styleHdr(w4,4,4);
+  const tData=D.T.length?D.T.map(x=>[x.k,x.a,x.b,x.a-x.b]):[['Chưa có dữ liệu',0,0,0]];
+  fillRows(w4,5,tData,4,[2,3,4]);
+  let r4=6+tData.length;
+  addSec(w4,r4,'PHƯƠNG PHÁP VÔ CẢM',4);r4++;
+  w4.getRow(r4).values=['Phương pháp','Số ca','Tỷ lệ (%)',''];styleHdr(w4,r4,4);r4++;
+  const aData=D.anesR.length?D.anesR.map(([k,v])=>[k,v,D.pct(v,D.cs.length)+'%','']):[['Chưa có dữ liệu',0,'0%','']];
+  fillRows(w4,r4,aData,4,[2,3]);r4+=aData.length+1;
+  addImg(w4,C.suTypeBar,0,r4,520,210);
+  addImg(w4,C.anesDonut,0,r4+12,450,220);
+
+  // SHEET 5: NHÂN SỰ & CHẤT LƯỢNG
+  const w5=wb.addWorksheet('Nhân sự & Chất lượng',{properties:{tabColor:{argb:'FF15803D'}}});
+  w5.columns=[{width:34},{width:14},{width:14},{width:14}];
+  addBanner(w5,'BÁC SĨ, ĐIỀU DƯỠNG & CHẤT LƯỢNG',`Kỳ báo cáo: ${D.rangeTxt}`,4);
+  w5.getRow(4).values=['Bác sĩ điều trị','Kỳ này','Kỳ so sánh','Chênh lệch'];styleHdr(w5,4,4);
+  const docData=D.D2.length?D.D2.map(x=>[x.k,x.a,x.b,x.a-x.b]):[['Chưa có dữ liệu',0,0,0]];
+  fillRows(w5,5,docData,4,[2,3,4]);
+  let r5=6+docData.length;
+  addSec(w5,r5,'ĐIỀU DƯỠNG CHĂM SÓC',4);r5++;
+  w5.getRow(r5).values=['Điều dưỡng','Kỳ này','Kỳ so sánh','Chênh lệch'];styleHdr(w5,r5,4);r5++;
+  const nurData=D.N2.length?D.N2.map(x=>[x.k,x.a,x.b,x.a-x.b]):[['Chưa có dữ liệu',0,0,0]];
+  fillRows(w5,r5,nurData,4,[2,3,4]);r5+=nurData.length+1;
+  addSec(w5,r5,'CHỈ SỐ CHẤT LƯỢNG & AN TOÀN',4);r5++;
+  w5.getRow(r5).values=['Chỉ số','Kết quả','Tỷ lệ (%)','Ghi chú'];styleHdr(w5,r5,4);r5++;
+  fillRows(w5,r5,[
+   ['Khai thác dị ứng',`${D.alDone}/${D.ACT.length}`,D.pct(D.alDone,D.ACT.length)+'%',`Có tiền sử DƯ: ${D.alHas} BN`],
+   ['Xác minh Zalo',`${D.zlOk}/${D.ACT.length}`,D.pct(D.zlOk,D.ACT.length)+'%',`Chưa kiểm tra: ${D.zlUn} BN`],
+   ['BN nằm viện > 10 ngày',D.long10,D.pct(D.long10,D.ACT.length)+'%','Cần rà soát kế hoạch ĐT'],
+   ['Tỷ lệ hoãn / hủy mổ',D.ch.length,D.cancelRate+'%',`Tổng đã xếp lịch: ${D.cs.length+D.ch.length}`]
+  ],4,[2,3]);r5+=5;
+  addImg(w5,C.docBar,0,r5,490,215);
+  addImg(w5,C.nurBar,0,r5+12,490,215);
+
+  // SHEET 6: DIỄN BIẾN THEO NGÀY
+  const w6=wb.addWorksheet('Diễn biến theo ngày',{properties:{tabColor:{argb:'FF2563EB'}}});
+  w6.columns=[{width:22},{width:14},{width:16},{width:14}];
+  addBanner(w6,'CHUỖI DỮ LIỆU DIỄN BIẾN THEO NGÀY',`Kỳ báo cáo: ${D.rangeTxt}`,4);
+  w6.getRow(4).values=['Ngày / Giai đoạn','Nhập viện','Kết thúc ĐT','Phẫu thuật'];styleHdr(w6,4,4);
+  fillRows(w6,5,D.daily.map(x=>[x.lbl,x.adm,x.dc,x.su]),4,[2,3,4]);
+
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const fn='Bao_Cao_Thong_Ke_'+D.S+'_den_'+D.E+'.xlsx';
+  await saveBlob(fn,blob);
+  log('Xuất Excel','Báo cáo thống kê '+D.rangeTxt);
+  tip('Đã xuất Excel: '+fn);
+ };
+
  // ===== XUẤT POWERPOINT (.PPTX) 7 SLIDE CHUYÊN NGHIỆP BẰNG PPTXGENJS =====
  function loadPptx(){
   return new Promise((res,rej)=>{
@@ -5143,5 +5428,217 @@ init();
   log('Xuất PowerPoint','Báo cáo thống kê '+D.rangeTxt);
   tip('Đã xuất PowerPoint: '+fn);
  };
+})();
+</script><script>
+// ===== HỆ THỐNG TỰ ĐỘNG HẸN & NHẮC TÁI KHÁM THEO TỪNG BÁC SĨ =====
+(function(){
+ const DAYS_VI=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+ function parseLocal(s){
+  if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;
+  const [y,m,d]=s.split('-').map(Number);
+  return new Date(y,m-1,d);
+ }
+ function toIso(dt){
+  return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+ }
+ function fmtVi(s){
+  const dt=parseLocal(s);if(!dt)return s||'';
+  return String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1).padStart(2,'0')+'/'+dt.getFullYear();
+ }
+ function fmtFull(s){
+  const dt=parseLocal(s);if(!dt)return s||'';
+  return DAYS_VI[dt.getDay()]+', '+fmtVi(s);
+ }
+ function normPhone(raw){
+  let s=String(raw||'').replace(/[^\d+]/g,'');
+  if(s.startsWith('+84'))s='0'+s.slice(3);
+  else if(s.startsWith('84')&&s.length>=11)s='0'+s.slice(2);
+  return s;
+ }
+ window.fuNormalizeWorkday=function(iso){
+  const dt=parseLocal(iso);
+  if(!dt)return{date:iso,shifted:false,note:''};
+  const dow=dt.getDay();
+  if(dow===6){
+   dt.setDate(dt.getDate()+2);
+   const nd=toIso(dt);
+   return{date:nd,shifted:true,note:'Ngày '+fmtVi(iso)+' là Thứ 7 — hệ thống đã tự động chuyển sang Thứ 2 ('+fmtVi(nd)+').'};
+  }
+  if(dow===0){
+   dt.setDate(dt.getDate()+1);
+   const nd=toIso(dt);
+   return{date:nd,shifted:true,note:'Ngày '+fmtVi(iso)+' là Chủ nhật — hệ thống đã tự động chuyển sang Thứ 2 ('+fmtVi(nd)+').'};
+  }
+  return{date:iso,shifted:false,note:''};
+ };
+ window.fuBadgeHtml=function(p){
+  if(!p||!p.fuDate)return '';
+  const st=p.fuStatus||'pending';
+  if(st==='visited')return ' <span class="fu-bdg vis" title="Đã tái khám ngày '+fmtVi(p.fuDate)+'">✓ Đã TK</span>';
+  if(st==='cancelled')return ' <span class="fu-bdg can" title="Đã hủy tái khám">✕ Hủy TK</span>';
+  return ' <span class="fu-bdg pend" title="Hẹn tái khám bởi '+(esc(p.fuByName||''))+'">📅 TK: '+fmtVi(p.fuDate).slice(0,5)+'</span>';
+ };
+ function myAllFu(){
+  if(!curId)return [];
+  return live('patients').filter(p=>p.fuDate && p.fuById===curId && isDc(p))
+   .sort((a,b)=>a.fuDate.localeCompare(b.fuDate));
+ }
+ function myDueFu(){
+  return myAllFu().filter(p=>{
+   const st=p.fuStatus||'pending';
+   return st==='pending' && !p.fuMuted && p.fuDate<=TOM;
+  });
+ }
+ window.fuUpdateBadge=function(){
+  const b=document.getElementById('fucnt');
+  if(!b)return;
+  const n=myDueFu().length;
+  b.textContent=n;
+  b.hidden=n<=0;
+ };
+ function updPt(id,patch,logMsg){
+  const p=D.patients.find(x=>x.id===id);if(!p)return;
+  put('patients',{...p,...patch},logMsg||'Cập nhật tái khám');
+  setTimeout(window.fuUpdateBadge,80);
+ }
+ window.fuBuildZaloMsg=function(p){
+  const dcStr=dcd(p)?fmtVi(dcd(p)):'...';
+  const fuStr=p.fuDate?fmtFull(p.fuDate):'...';
+  const docName=p.fuByName||me||p.doctor||'Bác sĩ điều trị';
+  return `Kính chào anh/chị/cô/chú ${p.name||''},\nBệnh nhân đã ra viện ngày ${dcStr}, có lịch hẹn tái khám vào ngày ${fuStr} tại Phòng khám Ngoại, Bệnh viện Đa khoa Thành phố Vinh cơ sở 2 (địa chỉ: 33 Lê Ninh, Vinh Hưng, Nghệ An).\nQuý bệnh nhân có thể liên hệ trước cho bác sĩ (${docName}) để được hướng dẫn chi tiết. Trân trọng!`;
+ };
+ window.fuCheckLogin=function(){
+  window.fuUpdateBadge();
+  if(window._fuAutoShown)return;
+  const due=myDueFu();
+  if(due.length>0){
+   window._fuAutoShown=true;
+   window.fuOpenModal('due');
+  }
+ };
+ window.fuOpenModal=function(tab){
+  tab=tab||'due';
+  const all=myAllFu();
+  const due=myDueFu();
+  const list=tab==='due'?due:(tab==='pend'?all.filter(p=>(p.fuStatus||'pending')==='pending'):tab==='done'?all.filter(p=>p.fuStatus==='visited'):tab==='can'?all.filter(p=>p.fuStatus==='cancelled'):all);
+  const card=p=>{
+   const st=p.fuStatus||'pending';
+   const ph=normPhone(p.phone);
+   const cls=st==='visited'?'done':st==='cancelled'?'can':(p.fuDate<=TODAY?'due':(p.fuDate===TOM?'tom':''));
+   const lbl=st==='visited'?'✅ Đã khám':st==='cancelled'?'✕ Đã hủy':(p.fuDate<TODAY?'⚠ Quá hẹn':p.fuDate===TODAY?'🔔 Hôm nay':p.fuDate===TOM?'⏰ Ngày mai':'📅 Sắp tới');
+   const chans=[];
+   if(p.fuZaloAt)chans.push('Đã nhắn Zalo ('+new Date(p.fuZaloAt).toLocaleDateString('vi-VN')+')');
+   if(p.fuCallAt)chans.push('Đã gọi điện ('+new Date(p.fuCallAt).toLocaleDateString('vi-VN')+')');
+   if(p.fuMuted)chans.push('Đã tắt nhắc');
+   return `<div class="fu-card ${cls}">
+    <div class="fu-top">
+     <div><b>${esc(p.name||'')}</b> · <span class="mut">${esc(p.age||'')} tuổi</span><div class="fu-meta">Chẩn đoán: ${esc(p.dx||'—')}<br>Ra viện: <b>${fmtVi(dcd(p))}</b> · Hẹn tái khám: <b>${fmtFull(p.fuDate)}</b>${ph?' · SĐT: <b>'+esc(ph)+'</b>':''}${chans.length?'<br><span style="color:var(--pri)">'+chans.join(' · ')+'</span>':''}${p.fuNote?'<br>Ghi chú: <i>'+esc(p.fuNote)+'</i>':''}</div></div>
+     <span class="tag">${lbl}</span>
+    </div>
+    <div class="fu-acts">
+     ${st!=='visited'?`<button type="button" class="b p" onclick="fuMarkVisited('${p.id}','${tab}')">✅ Đã khám</button>`:''}
+     ${ph?`<button type="button" class="b" onclick="fuZaloModal('${p.id}','${tab}')">💬 Zalo</button>`:`<button type="button" class="b" disabled title="Chưa có SĐT">💬 Zalo</button>`}
+     ${ph?`<a class="b" href="tel:${esc(ph)}" onclick="fuLogCall('${p.id}')">📞 Gọi điện</a>`:''}
+     <button type="button" class="b" onclick="fuRescheduleModal('${p.id}','${tab}')">📅 Hẹn ngày khác</button>
+     ${st!=='cancelled'?`<button type="button" class="b" onclick="fuCancelModal('${p.id}','${tab}')">✕ Hủy</button>`:''}
+     ${st==='pending'&&!p.fuMuted?`<button type="button" class="b" onclick="fuMute('${p.id}','${tab}')">🔇 Không hiện lại</button>`:''}
+    </div>
+   </div>`;
+  };
+  modal(`<div class="bx" style="width:min(820px,100%)">
+   <h2 style="margin-bottom:4px">📅 Lịch hẹn tái khám của tôi (${esc(me||'')})</h2>
+   <div class="mut" style="font-size:12px;margin-bottom:10px">Chỉ hiển thị bệnh nhân do chính tài khoản của bạn cho ra viện và hẹn tái khám.</div>
+   <div class="fu-tabs">
+    <button type="button" class="${tab==='due'?'on':''}" onclick="fuOpenModal('due')">Cần nhắc (${due.length})</button>
+    <button type="button" class="${tab==='pend'?'on':''}" onclick="fuOpenModal('pend')">Đang chờ (${all.filter(p=>(p.fuStatus||'pending')==='pending').length})</button>
+    <button type="button" class="${tab==='done'?'on':''}" onclick="fuOpenModal('done')">Đã khám (${all.filter(p=>p.fuStatus==='visited').length})</button>
+    <button type="button" class="${tab==='can'?'on':''}" onclick="fuOpenModal('can')">Đã hủy (${all.filter(p=>p.fuStatus==='cancelled').length})</button>
+    <button type="button" class="${tab==='all'?'on':''}" onclick="fuOpenModal('all')">Tất cả (${all.length})</button>
+   </div>
+   <div class="fu-list">${list.length?list.map(card).join(''):'<div class="empty">Không có bệnh nhân nào trong mục này.</div>'}</div>
+   <div class="tools" style="margin-top:12px"><span class="sp"></span><button type="button" class="b" onclick="closeM()">Đóng</button></div>
+  </div>`);
+ };
+ window.fuMarkVisited=function(id,tab){
+  const p=D.patients.find(x=>x.id===id);if(!p)return;
+  updPt(id,{fuStatus:'visited',fuDoneAt:Date.now(),fuLog:[...(p.fuLog||[]),{at:Date.now(),act:'da_kham',by:me}]},'Xác nhận đã tái khám');
+  setTimeout(()=>window.fuOpenModal(tab||'due'),120);
+ };
+ window.fuLogCall=function(id){
+  const p=D.patients.find(x=>x.id===id);if(!p)return;
+  updPt(id,{fuCallAt:Date.now(),fuCallCnt:(p.fuCallCnt||0)+1,fuLog:[...(p.fuLog||[]),{at:Date.now(),act:'goi_dien',by:me}]},'Gọi nhắc tái khám');
+ };
+ window.fuMute=function(id,tab){
+  const p=D.patients.find(x=>x.id===id);if(!p)return;
+  updPt(id,{fuMuted:true,fuLog:[...(p.fuLog||[]),{at:Date.now(),act:'tat_nhac',by:me}]},'Tắt nhắc tái khám');
+  setTimeout(()=>window.fuOpenModal(tab||'due'),120);
+ };
+ window.fuZaloModal=function(id,tab){
+  const p=D.patients.find(x=>x.id===id);if(!p)return;
+  const ph=normPhone(p.phone),msg=window.fuBuildZaloMsg(p);
+  modal(`<div class="bx" style="width:min(620px,100%)">
+   <h2>💬 Nhắn tin Zalo nhắc tái khám</h2>
+   <div class="mut" style="font-size:12.5px;margin-bottom:8px">Bệnh nhân: <b>${esc(p.name)}</b> · SĐT: <b>${esc(ph)}</b> · Bạn có thể chỉnh sửa nội dung trước khi gửi.</div>
+   <textarea id="fuZaloTxt" rows="7" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd)">${esc(msg)}</textarea>
+   <div class="mut" style="font-size:11.5px;margin-top:6px">Bấm nút bên dưới sẽ tự sao chép tin nhắn và mở cửa sổ chat Zalo của bệnh nhân để bạn dán &amp; gửi ngay.</div>
+   <div class="tools" style="margin-top:12px"><button type="button" class="b" onclick="fuOpenModal('${tab||'due'}')">← Quay lại</button><span class="sp"></span><button type="button" class="b p" id="fuZaloSend">📋 Sao chép &amp; Mở Zalo</button></div>
+  </div>`);
+  document.getElementById('fuZaloSend').onclick=async()=>{
+   const txt=document.getElementById('fuZaloTxt').value||'';
+   try{if(navigator.clipboard)await navigator.clipboard.writeText(txt)}catch(x){}
+   updPt(id,{fuZaloAt:Date.now(),fuZaloCnt:(p.fuZaloCnt||0)+1,fuLog:[...(p.fuLog||[]),{at:Date.now(),act:'nhan_zalo',by:me}]},'Nhắn Zalo nhắc tái khám');
+   window.open('https://zalo.me/'+encodeURIComponent(ph),'_blank','noopener');
+   const ts=document.getElementById('ts');if(ts){ts.textContent='Đã sao chép mẫu tin & mở Zalo!';ts.hidden=false;clearTimeout(ts._t);ts._t=setTimeout(()=>{ts.hidden=true},3000);}
+   window.fuOpenModal(tab||'due');
+  };
+ };
+ window.fuRescheduleModal=function(id,tab){
+  const p=D.patients.find(x=>x.id===id);if(!p)return;
+  modal(`<div class="bx" style="width:min(480px,100%)">
+   <h2>📅 Hẹn ngày tái khám khác</h2>
+   <div class="mut" style="font-size:12.5px;margin-bottom:8px">Bệnh nhân: <b>${esc(p.name)}</b> · Lịch cũ: <b>${fmtVi(p.fuDate)}</b></div>
+   <label>Ngày tái khám mới</label>
+   <div class="tools"><input id="fuNewD" type="date" style="flex:1" value="${esc(p.fuDate||TODAY)}"><button type="button" class="b" id="fr7">+7</button><button type="button" class="b" id="fr14">+14</button><button type="button" class="b" id="fr30">+30</button></div>
+   <div class="fu-warn" id="frWarn" hidden></div>
+   <label style="margin-top:8px">Ghi chú (tùy chọn)</label>
+   <input id="frNote" placeholder="VD: Bệnh nhân xin dời lịch...">
+   <div class="tools" style="margin-top:12px"><button type="button" class="b" onclick="fuOpenModal('${tab||'due'}')">← Quay lại</button><span class="sp"></span><button type="button" class="b p" id="frSave">Lưu ngày mới</button></div>
+  </div>`);
+  const inp=document.getElementById('fuNewD'),wr=document.getElementById('frWarn');
+  const chk=v=>{const r=window.fuNormalizeWorkday(v);inp.value=r.date;if(r.shifted){wr.textContent=r.note;wr.hidden=false;}else wr.hidden=true;};
+  const add=n=>{const dt=new Date();dt.setDate(dt.getDate()+n);chk(toIso(dt));};
+  inp.onchange=()=>chk(inp.value);
+  document.getElementById('fr7').onclick=()=>add(7);
+  document.getElementById('fr14').onclick=()=>add(14);
+  document.getElementById('fr30').onclick=()=>add(30);
+  document.getElementById('frSave').onclick=()=>{
+   if(!inp.value)return;
+   const r=window.fuNormalizeWorkday(inp.value);
+   updPt(id,{fuDate:r.date,fuStatus:'pending',fuMuted:false,fuReschCnt:(p.fuReschCnt||0)+1,fuNote:(document.getElementById('frNote').value||'').trim()||p.fuNote||'',fuLog:[...(p.fuLog||[]),{at:Date.now(),act:'doi_ngay',by:me,from:p.fuDate,to:r.date}]},'Dời lịch tái khám');
+   setTimeout(()=>window.fuOpenModal(tab||'due'),120);
+  };
+ };
+ window.fuCancelModal=function(id,tab){
+  const p=D.patients.find(x=>x.id===id);if(!p)return;
+  modal(`<div class="bx" style="width:min(460px,100%)">
+   <h2>✕ Hủy lịch tái khám</h2>
+   <div class="mut" style="font-size:12.5px;margin-bottom:8px">Bệnh nhân: <b>${esc(p.name)}</b> · Hẹn ngày: <b>${fmtVi(p.fuDate)}</b></div>
+   <label>Lý do hủy (để lưu thống kê)</label>
+   <select id="fcSel">
+    <option value="Khỏi bệnh, không cần tái khám">Khỏi bệnh, không cần tái khám</option>
+    <option value="Tái khám cơ sở khác">Tái khám cơ sở khác</option>
+    <option value="Không liên lạc được">Không liên lạc được</option>
+    <option value="Bệnh nhân từ chối">Bệnh nhân từ chối</option>
+    <option value="Lý do khác">Lý do khác</option>
+   </select>
+   <div class="tools" style="margin-top:12px"><button type="button" class="b" onclick="fuOpenModal('${tab||'due'}')">← Quay lại</button><span class="sp"></span><button type="button" class="b p" id="fcSave" style="background:#e11d48;border-color:#e11d48">Xác nhận hủy</button></div>
+  </div>`);
+  document.getElementById('fcSave').onclick=()=>{
+   const rsn=document.getElementById('fcSel').value;
+   updPt(id,{fuStatus:'cancelled',fuNote:rsn,fuLog:[...(p.fuLog||[]),{at:Date.now(),act:'huy',by:me,reason:rsn}]},'Hủy lịch tái khám: '+rsn);
+   setTimeout(()=>window.fuOpenModal(tab||'due'),120);
+  };
+ };
+ setInterval(()=>{if(curId)window.fuUpdateBadge()},15000);
 })();
 </script></body></html>
