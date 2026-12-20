@@ -5871,9 +5871,86 @@ window.tkDocDrill=function(kind,extra){
    return `<tr><td>${esc(s.date||'')}</td><td><b>${esc(s.pn||s.name||'')}</b></td><td><span class="tag">${roleLbl}</span></td><td>${esc(s.lead||'—')}</td><td>${esc(s.method||'—')}</td></tr>`;
   }).join(''),'Không có ca phụ mổ nào trong kỳ.');
  }
- modal(`<div class="bx" style="width:min(940px,100%)"><h2>${esc(title)}</h2><div style="max-height:62vh;overflow:auto">${body}</div><div class="tools" style="margin-top:12px"><span class="sp"></span><button type="button" class="b" onclick="closeM()">Đóng</button></div></div>`);
+ window._tkDrillCur={kind,extra:extra||'',title};
+ modal(`<div class="bx" style="width:min(940px,100%)"><h2>${esc(title)}</h2><div style="max-height:62vh;overflow:auto">${body}</div><div class="tools" style="margin-top:12px"><span class="sp"></span><button type="button" class="b tk-exp-btn xls" onclick="tkDocDrillExcel()">📗 Xuất Excel danh mục này</button><button type="button" class="b" onclick="closeM()">Đóng</button></div></div>`);
 };
 </script><script>
+
+window.tkDocDrillExcel=async function(){
+ const cur=window._tkDrillCur;if(!cur)return;
+ const tEl=document.getElementById('ts');
+ const tip=msg=>{if(tEl){tEl.textContent=msg;tEl.hidden=false;clearTimeout(tEl._t);tEl._t=setTimeout(()=>{tEl.hidden=true},3500)}};
+ tip('Đang xuất file Excel (.xlsx)...');
+ const loadX=()=>new Promise((res,rej)=>{
+  if(window.ExcelJS)return res(window.ExcelJS);
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  s.onload=()=>window.ExcelJS?res(window.ExcelJS):rej(new Error('Không khởi tạo được ExcelJS'));
+  s.onerror=()=>rej(new Error('Cần kết nối Internet để tải thư viện xuất Excel (.xlsx).'));
+  document.head.appendChild(s);
+ });
+ let ExcelJS;
+ try{ExcelJS=await loadX()}catch(e){alert(e.message||'Không tải được thư viện Excel.');return}
+ const S=window._tkCurS||TODAY,E=window._tkCurE||TODAY;
+ const rangeTxt=(tp==='all')?'Tất cả thời gian':(fd(S)+' - '+fd(E));
+ const inR=(d,a,b)=>!!d&&d>=a&&d<=b;
+ const myKey=String(me||'').trim().toLowerCase();
+ const isMine=p=>String(p.doctor||'').trim().toLowerCase()===myKey;
+ const isAssist=s=>[s.assist1,s.assist2,s.assist].some(x=>String(x||'').trim().toLowerCase()===myKey);
+ const PA=live('patients'),ACT=act(),SU=live('surgeries').filter(s=>!s.ext&&!hoan(s));
+ const k=cur.kind,ex=String(cur.extra||'').trim();
+ let headers=[],widths=[],rows=[],slug='Danh_Muc';
+ if(k==='act'||k==='room'){
+  const L=ACT.filter(p=>isMine(p)&&(k!=='room'||(p.room||'Chưa xếp')===ex));
+  headers=['Họ tên','Tuổi/Giới','Mã BA','Phòng / Giường','Ngày vào','Số ngày ĐT','Chẩn đoán','SĐT'];
+  widths=[26,12,12,15,13,12,30,14];
+  rows=L.map(p=>[p.name||'',(p.age||'')+'/'+(p.sex||''),p.code||'',(p.room||'')+(p.bed?' - G'+p.bed:''),p.admitDate||'',days(p),p.dx||'',p.phone||'']);
+  slug=k==='room'?'BN_Phong_'+ex.replace(/\s+/g,'_'):'BN_Dang_Dieu_Tri';
+ }else if(k==='adm'||k==='dx'){
+  const L=PA.filter(p=>isMine(p)&&inR(p.admitDate,S,E)&&(k!=='dx'||(p.dx||'').trim()===ex));
+  headers=['Họ tên','Tuổi/Giới','Mã BA','Phòng / Giường','Ngày vào','Trạng thái','Chẩn đoán','SĐT'];
+  widths=[26,12,12,15,13,14,30,14];
+  rows=L.map(p=>[p.name||'',(p.age||'')+'/'+(p.sex||''),p.code||'',(p.room||'')+(p.bed?' - G'+p.bed:''),p.admitDate||'',isDc(p)?'Đã ra viện':'Đang ĐT',p.dx||'',p.phone||'']);
+  slug=k==='dx'?'BN_Chan_Doan':'BN_Nhap_Vien';
+ }else if(k==='dc'){
+  const L=PA.filter(p=>isMine(p)&&isDc(p)&&inR(dcd(p),S,E));
+  headers=['Họ tên','Mã BA','Ngày vào','Ngày ra viện','Hình thức','Nơi đến','Ngày giường (TT39)','Chẩn đoán'];
+  widths=[26,12,13,13,14,22,14,30];
+  rows=L.map(p=>[p.name||'',p.code||'',p.admitDate||'',dcd(p)||'',p.outType==='chuyen_tuyen'?'Chuyển tuyến':p.outType==='chuyen_khoa'?'Chuyển khoa':'Ra viện',p.outDest||'',bedDaysTT39(p).n,p.dx||'']);
+  slug='BN_Da_Ra_Vien';
+ }else if(k==='lead'){
+  const L=SU.filter(s=>inR(s.date,S,E)&&String(s.lead||'').trim().toLowerCase()===myKey).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  headers=['Ngày mổ','Bệnh nhân','Phương pháp PT','Phụ mổ','Vô cảm','Thời lượng'];
+  widths=[13,26,30,22,18,12];
+  rows=L.map(s=>[s.date||'',s.pn||s.name||'',s.method||'',[s.assist1,s.assist2,s.assist].filter(Boolean).join(', '),s.anesFinal||s.anesPlan||'',s.dur?s.dur+' ph':'']);
+  slug='Ca_PTV_Chinh';
+ }else if(k==='assist'){
+  const L=SU.filter(s=>inR(s.date,S,E)&&isAssist(s)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  headers=['Ngày mổ','Bệnh nhân','Vai trò','PTV chính','Phương pháp PT','Vô cảm'];
+  widths=[13,26,12,20,30,18];
+  rows=L.map(s=>[s.date||'',s.pn||s.name||'',String(s.assist1||'').trim().toLowerCase()===myKey?'Phụ 1':(String(s.assist2||'').trim().toLowerCase()===myKey?'Phụ 2':'Phụ mổ'),s.lead||'',s.method||'',s.anesFinal||s.anesPlan||'']);
+  slug='Ca_Phu_Mo';
+ }
+ if(!rows.length){alert('Danh mục này chưa có dữ liệu để xuất Excel.');return;}
+ const wb=new ExcelJS.Workbook();
+ wb.creator=me||'Bác sĩ điều trị';wb.created=new Date();
+ const ws=wb.addWorksheet('Danh sách');
+ ws.columns=widths.map(w=>({width:w}));
+ const cols=headers.length;
+ const thin={style:'thin',color:{argb:'FFCBD5E1'}},bAll={top:thin,left:thin,bottom:thin,right:thin};
+ ws.mergeCells(1,1,1,cols);const c1=ws.getCell(1,1);c1.value=cur.title;c1.font={name:'Arial',size:13,bold:true,color:{argb:'FFFFFFFF'}};c1.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0B2429'}};c1.alignment={vertical:'middle',indent:1};ws.getRow(1).height=30;
+ ws.mergeCells(2,1,2,cols);const c2=ws.getCell(2,1);c2.value='Bác sĩ: '+(me||'')+' · Kỳ: '+rangeTxt+' · Xuất lúc: '+new Date().toLocaleString('vi-VN');c2.font={name:'Arial',size:10,italic:true,color:{argb:'FF0F766E'}};c2.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFECFDF5'}};c2.alignment={vertical:'middle',indent:1};ws.getRow(2).height=21;
+ const hr=ws.getRow(4);hr.height=24;
+ headers.forEach((h,i)=>{const c=hr.getCell(i+1);c.value=h;c.font={name:'Arial',size:10.5,bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0F766E'}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true};c.border=bAll;});
+ rows.forEach((arr,idx)=>{const r=ws.getRow(5+idx);r.height=20;arr.forEach((v,j)=>{const c=r.getCell(j+1);c.value=v;c.font={name:'Arial',size:10};if(idx%2===1)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF8FAFC'}};c.alignment={vertical:'middle',wrapText:true};c.border=bAll;});});
+ const buf=await wb.xlsx.writeBuffer();
+ const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ const fn=slug+'_'+String(me||'BS').replace(/\s+/g,'_')+'_'+(tp==='all'?'TatCa':(S+'_'+E))+'.xlsx';
+ await saveBlob(fn,blob);
+ log('Xuất Excel',cur.title);
+ tip('Đã xuất Excel: '+fn);
+};
+
 window.tkViewPt=function(id){
  const p=live('patients').find(x=>x.id===id);if(!p)return;
  const ot=p.outType==='chuyen_tuyen'?'Chuyển tuyến':p.outType==='chuyen_khoa'?'Chuyển khoa':(isDc(p)?'Ra viện':'Đang điều trị');
