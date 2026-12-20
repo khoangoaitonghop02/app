@@ -3797,6 +3797,7 @@ tk(){
  }else if(tp==='week'){S=AD(TODAY,-((U(TODAY).getUTCDay()+6)%7));S2=tc==='prev'?AD(S,-7):AD(S,-364)}
  else if(tp==='month'){S=`${y}-${pad(m)}-01`;S2=tc==='prev'?(m==1?`${y-1}-12-01`:`${y}-${pad(m-1)}-01`):`${y-1}-${pad(m)}-01`}
  else if(tp==='quarter'){const q=Math.floor((m-1)/3)*3+1;S=`${y}-${pad(q)}-01`;S2=tc==='prev'?(q==1?`${y-1}-10-01`:`${y}-${pad(q-3)}-01`):`${y-1}-${pad(q)}-01`}
+ else if(tp==='all'){S='2000-01-01';E=TODAY;S2='1999-01-01';}
  else{S=`${y}-01-01`;S2=`${y-1}-01-01`}
  window._tkCurS=S;window._tkCurE=E;window._tkCurS2=S2;
  const el=Math.max(0,Math.round((U(E)-U(S))/864e5)),E2=AD(S2,el),inR=(d,a,b)=>!!d&&d>=a&&d<=b;
@@ -3873,6 +3874,9 @@ tk(){
    <button type="button" class="tk-qbtn ${tp==='custom'&&el===6?'on':''}" onclick="tkQuickRange(6)">7 ngày</button>
    <button type="button" class="tk-qbtn ${tp==='month'?'on':''}" onclick="tp='month';render()">Tháng này</button>
    <button type="button" class="tk-qbtn ${tp==='custom'&&el===29?'on':''}" onclick="tkQuickRange(29)">30 ngày</button>
+   <button type="button" class="tk-qbtn ${tp==='quarter'?'on':''}" onclick="tp='quarter';render()">Quý này</button>
+   <button type="button" class="tk-qbtn ${tp==='year'?'on':''}" onclick="tp='year';render()">Năm nay</button>
+   <button type="button" class="tk-qbtn ${tp==='all'?'on':''}" onclick="tp='all';render()">Tất cả</button>
   </div>`;
   if(role==='gm'){
    const ALL_GM=live('surgeries');
@@ -3886,7 +3890,7 @@ tk(){
    const gmDept=Object.entries(cnt(gmExt,s=>s.extDept||'Khoa khác')).sort((a,b)=>b[1]-a[1]);
    const gmAvg=avgDur(gmAct);
    const gmRows=gmAct.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,25).map(s=>`<tr><td>${esc(s.date||'')}</td><td><b>${esc(s.pn||s.name||'')}</b>${s.ext?' <span class="tag w">Khoa khác</span>':''}</td><td>${esc(s.anesFinal||s.anesPlan||'Chưa ghi')}</td><td>${esc(s.stype||'')}</td><td>${s.dur?s.dur+' ph':'—'}</td><td>${esc(s.lead||'')}</td></tr>`).join('');
-   return `<div class="card"><div class="tk-hd"><h2 style="margin:0">Thống kê Gây mê hồi sức</h2><span class="sp"></span><span class="tag ok">GMHS</span></div>${qBar}<div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ thống kê: <b>${fd(S)} → ${fd(E)}</b> (${el+1} ngày) · Bao gồm cả ca Khoa Ngoại và ca mổ khoa khác (GMHS).</div></div>
+   return `<div class="card"><div class="tk-hd"><h2 style="margin:0">Thống kê Gây mê hồi sức</h2><span class="sp"></span><span class="tag ok">GMHS</span></div>${qBar}<div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ thống kê: <b>${tp==='all'?'Tất cả thời gian':(fd(S)+' → '+fd(E)+' ('+(el+1)+' ngày)')}</b> · Bao gồm cả ca Khoa Ngoại và ca mổ khoa khác (GMHS).</div></div>
    <div class="tk-kpis">
     ${kpi('Tổng ca phẫu thuật',gmAct.length,`<span>Thời lượng TB: ${gmAvg} phút</span>`,'')}
     ${kpi('Ca Khoa Ngoại',gmInt.length,`<span>${pct(gmInt.length,gmAct.length)}% tổng ca</span>`,'bl')}
@@ -3920,7 +3924,7 @@ tk(){
     const mx=Math.max(1,...items.map(x=>x[1]));
     return items.map(([k,v])=>`<div class="tk-bar-row clk" onclick="tkDocDrill('${kind}',this.dataset.v)" data-v="${esc(k)}" title="Bấm để xem danh sách ${esc(k)}"><span class="tk-bar-lbl">${esc(k)}</span><div class="tk-bar-trk ${cl||''}"><i style="width:${Math.max(v?3:0,v/mx*100)}%"></i></div><span class="tk-bar-val">${v}${tot?' ('+pct(v,tot)+'%)':''}</span></div>`).join('');
    };
-   return `<div class="card"><div class="tk-hd"><h2 style="margin:0">Thống kê cơ bản — Bác sĩ điều trị (${esc(me||'')})</h2><span class="sp"></span><button type="button" class="b" onclick="fuOpenModal('all')">📅 Lịch tái khám của tôi</button></div>${qBar}<div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ thống kê: <b>${fd(S)} → ${fd(E)}</b> (${el+1} ngày) · Bấm vào từng ô hoặc thanh biểu đồ để xem danh sách chi tiết.</div></div>
+   return `<div class="card"><div class="tk-hd"><h2 style="margin:0">Thống kê cơ bản — Bác sĩ điều trị (${esc(me||'')})</h2><span class="sp"></span><button type="button" class="b tk-exp-btn xls" onclick="tkDocExportExcel()">📗 Xuất Excel (.xlsx)</button><button type="button" class="b" onclick="fuOpenModal('all')">📅 Lịch tái khám của tôi</button></div>${qBar}<div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ thống kê: <b>${tp==='all'?'Tất cả thời gian':(fd(S)+' → '+fd(E)+' ('+(el+1)+' ngày)')}</b> · Bấm vào từng ô hoặc thanh biểu đồ để xem danh sách chi tiết.</div></div>
    <div class="tk-kpis">
     ${ckpi('BN đang ĐT của tôi',myAct.length,`<span>Tổng khoa: ${ACT.length}</span>`,'',"tkDocDrill('act')")}
     ${ckpi('Nhập viện của tôi',myAdm.length,`<span>Tổng khoa: ${ca.length}</span>`,'bl',"tkDocDrill('adm')")}
@@ -3945,7 +3949,7 @@ tk(){
   const isMyN=p=>String(p.nurse||'').trim().toLowerCase()===myKey;
   const nAct=ACT.filter(isMyN),nAdm=ca.filter(isMyN),nDc=cd.filter(isMyN);
   const nAl=nAct.filter(p=>!!p.alst).length;
-  return `<div class="card"><div class="tk-hd"><h2 style="margin:0">Thống kê cơ bản — Điều dưỡng (${esc(me||'')})</h2><span class="sp"></span><span class="tag ok">Điều dưỡng</span></div>${qBar}<div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ thống kê: <b>${fd(S)} → ${fd(E)}</b> (${el+1} ngày) · Toàn khoa hiện tại: <b>${ACT.length}/${totBeds}</b> giường (${occ}%) · Ca PT kỳ này: <b>${cs.length}</b>.</div></div>
+  return `<div class="card"><div class="tk-hd"><h2 style="margin:0">Thống kê cơ bản — Điều dưỡng (${esc(me||'')})</h2><span class="sp"></span><span class="tag ok">Điều dưỡng</span></div>${qBar}<div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ thống kê: <b>${tp==='all'?'Tất cả thời gian':(fd(S)+' → '+fd(E)+' ('+(el+1)+' ngày)')}</b> · Toàn khoa hiện tại: <b>${ACT.length}/${totBeds}</b> giường (${occ}%) · Ca PT kỳ này: <b>${cs.length}</b>.</div></div>
   <div class="tk-kpis">
    ${kpi('BN tôi chăm sóc',nAct.length,`<span>Trên tổng ${ACT.length} BN tại khoa</span>`,'')}
    ${kpi('Nhập viện kỳ này',nAdm.length,`<span>Toàn khoa: ${ca.length} BN</span>`,'bl')}
@@ -3966,7 +3970,7 @@ tk(){
   <div class="tk-hd">
    <h2 style="margin:0">Thống kê khoa học & chi tiết</h2>
    <span class="sp"></span>
-   <select onchange="tp=this.value;if(tp==='custom'){window._tkS=window._tkCurS||TODAY;window._tkE=window._tkCurE||TODAY;}render()">${[['week','Theo tuần'],['month','Theo tháng'],['quarter','Theo quý'],['year','Theo năm'],['custom','Tùy chọn ngày...']].map(o=>`<option value="${o[0]}" ${tp===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+   <select onchange="tp=this.value;if(tp==='custom'){window._tkS=window._tkCurS||TODAY;window._tkE=window._tkCurE||TODAY;}render()">${[['week','Theo tuần'],['month','Theo tháng'],['quarter','Theo quý'],['year','Theo năm'],['all','Tất cả thời gian'],['custom','Tùy chọn ngày...']].map(o=>`<option value="${o[0]}" ${tp===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
    <select onchange="tc=this.value;render()"><option value="prev" ${tc==='prev'?'selected':''}>So với kỳ trước</option><option value="ly" ${tc==='ly'?'selected':''}>So với cùng kỳ năm trước</option></select>
    <button type="button" class="b tk-exp-btn xls" onclick="tkExportExcel()">📗 Xuất Excel (.xlsx)</button>
    <button type="button" class="b tk-exp-btn pptx" onclick="tkExportPptx()">📊 Xuất PowerPoint (.pptx)</button>
@@ -3982,8 +3986,10 @@ tk(){
    <button type="button" class="tk-qbtn ${tp==='month'?'on':''}" onclick="tp='month';render()">Tháng này</button>
    <button type="button" class="tk-qbtn ${tp==='custom'&&el===29?'on':''}" onclick="tkQuickRange(29)">30 ngày</button>
    <button type="button" class="tk-qbtn ${tp==='quarter'?'on':''}" onclick="tp='quarter';render()">Quý này</button>
+   <button type="button" class="tk-qbtn ${tp==='year'?'on':''}" onclick="tp='year';render()">Năm nay</button>
+   <button type="button" class="tk-qbtn ${tp==='all'?'on':''}" onclick="tp='all';render()">Tất cả</button>
   </div>
-  <div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ báo cáo: <b>${fd(S)} → ${fd(E)}</b> (${el+1} ngày) · Kỳ so sánh: <b>${fd(S2)} → ${fd(E2)}</b>. Loại trừ ca mổ khoa khác (GMHS) và ca hoãn mổ khỏi sản lượng PT.</div>
+  <div class="mut" style="margin-top:6px;font-size:12.5px">Kỳ báo cáo: <b>${tp==='all'?'Tất cả thời gian':(fd(S)+' → '+fd(E)+' ('+(el+1)+' ngày)')}</b> · Kỳ so sánh: <b>${fd(S2)} → ${fd(E2)}</b>. Loại trừ ca mổ khoa khác (GMHS) và ca hoãn mổ khỏi sản lượng PT.</div>
   <div class="tk-tabs">${TABS.map(([k,l])=>`<button type="button" class="tk-tab ${sec===k?'on':''}" onclick="window._tkSec='${k}';render();const _m=$('#main');if(_m){_m.classList.remove('vt');void _m.offsetWidth;_m.classList.add('vt');}">${l}</button>`).join('')}</div>
  </div>
 
@@ -5829,7 +5835,7 @@ window.tkDocDrill=function(kind,extra){
  const isMine=p=>String(p.doctor||'').trim().toLowerCase()===myKey;
  const isAssist=s=>[s.assist1,s.assist2,s.assist].some(x=>String(x||'').trim().toLowerCase()===myKey);
  const PA=live('patients'),ACT=act(),SU=live('surgeries').filter(s=>!s.ext&&!hoan(s));
- const pRow=(p,sub)=>`<tr><td><b>${esc(p.name||'')}</b><div class="mut" style="font-size:11.5px">${esc(p.age||'')} tuổi · ${esc(p.sex||'')} · ${esc(p.code||'')}</div></td><td>${esc(p.room||'')} ${p.bed?'- G'+esc(p.bed):''}</td><td>${esc(p.dx||'—')}</td><td>${sub}</td><td><button type="button" class="b" onclick="closeM();editP('${p.id}')">Mở HS</button></td></tr>`;
+ const pRow=(p,sub,ro)=>{const isRO=ro||isDc(p);const btn=isRO?`<button type="button" class="b" onclick="tkViewPt('${p.id}')">👁 Xem</button>`:`<button type="button" class="b" onclick="closeM();editP('${p.id}')">Mở HS</button>`;return `<tr><td><b>${esc(p.name||'')}</b><div class="mut" style="font-size:11.5px">${esc(p.age||'')} tuổi · ${esc(p.sex||'')} · ${esc(p.code||'')}</div></td><td>${esc(p.room||'')} ${p.bed?'- G'+esc(p.bed):''}</td><td>${esc(p.dx||'—')}</td><td>${sub}</td><td>${btn}</td></tr>`;};
  let title='',body='';
  if(kind==='act'){
   const L=ACT.filter(isMine);
@@ -5842,7 +5848,7 @@ window.tkDocDrill=function(kind,extra){
  }else if(kind==='dc'){
   const L=PA.filter(p=>isMine(p)&&isDc(p)&&inR(dcd(p),S,E));
   title=`BN ra viện / chuyển của tôi (${fd(S)} → ${fd(E)} · ${L.length} BN)`;
-  body=tbl(['Bệnh nhân','Phòng / Giường','Chẩn đoán','Ngày ra viện / Hình thức',''],L.map(p=>pRow(p,`${esc(dcd(p))} · ${p.outType==='chuyen_tuyen'?'Chuyển tuyến':p.outType==='chuyen_khoa'?'Chuyển khoa':'Ra viện'}`)).join(''),'Không có bệnh nhân ra viện trong kỳ.');
+  body=tbl(['Bệnh nhân','Phòng / Giường','Chẩn đoán','Ngày ra viện / Hình thức',''],L.map(p=>pRow(p,`${esc(dcd(p))} · ${p.outType==='chuyen_tuyen'?'Chuyển tuyến':p.outType==='chuyen_khoa'?'Chuyển khoa':'Ra viện'}`,true)).join(''),'Không có bệnh nhân ra viện trong kỳ.');
  }else if(kind==='dx'){
   const dx=String(extra||'').trim();
   const L=PA.filter(p=>isMine(p)&&inR(p.admitDate,S,E)&&(p.dx||'').trim()===dx);
@@ -5866,5 +5872,113 @@ window.tkDocDrill=function(kind,extra){
   }).join(''),'Không có ca phụ mổ nào trong kỳ.');
  }
  modal(`<div class="bx" style="width:min(940px,100%)"><h2>${esc(title)}</h2><div style="max-height:62vh;overflow:auto">${body}</div><div class="tools" style="margin-top:12px"><span class="sp"></span><button type="button" class="b" onclick="closeM()">Đóng</button></div></div>`);
+};
+</script><script>
+window.tkViewPt=function(id){
+ const p=live('patients').find(x=>x.id===id);if(!p)return;
+ const ot=p.outType==='chuyen_tuyen'?'Chuyển tuyến':p.outType==='chuyen_khoa'?'Chuyển khoa':(isDc(p)?'Ra viện':'Đang điều trị');
+ const bday=isDc(p)?bedDaysTT39(p).n:days(p);
+ const rows=[
+  ['Họ tên',p.name||'—'],
+  ['Tuổi / Giới tính',(p.age||'—')+' / '+(p.sex||'—')],
+  ['Mã bệnh án',p.code||'—'],
+  ['Mã thẻ BHYT',p.bhyt||'—'],
+  ['Số điện thoại',p.phone||'—'],
+  ['Phòng / Giường',(p.room||'—')+(p.bed?' - G'+p.bed:'')],
+  ['Bác sĩ điều trị',p.doctor||'—'],
+  ['Điều dưỡng',p.nurse||'—'],
+  ['Ngày vào viện',p.admitDate||'—'],
+  ['Ngày ra viện / chuyển',dcd(p)||'—'],
+  ['Hình thức / Nơi đến',ot+(p.outDest?' → '+p.outDest:'')],
+  ['Ngày giường (TT39)',bday+' ngày'],
+  ['Chẩn đoán',p.dx||'—'],
+  ['Tiền sử dị ứng',p.alst||'Chưa khai thác'],
+  ['Lịch tái khám',p.fuDate?p.fuDate+' ('+(p.fuStatus==='visited'?'Đã khám':p.fuStatus==='cancelled'?'Đã hủy':'Đang chờ')+')':'Không hẹn']
+ ];
+ modal(`<div class="bx" style="width:min(620px,100%)"><h2>👁 Chi tiết bệnh nhân (chỉ xem)</h2><div class="mut" style="font-size:12px;margin-bottom:8px">Bệnh nhân đã ra viện / chuyển chỉ được xem, không chỉnh sửa tại đây.</div>${tbl(['Thông tin','Nội dung'],rows.map(r=>`<tr><td style="width:38%;color:var(--mut)">${esc(r[0])}</td><td><b>${esc(String(r[1]))}</b></td></tr>`).join(''),'')}
+ <div class="tools" style="margin-top:12px"><span class="sp"></span><button type="button" class="b" onclick="closeM()">Đóng</button></div></div>`);
+};
+
+window.tkDocExportExcel=async function(){
+ const tEl=document.getElementById('ts');
+ const tip=msg=>{if(tEl){tEl.textContent=msg;tEl.hidden=false;clearTimeout(tEl._t);tEl._t=setTimeout(()=>{tEl.hidden=true},3500)}};
+ tip('Đang tạo file Excel thống kê bác sĩ (.xlsx)...');
+ const loadX=()=>new Promise((res,rej)=>{
+  if(window.ExcelJS)return res(window.ExcelJS);
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  s.onload=()=>window.ExcelJS?res(window.ExcelJS):rej(new Error('Không khởi tạo được ExcelJS'));
+  s.onerror=()=>rej(new Error('Cần kết nối Internet để tải thư viện xuất Excel (.xlsx).'));
+  document.head.appendChild(s);
+ });
+ let ExcelJS;
+ try{ExcelJS=await loadX()}catch(e){alert(e.message||'Không tải được thư viện Excel.');return}
+ const S=window._tkCurS||TODAY,E=window._tkCurE||TODAY;
+ const rangeTxt=(tp==='all')?'Tất cả thời gian':(fd(S)+' - '+fd(E));
+ const inR=(d,a,b)=>!!d&&d>=a&&d<=b;
+ const myKey=String(me||'').trim().toLowerCase();
+ const isMine=p=>String(p.doctor||'').trim().toLowerCase()===myKey;
+ const isAssist=s=>[s.assist1,s.assist2,s.assist].some(x=>String(x||'').trim().toLowerCase()===myKey);
+ const PA=live('patients'),ACT=act(),SU=live('surgeries').filter(s=>!s.ext&&!hoan(s));
+ const myAct=ACT.filter(isMine);
+ const myAdm=PA.filter(p=>isMine(p)&&inR(p.admitDate,S,E));
+ const myDc=PA.filter(p=>isMine(p)&&isDc(p)&&inR(dcd(p),S,E));
+ const myLead=SU.filter(s=>inR(s.date,S,E)&&String(s.lead||'').trim().toLowerCase()===myKey);
+ const myAst=SU.filter(s=>inR(s.date,S,E)&&isAssist(s));
+ const myFu=PA.filter(p=>p.fuDate&&p.fuById===curId&&isDc(p)&&inR(dcd(p),S,E));
+
+ const wb=new ExcelJS.Workbook();
+ wb.creator=me||'Bác sĩ điều trị';wb.created=new Date();
+ const thin={style:'thin',color:{argb:'FFCBD5E1'}},bAll={top:thin,left:thin,bottom:thin,right:thin};
+ const hdr=(ws,r,cols)=>{const row=ws.getRow(r);row.height=24;for(let i=1;i<=cols;i++){const c=row.getCell(i);c.font={name:'Arial',size:10.5,bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0F766E'}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true};c.border=bAll;}};
+ const banner=(ws,title,sub,cols)=>{
+  ws.mergeCells(1,1,1,cols);const c1=ws.getCell(1,1);c1.value=title;c1.font={name:'Arial',size:13,bold:true,color:{argb:'FFFFFFFF'}};c1.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0B2429'}};c1.alignment={vertical:'middle',indent:1};ws.getRow(1).height=30;
+  ws.mergeCells(2,1,2,cols);const c2=ws.getCell(2,1);c2.value=sub;c2.font={name:'Arial',size:10,italic:true,color:{argb:'FF0F766E'}};c2.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFECFDF5'}};c2.alignment={vertical:'middle',indent:1};ws.getRow(2).height=21;
+ };
+ const rowsFill=(ws,start,list,cols)=>{list.forEach((a,i)=>{const r=ws.getRow(start+i);r.height=20;a.forEach((v,j)=>{const c=r.getCell(j+1);c.value=v;c.font={name:'Arial',size:10};if(i%2===1)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF8FAFC'}};c.alignment={vertical:'middle',wrapText:true};c.border=bAll;});});};
+
+ const w1=wb.addWorksheet('Tổng quan');w1.columns=[{width:34},{width:18},{width:28}];
+ banner(w1,'BÁO CÁO THỐNG KÊ CÁ NHÂN — '+(me||'').toUpperCase(),'Kỳ thống kê: '+rangeTxt+' · Xuất lúc: '+new Date().toLocaleString('vi-VN'),3);
+ w1.getRow(4).values=['Chỉ số','Số lượng','Ghi chú'];hdr(w1,4,3);
+ rowsFill(w1,5,[
+  ['Bệnh nhân đang điều trị',myAct.length,'Hiện diện tại khoa'],
+  ['Bệnh nhân nhập viện trong kỳ',myAdm.length,rangeTxt],
+  ['Bệnh nhân ra viện / chuyển trong kỳ',myDc.length,'Chỉ xem'],
+  ['Ca phẫu thuật chính (PTV chính)',myLead.length,'Đã trừ khoa khác & hoãn'],
+  ['Ca phụ mổ (Phụ 1 / Phụ 2)',myAst.length,'Đã trừ khoa khác & hoãn'],
+  ['Tổng bệnh nhân hẹn tái khám',myFu.length,'Đã khám: '+myFu.filter(p=>p.fuStatus==='visited').length]
+ ],3);
+
+ const w2=wb.addWorksheet('BN đang ĐT & Nhập viện');w2.columns=[{width:26},{width:12},{width:12},{width:14},{width:16},{width:14},{width:32}];
+ banner(w2,'DANH SÁCH BN ĐANG ĐIỀU TRỊ & NHẬP VIỆN TRONG KỲ',rangeTxt,7);
+ w2.getRow(4).values=['Họ tên','Tuổi/Giới','Mã BA','Phòng/Giường','Ngày vào','Số ngày ĐT','Chẩn đoán'];hdr(w2,4,7);
+ const mixMap=new Map();[...myAct,...myAdm].forEach(p=>mixMap.set(p.id,p));
+ rowsFill(w2,5,[...mixMap.values()].map(p=>[p.name||'',(p.age||'')+'/'+(p.sex||''),p.code||'',(p.room||'')+(p.bed?' - G'+p.bed:''),p.admitDate||'',isDc(p)?bedDaysTT39(p).n:days(p),p.dx||'']),7);
+
+ const w3=wb.addWorksheet('BN đã ra viện');w3.columns=[{width:26},{width:12},{width:14},{width:14},{width:14},{width:22},{width:12},{width:28}];
+ banner(w3,'DANH SÁCH BN ĐÃ RA VIỆN / CHUYỂN (CHỈ XEM)',rangeTxt,8);
+ w3.getRow(4).values=['Họ tên','Mã BA','Ngày vào','Ngày ra viện','Hình thức','Nơi đến','Ngày giường','Chẩn đoán'];hdr(w3,4,8);
+ rowsFill(w3,5,myDc.map(p=>[p.name||'',p.code||'',p.admitDate||'',dcd(p)||'',p.outType==='chuyen_tuyen'?'Chuyển tuyến':p.outType==='chuyen_khoa'?'Chuyển khoa':'Ra viện',p.outDest||'',bedDaysTT39(p).n,p.dx||'']),8);
+
+ const w4=wb.addWorksheet('Phẫu thuật (Chính & Phụ)');w4.columns=[{width:13},{width:24},{width:14},{width:28},{width:20},{width:18},{width:12}];
+ banner(w4,'DANH SÁCH CA PHẪU THUẬT (PTV CHÍNH & PHỤ MỔ)',rangeTxt,7);
+ w4.getRow(4).values=['Ngày mổ','Bệnh nhân','Vai trò','Phương pháp PT','PTV chính / Phụ','Vô cảm','Thời lượng'];hdr(w4,4,7);
+ const suAll=[
+  ...myLead.map(s=>[s.date||'',s.pn||s.name||'','PTV chính',s.method||'',[s.assist1,s.assist2,s.assist].filter(Boolean).join(', '),s.anesFinal||s.anesPlan||'',s.dur?s.dur+' ph':'']),
+  ...myAst.map(s=>[s.date||'',s.pn||s.name||'',String(s.assist1||'').trim().toLowerCase()===myKey?'Phụ 1':(String(s.assist2||'').trim().toLowerCase()===myKey?'Phụ 2':'Phụ mổ'),s.method||'',s.lead||'',s.anesFinal||s.anesPlan||'',s.dur?s.dur+' ph':''])
+ ];
+ rowsFill(w4,5,suAll,7);
+
+ const w5=wb.addWorksheet('Lịch tái khám');w5.columns=[{width:26},{width:14},{width:14},{width:14},{width:16},{width:14},{width:14}];
+ banner(w5,'DANH SÁCH HẸN TÁI KHÁM CỦA TÔI',rangeTxt,7);
+ w5.getRow(4).values=['Họ tên','SĐT','Ngày ra viện','Ngày tái khám','Trạng thái','Zalo','Gọi điện'];hdr(w5,4,7);
+ rowsFill(w5,5,myFu.map(p=>[p.name||'',p.phone||'',dcd(p)||'',p.fuDate||'',p.fuStatus==='visited'?'Đã khám':p.fuStatus==='cancelled'?'Đã hủy':'Đang chờ',p.fuZaloAt?'Đã nhắn':'—',p.fuCallAt?'Đã gọi':'—']),7);
+
+ const buf=await wb.xlsx.writeBuffer();
+ const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ const fn='Thong_Ke_Bac_Si_'+String(me||'BS').replace(/\s+/g,'_')+'_'+(tp==='all'?'TatCa':(S+'_'+E))+'.xlsx';
+ await saveBlob(fn,blob);
+ log('Xuất Excel','Thống kê bác sĩ '+rangeTxt);
+ tip('Đã xuất Excel: '+fn);
 };
 </script></body></html>
