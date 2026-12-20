@@ -1420,8 +1420,8 @@ function enhanceHisOcrImg(fileOrBlob){
   rd.onload=ev=>{
    const img=new Image();
    img.onload=()=>{
-    // Phóng to tối thiểu 1400px (tối đa 2000px) để đọc rõ chữ số đỏ nhỏ trong ô xám HIS
-    const targetW=Math.min(2000,Math.max(1400,img.width*1.5));
+    // Phóng to tối thiểu 1800px (tối đa 2400px) để giữ sắc nét dấu tiếng Việt trên chữ IN HOA
+    const targetW=Math.min(2400,Math.max(1800,img.width*1.8));
     const sc=targetW/Math.max(1,img.width);
     const c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(img.width*sc));
@@ -1437,8 +1437,8 @@ function enhanceHisOcrImg(fileOrBlob){
       // Math.min(r,g,b) làm đậm cả chữ xanh dương (Họ tên) lẫn chữ đỏ (SĐT, Mã y tế), giữ mềm dấu tiếng Việt
       const mn=Math.min(r,g,b),lum=0.299*r+0.587*g+0.114*b;
       let v=mn*0.72+lum*0.28;
-      // Kéo tương phản mềm (không cắt cứng 0/255) để không mất dấu hỏi/ngã/nặng/mũ tiếng Việt
-      v=v>192?255:v<72?0:Math.round((v-72)/(192-72)*255);
+      // Kéo tương phản dịu hơn (228/58) để không xóa mất dấu ngã/huyền/sắc/hỏi nhỏ trên nền xám HIS
+      v=v>228?255:v<58?0:Math.round((v-58)/(228-58)*255);
       d[i]=d[i+1]=d[i+2]=v;
      }
      ctx.putImageData(id,0,0);
@@ -1564,7 +1564,45 @@ function parseHisOcr(rawTxt){
   t=t.replace(/[^\p{L}\s]/gu,' ').replace(/\s+/g,' ').trim().toUpperCase();
   // Dọn các từ nhãn đơn lẻ bị OCR dính cuối tên (chỉ khi đứng riêng rẽ)
   t=t.replace(/\s+(?:NGAY\s*SINH|NGÀY\s*SINH|NGAY|NGÀY|SINH|SNH|NS|TUOI|TUỔI|GIOI\s*TINH|GIỚI\s*TÍNH|GIOI|GIỚI|TINH|TÍNH)$/,'').trim();
-  return t;
+  // Khôi phục dấu tiếng Việt cho họ/đệm/tên bị Tesseract làm rơi dấu trên chữ IN HOA
+  const stripD=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/Đ/g,'D');
+  const HO_MAP={
+   NGUYEN:'NGUYỄN',TRAN:'TRẦN',PHAM:'PHẠM',HUYNH:'HUỲNH',HOANG:'HOÀNG',
+   TRUONG:'TRƯƠNG',LUONG:'LƯƠNG',TRINH:'TRỊNH',PHUNG:'PHÙNG',DOAN:'ĐOÀN',
+   DANG:'ĐẶNG',DINH:'ĐINH',BUI:'BÙI',VO:'VÕ',NGO:'NGÔ',DUONG:'DƯƠNG',
+   NGHIEM:'NGHIÊM',TRIEU:'TRIỆU',KIEU:'KIỀU',DIEP:'DIỆP',QUACH:'QUÁCH',
+   VUONG:'VƯƠNG',TONG:'TỐNG',THAI:'THÁI',CHAU:'CHÂU',DAO:'ĐÀO',KHONG:'KHỔNG',
+   MACC:'MẠC',TANG:'TĂNG',TRANH:'TRẦN'
+  };
+  const MID_MAP={
+   THI:'THỊ',VAN:'VĂN',DINH:'ĐÌNH',TRONG:'TRỌNG',QUYNH:'QUỲNH',
+   TUYET:'TUYẾT',NGUYET:'NGUYỆT',PHUONG:'PHƯƠNG',THAO:'THẢO',
+   HOANG:'HOÀNG',TUAN:'TUẤN',DUONG:'DƯƠNG',TRUONG:'TRƯỜNG',
+   CUONG:'CƯỜNG',HUONG:'HƯƠNG',KHANH:'KHÁNH',NGUYEN:'NGUYỄN',
+   TRANG:'TRANG',HUU:'HỮU',DUC:'ĐỨC',CONG:'CÔNG',QUOC:'QUỐC',XUAN:'XUÂN'
+  };
+  const GIVEN_MAP={
+   HOANG:'HOÀNG',TUAN:'TUẤN',CUONG:'CƯỜNG',HUONG:'HƯƠNG',PHUONG:'PHƯƠNG',
+   TRUONG:'TRƯỜNG',TUYET:'TUYẾT',NGUYET:'NGUYỆT',QUYNH:'QUỲNH',
+   DUYET:'DUYỆT',THANG:'THẮNG',HIEU:'HIẾU',THINH:'THỊNH',TRUNG:'TRUNG'
+  };
+  const parts=t.split(' ').filter(Boolean);
+  if(parts.length>=2){
+   const hKey=stripD(parts[0]);
+   // Họ NGUYỄN rất hay bị OCR đọc thành NGUYÊN/NGUYỀN/NGUYẾN/NGUYỆN -> chuẩn hóa lại
+   if(hKey==='NGUYEN')parts[0]='NGUYỄN';
+   else if(parts[0]===hKey&&HO_MAP[hKey])parts[0]=HO_MAP[hKey];
+   // Sửa các chữ đệm không dấu phổ biến (chỉ khi chữ đang hoàn toàn không dấu)
+   for(let j=1;j<parts.length-1;j++){
+    const mk=stripD(parts[j]);
+    if(parts[j]===mk&&MID_MAP[mk])parts[j]=MID_MAP[mk];
+   }
+   // Sửa các tên chắc chắn bị mất dấu (chỉ khi chữ đang hoàn toàn không dấu)
+   const last=parts.length-1;
+   const gk=stripD(parts[last]);
+   if(parts[last]===gk&&GIVEN_MAP[gk])parts[last]=GIVEN_MAP[gk];
+  }
+  return parts.join(' ');
  };
  const candNames=[];
  for(let i=0;i<lines.length;i++){
@@ -1751,7 +1789,7 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
    ocrSt('Đang tải công cụ nhận dạng chữ tiếng Việt…');
    const T=await loadTesseract();
    ocrSt('Đang lọc thông tin từ ảnh (tăng tương phản chữ đỏ/xám)… 0%');
-   const r=await T.recognize(hi,'vie+eng',{logger:m=>{if(m&&m.status==='recognizing text')ocrSt('Đang lọc thông tin từ ảnh… '+Math.round((m.progress||0)*100)+'%')}});
+   const r=await T.recognize(hi,'vie',{logger:m=>{if(m&&m.status==='recognizing text')ocrSt('Đang lọc thông tin từ ảnh… '+Math.round((m.progress||0)*100)+'%')}});
    const res=parseHisOcr(r&&r.data&&r.data.text||'');
    if(!res.phone){
     ocrSt('Đang quét lại chuyên sâu số điện thoại…');
