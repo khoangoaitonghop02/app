@@ -2579,7 +2579,7 @@ async function noteSend(){
  if(typeof toast==='function')toast('✓ Đã đăng thông báo (tự động xóa sau '+(ttlH>=48&&ttlH%24===0?(ttlH/24)+' ngày':ttlH+' giờ')+')');
 }
 async function noteDel(id){if(await ask('Xóa thông báo này?',{ok:'Xóa',danger:true}))rmDoc('notes',id)}
-const PERMS=[['ov','Xem Tổng quan'],['pt','Xem danh sách bệnh nhân và sơ đồ giường'],['ptw','Thêm / sửa bệnh nhân'],['del','Xóa dữ liệu (cần nhập mật khẩu)'],['su','Xem Lịch mổ'],['suw','Đề xuất / sửa ca mổ, đổi tình trạng mổ'],['lead','Phân PTV chính'],['ord','Gửi y lệnh bổ sung (khoa gây mê)'],['od','Xác nhận “Đã thực hiện” y lệnh bổ sung'],['pre','Cập nhật BBHC / Cam kết mổ'],['prev','Xem cảnh báo thiếu BBHC / Cam kết mổ'],['ho','Bàn giao trực'],['rv','Ra viện (thêm / sửa ngày ra viện)'],['hs','Kiểm tra hồ sơ ra viện'],['ar','Xem Lưu trữ'],['tk','Thống kê nâng cao'],['nt','Bảng thông báo chung'],['preok','Duyệt (tích xanh) BBHC / Cam kết mổ'],['ms','Tin nhắn riêng'],['ct','Liên hệ bệnh nhân (gọi, SMS, Zalo)'],['ex','Xuất Word / In giấy đề xuất mổ'],['sc','Quét mã vạch phiếu (nhập nhanh bệnh nhân)'],['tl','Tiện ích y khoa (công thức, thang điểm)'],['dt','Xem lịch trực'],['dtw','Phân lịch trực (thêm, sửa)'],['bn','Thống kê ngày giường (rà soát bảo hiểm)'],['rd','Đi buồng: xem bệnh nhân và ra y lệnh (bác sĩ)'],['rdv','Xem và thực hiện bảng y lệnh đi buồng (điều dưỡng)']];
+const PERMS=[['ov','Xem Tổng quan'],['pt','Xem danh sách bệnh nhân và sơ đồ giường'],['ptw','Thêm / sửa bệnh nhân'],['del','Xóa dữ liệu (cần nhập mật khẩu)'],['su','Xem Lịch mổ'],['suw','Đề xuất / sửa ca mổ, đổi tình trạng mổ'],['lead','Phân PTV chính'],['ord','Gửi y lệnh bổ sung (khoa gây mê)'],['od','Xác nhận “Đã thực hiện” y lệnh bổ sung'],['pre','Cập nhật BBHC / Cam kết mổ'],['prev','Xem cảnh báo thiếu BBHC / Cam kết mổ'],['ho','Bàn giao trực'],['rv','Ra viện (thêm / sửa ngày ra viện)'],['hs','Kiểm tra hồ sơ ra viện'],['ar','Xem Lưu trữ'],['tk','Thống kê nâng cao'],['nt','Bảng thông báo chung'],['preok','Duyệt (tích xanh) BBHC / Cam kết mổ'],['ms','Tin nhắn riêng'],['ct','Liên hệ bệnh nhân (gọi, SMS, Zalo)'],['ex','Xuất Word / In giấy đề xuất mổ'],['sc','Quét mã vạch phiếu (nhập nhanh bệnh nhân)'],['tl','Tiện ích y khoa (công thức, thang điểm)'],['dt','Xem lịch trực'],['dtw','Phân lịch trực (thêm, sửa)'],['dtimg','Nhập lịch trực tuần bằng ảnh (OCR)'],['bn','Thống kê ngày giường (rà soát bảo hiểm)'],['rd','Đi buồng: xem bệnh nhân và ra y lệnh (bác sĩ)'],['rdv','Xem và thực hiện bảng y lệnh đi buồng (điều dưỡng)']];
 const ALLP=PERMS.map(p=>p[0]),DEFP={admin:ALLP,head:ALLP.filter(k=>k!=='ord'),doctor:['ov','pt','ptw','del','su','suw','od','prev','ho','rv','hs','ar','nt','preok','ms','ct','ex','sc','tl','dt','rd','rdv'],nurse:['ov','pt','ptw','su','pre','ho','nt','ms','ct','sc','tl','dt','rdv'],gm:['su','ord']};
 const can=k=>{if(!curId)return false;if(role==='admin')return true;const r=urec(curId);return r&&r.perm&&k in r.perm?!!r.perm[k]:(DEFP[role]||[]).includes(k)};
 const VP={ov:'ov',pt:'pt',bd:'pt',su:'su',ho:'ho',rv:'rv',ar:'ar',nt:'nt',tk:'tk',ms:'ms',tl:'tl',dt:'dt',bn:'bn'};
@@ -4040,7 +4040,7 @@ dt(){const ed=can('dtw'),tabs=`<div class="chp" style="margin:0"><button type="b
   <div class="card"><h2 style="margin:0 0 8px;text-transform:none;font-size:15px">Lịch từng ngày tháng ${p[1]}/${p[0]}</h2>${dtTable(days,ed)}</div>`}
  if(!dtw0)dtw0=dtMon(TODAY);const lim=dtMon(addD(TODAY,-dtBack())),mx=dtMon(addD(TODAY,92));if(dtw0<lim)dtw0=lim;if(dtw0>mx)dtw0=mx;
  const days=Array.from({length:7},(_,i)=>addD(dtw0,i)),a=days[0].split('-'),b=days[6].split('-');
- return `<div class="card"><div class="tools"><h2 style="margin:0">Lịch trực</h2>${tabs}<span class="sp"></span><button type="button" class="b" ${dtw0<=lim?'disabled':''} onclick="dtNav(-7)">‹ Tuần trước</button><b style="font-size:13px">${a[2]}/${a[1]} – ${b[2]}/${b[1]}/${b[0]}</b><button type="button" class="b" ${dtw0>=mx?'disabled':''} onclick="dtNav(7)">Tuần sau ›</button><button type="button" class="b" onclick="dtw0=dtMon(TODAY);render()">Tuần này</button>${ed?'<button type="button" class="b" onclick="dtCopy()">Sao chép tuần trước</button>':''}</div>
+ return `<div class="card"><div class="tools"><h2 style="margin:0">Lịch trực</h2>${tabs}<span class="sp"></span><button type="button" class="b" ${dtw0<=lim?'disabled':''} onclick="dtNav(-7)">‹ Tuần trước</button><b style="font-size:13px">${a[2]}/${a[1]} – ${b[2]}/${b[1]}/${b[0]}</b><button type="button" class="b" ${dtw0>=mx?'disabled':''} onclick="dtNav(7)">Tuần sau ›</button><button type="button" class="b" onclick="dtw0=dtMon(TODAY);render()">Tuần này</button>${(role==='admin'||can('dtimg'))?'<button type="button" class="b p" onclick="dtImgOpen()">📷 Nhập từ ảnh</button>':''}${ed?'<button type="button" class="b" onclick="dtCopy()">Sao chép tuần trước</button>':''}</div>
  <div class="mut" style="margin:8px 0 10px">Bấm vào ngày để xem ai trực.${ed?' Bấm “Sửa” để phân lịch trực khoa, lãnh đạo, bác sỹ tiểu phẫu hoặc chỉnh riêng một ngày.':''} PK 2.71, PK 2.62, điều dưỡng tiểu phẫu, tiếp đón và chuyển mổ được phân theo tháng (chuyển sang “Theo tháng” để xem và sửa). Dấu * là ngày được chỉnh riêng. Lịch xem lại được trong vòng ${retMs('duty')==null?'một năm':retLbl('duty')}.</div>${dtTable(days,ed)}</div>`},
 bn(){if(!can('bn'))return '<div class="card empty">Bạn chưa được cấp quyền xem thống kê ngày giường.</div>';
  if(!bnm)bnm=dtYm(TODAY);const M=bnMonth(bnm),A=bnAlerts(M),p=bnm.split('-'),set=M.set,ad=role==='admin';
@@ -6938,4 +6938,378 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
  }
 }
 </style>
+
+<style id="dt-img-css">
+.dti-bar{margin:8px 0 10px;padding:12px;border:1.5px dashed color-mix(in srgb,var(--pri) 50%,var(--bd));border-radius:12px;background:color-mix(in srgb,var(--pri) 5%,var(--card))}
+.dti-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dti-prev{display:flex;gap:10px;align-items:center;margin-top:8px}
+.dti-prev img{max-height:84px;max-width:180px;border-radius:8px;border:1px solid var(--bd);object-fit:contain;background:#fff;cursor:zoom-in}
+.dti-st{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.45}
+.dti-st.ok{color:var(--pri);font-weight:700}
+.dti-st.err{color:#dc2626;font-weight:700}
+.dti-tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:760px}
+.dti-tbl th,.dti-tbl td{border:1px solid var(--bd);padding:5px 6px;vertical-align:middle}
+.dti-tbl th{background:color-mix(in srgb,var(--pri) 10%,var(--card));font-weight:700;text-align:left;white-space:nowrap}
+.dti-tbl select,.dti-tbl input[type="text"]{font-size:12px!important;min-height:30px!important;padding:3px 5px!important;border-radius:6px!important;width:100%;min-width:96px}
+.dti-tbl tr.dup{background:color-mix(in srgb,#f59e0b 10%,var(--card))}
+.dti-bdg{display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:700;background:#fef3c7;color:#92400e;white-space:nowrap}
+html[data-theme="dark"] .dti-bdg{background:rgba(245,158,11,.22);color:#fde68a}
+.dti-okb{display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:700;background:#dcfce7;color:#166534;white-space:nowrap}
+html[data-theme="dark"] .dti-okb{background:rgba(34,197,94,.22);color:#86efac}
+</style>
+<script id="dt-img-js">
+(function(){
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+ function matchPerson(raw,list){
+  const clean=String(raw||'').replace(/\b1\s*\/\s*2\b/g,' ').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+  if(!clean||!Array.isArray(list)||!list.length)return '';
+  const nq=norm(clean);
+  if(!nq||nq.length<2)return '';
+  // 1. Khớp chính xác hoàn toàn (không dấu)
+  let hit=list.find(x=>norm(x)===nq);
+  if(hit)return hit;
+  // 2. Khớp chứa cụm từ (ưu tiên phần tên ở cuối, vd: "Hoàng B" -> "BS Hoàng B", "Sang" -> "BSCKI Sang")
+  const reEnd=new RegExp('(?:^|\s)'+nq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$');
+  hit=list.find(x=>reEnd.test(norm(x)));
+  if(hit)return hit;
+  // 3. Khớp từ cuối cùng nếu nq chỉ là 1-2 từ tên riêng
+  const qWords=nq.split(' ').filter(Boolean);
+  const qLast=qWords[qWords.length-1];
+  hit=list.find(x=>{
+   const nx=norm(x);
+   if(nx.includes(nq))return true;
+   if(qWords.length===1&&qLast.length>=2){
+    const xWords=nx.split(' ');
+    return xWords[xWords.length-1]===qLast;
+   }
+   return false;
+  });
+  if(hit)return hit;
+  // 4. Khớp gần đúng bỏ qua 1 chữ viết tắt đầu (vd: "B" trong "Hoàng B")
+  if(qWords.length>=2){
+   const firstTwo=qWords.slice(-2).join(' ');
+   hit=list.find(x=>norm(x).includes(firstTwo));
+   if(hit)return hit;
+  }
+  return '';
+ }
+ function enhanceDutyImg(blob){
+  return new Promise((res,rej)=>{
+   const rd=new FileReader();
+   rd.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+     const targetW=Math.min(2600,Math.max(1800,img.width*1.8));
+     const sc=targetW/Math.max(1,img.width);
+     const c=document.createElement('canvas');
+     c.width=Math.max(1,Math.round(img.width*sc));
+     c.height=Math.max(1,Math.round(img.height*sc));
+     const ctx=c.getContext('2d');
+     ctx.fillStyle='#ffffff';
+     ctx.fillRect(0,0,c.width,c.height);
+     ctx.drawImage(img,0,0,c.width,c.height);
+     try{
+      const id=ctx.getImageData(0,0,c.width,c.height),d=id.data;
+      for(let i=0;i<d.length;i+=4){
+       const r=d[i],g=d[i+1],b=d[i+2];
+       // Math.min(r,g,b) biến cả chữ ĐỎ (Thứ 7, CN) thành nét đen sắc nét
+       const mn=Math.min(r,g,b),lum=0.299*r+0.587*g+0.114*b;
+       let v=mn*0.78+lum*0.22;
+       v=v>222?255:v<68?0:Math.round((v-68)/(222-68)*255);
+       d[i]=d[i+1]=d[i+2]=v;
+      }
+      ctx.putImageData(id,0,0);
+     }catch(_){}
+     res({url:c.toDataURL('image/png'),w:c.width,h:c.height});
+    };
+    img.onerror=()=>rej(new Error('Không đọc được ảnh'));
+    img.src=ev.target.result;
+   };
+   rd.onerror=()=>rej(new Error('Lỗi đọc file ảnh'));
+   rd.readAsDataURL(blob);
+  });
+ }
+ function parseDateDMY(raw){
+  const s=String(raw||'').replace(/[Oo]/g,'0').replace(/[lI|]/g,'1').replace(/[^\d\/\-.]/g,'');
+  const m=s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+  if(!m)return '';
+  const dd=+m[1],mm=+m[2],yy=+m[3];
+  if(yy<2020||yy>2099||mm<1||mm>12||dd<1||dd>31)return '';
+  const dt=new Date(yy,mm-1,dd);
+  if(dt.getFullYear()!==yy||dt.getMonth()!==mm-1||dt.getDate()!==dd)return '';
+  return yy+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+ }
+ function groupWordsToRows(words){
+  const clean=(words||[]).filter(w=>w&&String(w.text||'').trim()&&w.bbox);
+  if(!clean.length)return [];
+  clean.sort((a,b)=>(a.bbox.y0+a.bbox.y1)/2-(b.bbox.y0+b.bbox.y1)/2||a.bbox.x0-b.bbox.x0);
+  const rows=[];
+  for(const w of clean){
+   const cy=(w.bbox.y0+w.bbox.y1)/2;
+   const h=Math.max(8,w.bbox.y1-w.bbox.y0);
+   let r=rows.find(x=>Math.abs(x.cy-cy)<=Math.max(10,x.h*0.65));
+   if(!r){r={cy,h,words:[]};rows.push(r);}
+   r.words.push(w);
+   r.cy=r.words.reduce((s,z)=>s+(z.bbox.y0+z.bbox.y1)/2,0)/r.words.length;
+  }
+  rows.forEach(r=>r.words.sort((a,b)=>a.bbox.x0-b.bbox.x0));
+  return rows;
+ }
+ function findCols(rows,imgW){
+  // Tìm tọa độ X của từng cột từ hàng tiêu đề ("Khoa", "Cấp cứu", "2.71", "2.62", "Điều dưỡng", "Tiểu phẫu")
+  const cols={};
+  const hdrRows=rows.filter(r=>!r.words.some(w=>parseDateDMY(w.text)));
+  const allH=hdrRows.flatMap(r=>r.words);
+  const findX=re=>{
+   const hit=allH.find(w=>re.test(norm(w.text)));
+   return hit?hit.bbox.x0:null;
+  };
+  const findPairX=(re1,re2)=>{
+   for(const r of hdrRows){
+    for(let i=0;i<r.words.length-1;i++){
+     if(re1.test(norm(r.words[i].text))&&re2.test(norm(r.words[i+1].text)))return r.words[i].bbox.x0;
+    }
+   }
+   return null;
+  };
+  cols.khoa=findX(/^khoa$/);
+  cols.cc=findPairX(/^cap$/,/^cuu$/)??findX(/^cuu$/);
+  const hit271=allH.find(w=>/2[.,]71|271/.test(String(w.text||'')));
+  const hit262=allH.find(w=>/2[.,]62|262/.test(String(w.text||'')));
+  cols.p271=hit271?hit271.bbox.x0:null;
+  cols.p262=hit262?hit262.bbox.x0:null;
+  cols.dd=findPairX(/^dieu$/,/^duong$/)??findX(/^duong$/);
+  cols.ttdd=findPairX(/^thuong$/,/^tru$/)??findX(/^thuong$/);
+  cols.tp=findPairX(/^tieu$/,/^phau$/)??findX(/^phau$/);
+  // Tỷ lệ mặc định theo mẫu bảng Excel LỊCH TRỰC TUẦN nếu tiêu đề bị mờ
+  const dflt={khoa:imgW*0.085,cc:imgW*0.145,p271:imgW*0.36,p262:imgW*0.43,dd:imgW*0.49,ttdd:imgW*0.66,tp:imgW*0.90};
+  Object.keys(dflt).forEach(k=>{if(cols[k]==null)cols[k]=dflt[k];});
+  // Tìm ranh giới kết thúc vùng Điều dưỡng
+  cols.ddEnd=cols.ttdd>cols.dd+imgW*0.05?cols.ttdd:(cols.tp-imgW*0.04);
+  return cols;
+ }
+ function parseDutyTableOcr(data,imgW){
+  const rows=groupWordsToRows(data&&data.words||[]);
+  const cols=findCols(rows,imgW||2000);
+  const out=[];
+  for(const r of rows){
+   // Tìm ô ngày DD/MM/YYYY trong dòng
+   let iso='';let dateX=0;
+   for(const w of r.words){
+    const d=parseDateDMY(w.text);
+    if(d){iso=d;dateX=w.bbox.x1;break;}
+   }
+   if(!iso)continue;
+   const pickRange=(xMin,xMax)=>r.words
+    .filter(w=>w.bbox.x0>=xMin&&w.bbox.x0<xMax)
+    .map(w=>String(w.text||'').replace(/^[|\[\]]+|[|\[\]]+$/g,'').trim())
+    .filter(t=>t&&t!=='|'&&t!=='-'&&t!=='_'&&!/^1\s*\/\s*2$/.test(t));
+   const txtIn=(xMin,xMax)=>pickRange(xMin,xMax).join(' ').replace(/\s+/g,' ').trim();
+   // Khoảng cột linh hoạt dựa theo vị trí tiêu đề thực tế
+   const kStart=Math.max(dateX-4,cols.khoa-20);
+   const kEnd=(cols.khoa+cols.cc)/2;
+   const cEnd=Math.min(cols.p271-14,cols.cc+(cols.cc-cols.khoa)*1.4);
+   const p1Start=cols.p271-16;
+   const p1End=(cols.p271+cols.p262)/2;
+   const p2End=Math.min(cols.dd-10,cols.p262+(cols.p262-cols.p271)*1.2);
+   const rawKhoa=txtIn(kStart,kEnd);
+   const rawCC=txtIn(kEnd,cEnd);
+   const raw271=txtIn(p1Start,p1End);
+   const raw262=txtIn(p1End,p2End);
+   const rawDDWords=pickRange(cols.dd-12,cols.ddEnd);
+   const rawTP=txtIn(cols.tp-28,(imgW||2600)+50);
+
+   // Tách tên điều dưỡng theo khoảng cách X giữa các từ (hỗ trợ tên 2 từ như "Mai Phương")
+   const ddWords=r.words.filter(w=>w.bbox.x0>=cols.dd-12&&w.bbox.x0<cols.ddEnd&&!/^\s*[|_-]\s*$/.test(w.text));
+   const ddChunks=[];
+   for(const w of ddWords){
+    const tok=String(w.text||'').replace(/1\s*\/\s*2/g,'').replace(/[^\p{L}\p{N}]/gu,'').trim();
+    if(!tok)continue;
+    const prev=ddChunks[ddChunks.length-1];
+    if(prev&&(w.bbox.x0-prev.x1)<Math.max(22,(imgW||2000)*0.012)){
+     prev.text+=' '+tok;prev.x1=w.bbox.x1;
+    }else{
+     ddChunks.push({text:tok,x1:w.bbox.x1});
+    }
+   }
+   const docs=(typeof DOCS!=='undefined'&&Array.isArray(DOCS))?DOCS:[];
+   const nurses=(typeof NURSES!=='undefined'&&Array.isArray(NURSES))?NURSES:[];
+   const bs1=matchPerson(rawKhoa,docs);
+   const bs2=matchPerson(rawCC,docs);
+   const p271=matchPerson(raw271,docs);
+   const p262=matchPerson(raw262,docs);
+   const tpImg=matchPerson(rawTP,docs);
+   const ddList=[...new Set(ddChunks.map(c=>matchPerson(c.text,nurses)).filter(Boolean))];
+   const ddUnmatched=ddList.length?[]:ddChunks.map(c=>c.text).filter(Boolean);
+
+   // Kiểm tra quy tắc: nếu BS trực thứ 2 (cấp cứu) trùng phòng khám (PK 2.71 hoặc PK 2.62 trên ảnh/tháng) -> lấy Tiểu phẫu từ ảnh
+   const M=(typeof dtMonGet==='function')?dtMonGet(dtYm(iso)):{p271:{bs:[],dd:[]},p262:{bs:[],dd:[]}};
+   const pkDocs=new Set([...[p271,p262].filter(Boolean),...(M.p271.bs||[]),...(M.p262.bs||[])]);
+   const isOverlap=!!(bs2&&pkDocs.has(bs2));
+   const tpBS=(isOverlap&&tpImg)?tpImg:tpImg;
+   out.push({
+    date:iso,on:true,
+    bs1,bs2,p271,p262,tpBS,tpImg,isOverlap,
+    ddList,ddRaw:ddList.length?ddList.join(', '):ddUnmatched.join(', '),
+    rawKhoa,rawCC,raw271,raw262,rawTP
+   });
+  }
+  // Loại trùng theo ngày & sắp xếp tăng dần
+  const uniq=new Map();
+  out.forEach(x=>{if(!uniq.has(x.date))uniq.set(x.date,x);});
+  return [...uniq.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ }
+
+ let parsedRows=[];
+ const docOpts=(val)=>{
+  const L=(typeof DOCS!=='undefined'&&Array.isArray(DOCS))?DOCS:[];
+  return '<option value="">— Trống —</option>'+L.map(d=>`<option value="${esc(d)}"${d===val?' selected':''}>${esc(d)}</option>`).join('');
+ };
+ function renderPreview(wrap){
+  if(!parsedRows.length){
+   wrap.innerHTML='<div class="mut" style="padding:10px;text-align:center">Chưa có dữ liệu. Hãy chọn ảnh hoặc nhấn <b>Ctrl+V</b> để dán ảnh bảng lịch trực tuần.</div>';
+   return;
+  }
+  wrap.innerHTML=`<div class="tw" style="margin-top:8px"><table class="dti-tbl">
+   <thead><tr>
+    <th style="width:30px;text-align:center"><input type="checkbox" id="dtiAll" checked title="Chọn tất cả"></th>
+    <th>Ngày</th>
+    <th>BS trực khoa (1)</th>
+    <th>BS cấp cứu (2)</th>
+    <th>ĐD trực khoa</th>
+    <th>PK 2.71 (BS)</th>
+    <th>PK 2.62 (BS)</th>
+    <th>Tiểu phẫu (BS)</th>
+    <th>Quy tắc</th>
+   </tr></thead>
+   <tbody>${parsedRows.map((r,i)=>`<tr class="${r.isOverlap?'dup':''}">
+    <td style="text-align:center"><input type="checkbox" class="dti-ck" data-i="${i}" ${r.on?'checked':''}></td>
+    <td style="white-space:nowrap;font-weight:700">${esc(dtFmt(r.date))}</td>
+    <td><select data-i="${i}" data-f="bs1">${docOpts(r.bs1)}</select>${!r.bs1&&r.rawKhoa?`<div class="mut" style="font-size:10px">Đọc: ${esc(r.rawKhoa)}</div>`:''}</td>
+    <td><select data-i="${i}" data-f="bs2">${docOpts(r.bs2)}</select>${!r.bs2&&r.rawCC?`<div class="mut" style="font-size:10px">Đọc: ${esc(r.rawCC)}</div>`:''}</td>
+    <td><input type="text" data-i="${i}" data-f="ddRaw" value="${esc(r.ddRaw)}" placeholder="Tên ĐD cách nhau dấu ,"></td>
+    <td><select data-i="${i}" data-f="p271">${docOpts(r.p271)}</select>${!r.p271&&r.raw271?`<div class="mut" style="font-size:10px">Đọc: ${esc(r.raw271)}</div>`:''}</td>
+    <td><select data-i="${i}" data-f="p262">${docOpts(r.p262)}</select>${!r.p262&&r.raw262?`<div class="mut" style="font-size:10px">Đọc: ${esc(r.raw262)}</div>`:''}</td>
+    <td><select data-i="${i}" data-f="tpBS">${docOpts(r.tpBS)}</select>${!r.tpBS&&r.rawTP?`<div class="mut" style="font-size:10px">Đọc: ${esc(r.rawTP)}</div>`:''}</td>
+    <td>${r.isOverlap?'<span class="dti-bdg">Trùng PK → lấy TP từ ảnh</span>':'<span class="dti-okb">Hợp lệ</span>'}</td>
+   </tr>`).join('')}</tbody>
+  </table></div>
+  <div class="mut" style="font-size:11.5px;margin-top:6px">• Giữ nguyên phân công theo tháng (<b>Tiếp đón</b>, <b>ĐD Tiểu phẫu</b>, <b>Chuyển mổ</b>, <b>ĐD PK 2.71 / 2.62</b>) và <b>Trực lãnh đạo</b> hiện có.</div>`;
+  const allCk=wrap.querySelector('#dtiAll');
+  if(allCk)allCk.onchange=()=>{parsedRows.forEach(x=>x.on=allCk.checked);wrap.querySelectorAll('.dti-ck').forEach(c=>c.checked=allCk.checked);};
+  wrap.querySelectorAll('.dti-ck').forEach(c=>c.onchange=()=>{parsedRows[+c.dataset.i].on=c.checked;});
+  wrap.querySelectorAll('select[data-f],input[data-f]').forEach(el=>{
+   el.onchange=()=>{
+    const r=parsedRows[+el.dataset.i];if(!r)return;
+    r[el.dataset.f]=el.value;
+    if(el.dataset.f==='bs2'||el.dataset.f==='p271'||el.dataset.f==='p262'){
+     const M=dtMonGet(dtYm(r.date));
+     const pkSet=new Set([...[r.p271,r.p262].filter(Boolean),...(M.p271.bs||[]),...(M.p262.bs||[])]);
+     r.isOverlap=!!(r.bs2&&pkSet.has(r.bs2));
+     if(r.isOverlap&&r.tpImg&&!r.tpBS)r.tpBS=r.tpImg;
+     renderPreview(wrap);
+    }
+   };
+  });
+ }
+
+ window.dtImgOpen=function(){
+  if(!(role==='admin'||can('dtimg')))return alert('Chỉ Admin hoặc tài khoản được phân quyền mới nhập được lịch trực từ ảnh.');
+  parsedRows=[];
+  modal(`<div class="bx" style="width:min(1080px,100%)">
+   <h2>📷 Nhập lịch trực tuần từ ảnh (Excel)</h2>
+   <div class="dti-bar">
+    <div class="dti-btns">
+     <button type="button" class="b p" id="dtiPaste">📋 Dán ảnh (Ctrl+V)</button>
+     <button type="button" class="b" id="dtiPick">🖼 Chọn ảnh từ máy</button>
+     <input type="file" id="dtiFile" accept="image/*" hidden>
+    </div>
+    <div class="dti-prev" id="dtiPrev" hidden><img id="dtiImg" alt="Ảnh lịch trực"><span class="mut" style="font-size:12px">Hệ thống tự lọc theo đúng ngày (DD/MM/YYYY), tự nhận BS khoa (1), BS cấp cứu (2), PK 2.71, PK 2.62, ĐD và Tiểu phẫu.</span></div>
+    <div class="dti-st" id="dtiSt">Chụp màn hình bảng Excel lịch trực tuần rồi nhấn <b>Ctrl+V</b> hoặc bấm <b>Chọn ảnh từ máy</b>.</div>
+   </div>
+   <div id="dtiRes"></div>
+   <div class="tools" style="margin-top:12px">
+    <span class="sp"></span>
+    <button type="button" class="b" onclick="closeM()">Đóng</button>
+    <button type="button" class="b p" id="dtiApply" disabled>✓ Áp dụng vào lịch tuần</button>
+   </div>
+  </div>`);
+  const stEl=$('#dtiSt'),resEl=$('#dtiRes'),btnAp=$('#dtiApply');
+  const setSt=(t,cl)=>{if(stEl){stEl.textContent=t;stEl.className='dti-st'+(cl?' '+cl:'');}};
+  renderPreview(resEl);
+  const run=async blob=>{
+   if(!blob)return;
+   try{
+    setSt('Đang tăng tương phản ảnh bảng lịch trực (làm rõ chữ đỏ T7/CN)…');
+    const enh=await enhanceDutyImg(blob);
+    const pv=$('#dtiPrev'),im=$('#dtiImg');
+    if(im)im.src=enh.url;if(pv)pv.hidden=false;
+    setSt('Đang tải công cụ OCR tiếng Việt…');
+    const T=await loadTesseract();
+    setSt('Đang đọc bảng lịch trực theo tọa độ cột… 0%');
+    const res=await T.recognize(enh.url,'vie',{
+     tessedit_pageseg_mode:'6',
+     logger:m=>{if(m&&m.status==='recognizing text')setSt('Đang đọc bảng lịch trực… '+Math.round((m.progress||0)*100)+'%');}
+    });
+    parsedRows=parseDutyTableOcr(res&&res.data,enh.w);
+    renderPreview(resEl);
+    if(parsedRows.length){
+     btnAp.disabled=false;
+     const ovN=parsedRows.filter(x=>x.isOverlap).length;
+     setSt(`✓ Đã lọc được ${parsedRows.length} ngày (${dtFmt(parsedRows[0].date)} → ${dtFmt(parsedRows[parsedRows.length-1].date)})${ovN?' · '+ovN+' ngày BS cấp cứu trùng PK (ưu tiên Tiểu phẫu từ ảnh)':''}. Hãy kiểm tra lại rồi bấm Áp dụng.`,'ok');
+    }else{
+     btnAp.disabled=true;
+     setSt('Không tìm thấy dòng ngày DD/MM/YYYY rõ ràng trong ảnh. Hãy chụp rõ toàn bộ bảng Excel (gồm cả tiêu đề cột và cột Ngày/Tháng).','err');
+    }
+   }catch(err){
+    btnAp.disabled=true;
+    setSt('Lỗi đọc ảnh: '+(err&&err.message||err),'err');
+   }
+  };
+  $('#dtiPick').onclick=()=>$('#dtiFile').click();
+  $('#dtiFile').onchange=e=>{const fl=e.target.files&&e.target.files[0];if(fl)run(fl);e.target.value='';};
+  $('#dtiPaste').onclick=async()=>{
+   if(!navigator.clipboard||!navigator.clipboard.read)return setSt('Trình duyệt không hỗ trợ đọc clipboard trực tiếp — hãy nhấn Ctrl+V hoặc bấm Chọn ảnh.','err');
+   try{
+    const items=await navigator.clipboard.read();
+    for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t){const bl=await it.getType(t);return run(bl);}}
+    setSt('Không thấy ảnh trong bộ nhớ tạm. Hãy copy ảnh rồi thử lại.','err');
+   }catch(_){setSt('Hãy nhấn Ctrl+V trực tiếp trong hộp thoại này hoặc bấm Chọn ảnh.','err');}
+  };
+  hsPaste=e=>{
+   const items=(e.clipboardData&&e.clipboardData.items)||[];
+   for(const it of items){if(it.type&&it.type.startsWith('image/')){e.preventDefault();run(it.getAsFile());return;}}
+  };
+  btnAp.onclick=async()=>{
+   const sel=parsedRows.filter(x=>x.on);
+   if(!sel.length)return alert('Hãy chọn ít nhất 1 ngày để áp dụng.');
+   const nurses=(typeof NURSES!=='undefined'&&Array.isArray(NURSES))?NURSES:[];
+   let count=0;
+   for(const r of sel){
+    const cur=dtDayGet(r.date);
+    const M=dtMonGet(dtYm(r.date));
+    const bsArr=[r.bs1,r.bs2].filter(Boolean);
+    const ddArr=[...new Set(String(r.ddRaw||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>matchPerson(x,nurses)||x))];
+    const nextO={...(cur.o||{})};
+    // Cập nhật PK 2.71 & PK 2.62 nếu trên ảnh có (giữ nguyên ĐD phân theo tháng)
+    if(r.p271)nextO.p271={bs:[r.p271],dd:dtA((nextO.p271&&nextO.p271.dd)||M.p271.dd)};
+    if(r.p262)nextO.p262={bs:[r.p262],dd:dtA((nextO.p262&&nextO.p262.dd)||M.p262.dd)};
+    // Giữ nguyên phân công theo tháng: tpdd, tn (tiếp đón), cm (chuyển mổ)
+    const nextKhoa={
+     bs:bsArr.length?bsArr:dtA(cur.khoa.bs),
+     dd:ddArr.length?ddArr:dtA(cur.khoa.dd)
+    };
+    const nextTpBs=r.tpBS?[r.tpBS]:dtA(cur.tp.bs);
+    await put('duty',{id:r.date,date:r.date,lead:cur.lead||'',s:{khoa:nextKhoa,tp:{bs:nextTpBs}},o:nextO},'Nhập lịch trực từ ảnh '+r.date);
+    count++;
+   }
+   dtw0=dtMon(sel[0].date);
+   closeM();
+   render();
+   if(typeof toast==='function')toast('Đã cập nhật lịch trực cho '+count+' ngày từ ảnh.');
+   else alert('Đã cập nhật lịch trực cho '+count+' ngày từ ảnh.');
+  };
+ };
+})();
+</script>
 </body></html>
