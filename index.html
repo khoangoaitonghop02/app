@@ -6523,4 +6523,141 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
  else init();
 })();
 </script>
+
+<script id="pt-cb-universal-js">
+(function(){
+ const normVi=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim();
+ const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const ptLabel=p=>p.name+(p.room?' · '+p.room:'')+(p.bed?' - '+p.bed:'')+(p.admitDate?' · vào '+p.admitDate:'');
+ const hiText=(txt,q)=>{
+  const raw=String(txt||'');
+  if(!q)return escH(raw);
+  const nRaw=normVi(raw),nQ=normVi(q);
+  if(!nQ)return escH(raw);
+  const pos=nRaw.indexOf(nQ);
+  if(pos<0)return escH(raw);
+  return escH(raw.slice(0,pos))+'<mark>'+escH(raw.slice(pos,pos+q.length))+'</mark>'+escH(raw.slice(pos+q.length));
+ };
+ function enhanceSelect(sel){
+  if(!sel||sel.dataset.ptCbDone==='1')return;
+  if(typeof D==='undefined'||!D||!Array.isArray(D.patients))return;
+  const optIds=[...sel.options].map(o=>o.value).filter(Boolean);
+  if(!optIds.length)return;
+  // Map option value -> patient record
+  const byId=new Map(D.patients.map(p=>[String(p.id),p]));
+  const cand=optIds.map(id=>byId.get(String(id))).filter(Boolean);
+  if(!cand.length)return;
+  sel.dataset.ptCbDone='1';
+  const isDisabled=!!sel.disabled;
+  const isReq=!!sel.required;
+  const initVal=sel.value||'';
+  const initP=initVal?byId.get(String(initVal)):null;
+  // Ẩn select gốc nhưng giữ nguyên DOM để mọi handler (f.pid, onchange, addEventListener, FormData) hoạt động 100%
+  if(isReq)sel.required=false;
+  sel.style.display='none';
+  const uid='ptcb_'+Math.random().toString(36).slice(2,8);
+  const wrap=document.createElement('div');
+  wrap.className='dc-cb';
+  wrap.innerHTML=`
+   <div class="dc-cb-inp">
+    <input type="text" id="${uid}_q" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${uid}_items" placeholder="Gõ tên, số giường, khu phòng hoặc bác sĩ..." value="${initP?escH(ptLabel(initP)):''}" ${isDisabled?'disabled':''}>
+    ${isDisabled?'':`<div class="dc-cb-acts"><button type="button" class="dc-cb-btn" id="${uid}_clr" title="Xóa để chọn bệnh nhân khác" hidden>✕</button><button type="button" class="dc-cb-btn" id="${uid}_tgl" title="Mở/đóng danh sách">▾</button></div>`}
+   </div>
+   ${isDisabled?'':`<div class="dc-cb-list" id="${uid}_list" hidden><div class="dc-cb-hd"><span id="${uid}_cnt"></span><button type="button" class="dc-cb-mine" id="${uid}_mine" hidden></button></div><div class="dc-cb-items" id="${uid}_items" role="listbox"></div></div>`}
+  `;
+  sel.parentNode.insertBefore(wrap,sel.nextSibling);
+  if(isDisabled)return;
+  const cbQ=wrap.querySelector('#'+uid+'_q');
+  const cbList=wrap.querySelector('#'+uid+'_list');
+  const cbItems=wrap.querySelector('#'+uid+'_items');
+  const cbCnt=wrap.querySelector('#'+uid+'_cnt');
+  const cbMine=wrap.querySelector('#'+uid+'_mine');
+  const cbClr=wrap.querySelector('#'+uid+'_clr');
+  const cbTgl=wrap.querySelector('#'+uid+'_tgl');
+  const curMe=(typeof me!=='undefined'&&me)?String(me):'';
+  const meNorm=normVi(curMe);
+  const isMine=p=>!!(meNorm&&p.doctor&&normVi(p.doctor)===meNorm);
+  const mineTotal=cand.filter(isMine).length;
+  let onlyMine=false,actIdx=-1,filtered=[],justSelected=!!initP;
+  if(cbMine&&mineTotal>0){
+   cbMine.hidden=false;
+   cbMine.textContent='BN của tôi ('+mineTotal+')';
+   cbMine.onmousedown=ev=>ev.preventDefault();
+   cbMine.onclick=()=>{onlyMine=!onlyMine;cbMine.classList.toggle('on',onlyMine);actIdx=0;renderList(cbQ.value);cbQ.focus();};
+  }
+  const setOpen=op=>{cbList.hidden=!op;cbQ.setAttribute('aria-expanded',op?'true':'false');if(cbTgl)cbTgl.textContent=op?'▴':'▾';};
+  const syncClr=()=>{if(cbClr)cbClr.hidden=!(cbQ.value||sel.value);};
+  const fireChange=()=>{
+   try{sel.dispatchEvent(new Event('change',{bubbles:true}));}catch(_){}
+  };
+  const pickPt=p=>{
+   sel.value=p.id;
+   cbQ.value=ptLabel(p);
+   justSelected=true;
+   setOpen(false);
+   syncClr();
+   if(typeof dirty!=='undefined')dirty=true;
+   fireChange();
+  };
+  const renderList=qStr=>{
+   const rawQ=justSelected?'':String(qStr||'').trim();
+   const q=normVi(rawQ);
+   filtered=cand.filter(p=>{
+    if(onlyMine&&!isMine(p))return false;
+    if(!q)return true;
+    return normVi([p.name,p.room,p.bed,p.room+' - '+p.bed,p.doctor,p.admitDate,p.dx].join(' ')).includes(q);
+   });
+   if(actIdx>=filtered.length)actIdx=filtered.length-1;
+   cbCnt.textContent=q||onlyMine?('Tìm thấy '+filtered.length+' / '+cand.length+' bệnh nhân'):(cand.length+' bệnh nhân đang điều trị');
+   if(!filtered.length){
+    cbItems.innerHTML='<div class="dc-cb-empty">Không tìm thấy bệnh nhân phù hợp.</div>';
+    return;
+   }
+   cbItems.innerHTML=filtered.map((p,i)=>`<div class="dc-cb-item${String(p.id)===String(sel.value)?' sel':''}${i===actIdx?' act':''}" role="option" data-i="${i}"><div class="dc-cb-nm"><span>${hiText(p.name,rawQ)}</span>${isMine(p)?'<span class="dc-cb-me">Của tôi</span>':''}</div><div class="dc-cb-sub"><span>📍 ${escH(p.room||'')} - ${escH(p.bed||'')}</span>${p.admitDate?`<span>📅 vào ${escH(p.admitDate)}</span>`:''}${p.doctor?`<span>👨‍⚕️ ${escH(p.doctor)}</span>`:''}</div></div>`).join('');
+   cbItems.querySelectorAll('.dc-cb-item').forEach(el=>{
+    el.onmousedown=ev=>{ev.preventDefault();const p=filtered[+el.dataset.i];if(p)pickPt(p);};
+   });
+   if(actIdx>=0){const ae=cbItems.querySelector('.dc-cb-item[data-i="'+actIdx+'"]');if(ae)ae.scrollIntoView({block:'nearest'});}
+  };
+  cbQ.addEventListener('focus',()=>{if(justSelected)cbQ.select();actIdx=-1;renderList(cbQ.value);setOpen(true);});
+  cbQ.addEventListener('input',()=>{justSelected=false;if(sel.value){sel.value='';fireChange();}actIdx=0;renderList(cbQ.value);setOpen(true);syncClr();});
+  cbQ.addEventListener('keydown',ev=>{
+   if(ev.key==='ArrowDown'){ev.preventDefault();if(cbList.hidden){renderList(cbQ.value);setOpen(true);actIdx=0;}else if(filtered.length){actIdx=(actIdx+1)%filtered.length;renderList(cbQ.value);}}
+   else if(ev.key==='ArrowUp'){ev.preventDefault();if(cbList.hidden){renderList(cbQ.value);setOpen(true);actIdx=filtered.length-1;}else if(filtered.length){actIdx=(actIdx-1+filtered.length)%filtered.length;renderList(cbQ.value);}}
+   else if(ev.key==='Enter'){if(!cbList.hidden&&filtered.length){ev.preventDefault();const p=filtered[actIdx>=0?actIdx:0];if(p)pickPt(p);}}
+   else if(ev.key==='Escape'){if(!cbList.hidden){ev.preventDefault();ev.stopPropagation();setOpen(false);}}
+  });
+  cbQ.addEventListener('blur',()=>{setTimeout(()=>{setOpen(false);if(sel.value){const sp=byId.get(String(sel.value));if(sp)cbQ.value=ptLabel(sp);}syncClr();},140);});
+  if(cbClr){cbClr.onmousedown=ev=>ev.preventDefault();cbClr.onclick=()=>{sel.value='';cbQ.value='';justSelected=false;actIdx=0;syncClr();fireChange();renderList('');setOpen(true);cbQ.focus();};}
+  if(cbTgl){cbTgl.onmousedown=ev=>ev.preventDefault();cbTgl.onclick=()=>{if(cbList.hidden){actIdx=-1;renderList(cbQ.value);setOpen(true);cbQ.focus();}else setOpen(false);};}
+  // Đảm bảo kiểm tra required khi bấm Lưu trên form
+  if(isReq&&sel.form){
+   sel.form.addEventListener('submit',ev=>{
+    if(!sel.value){
+     ev.preventDefault();
+     ev.stopPropagation();
+     cbQ.focus();
+     renderList(cbQ.value);
+     setOpen(true);
+     alert('Hãy chọn bệnh nhân.');
+    }
+   },true);
+  }
+  syncClr();
+ }
+ function scanAll(){
+  document.querySelectorAll('#md select[name="pid"], #main select#tpp, select.pt-cb-auto').forEach(enhanceSelect);
+ }
+ function init(){
+  scanAll();
+  ['md','main'].forEach(id=>{
+   const el=document.getElementById(id);
+   if(!el)return;
+   new MutationObserver(()=>scanAll()).observe(el,{childList:true,subtree:true});
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+ else init();
+})();
+</script>
 </body></html>
