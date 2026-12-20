@@ -1477,6 +1477,74 @@ function extractHisPhone(txt){
  if(direct)return direct[1];
  return '';
 }
+function cleanOcrAddrNoise(s){
+ return String(s||'').replace(/\s+/g,' ')
+  .replace(/\s{1,}(?:Ngh[ềeê]\s*nghi[ệeê]p|D[âa]n\s*t[ộoô]c|Qu[ốoô]c\s*t[ịi]ch|[ĐD][ốoô]i\s*t[ưu][ợo]ng|N[ơo]i\s*[ĐD]KKCB|N[ơo]i\s*l[àa]m\s*vi[ệe]c|Ng[ườu][ờo]i\s*nh[àa]|[ĐD]i[ệeê]n\s*tho[ạa]i|S[ĐD]T|M[ãa]\s*th[ẻe]|S[ốo]\s*th[ẻe]|BHYT|B[áa]c\s*s[ĩi]|Ng[àa]y\s*v[àa]o|Ti[ếe]p\s*nh[ậa]n).*$/i,'')
+  .replace(/\s+(?:Kinh|M[ườu][ờo]ng|Th[áa]i|T[àa]y|N[ùu]ng|H['’]?M[ôo]ng|Dao|Khmer)\s*$/i,'')
+  .replace(/^[:\-|\[\]()\s]+/,'')
+  .replace(/[,.;:\-|\[\]\s]+$/,'')
+  .trim();
+}
+function matchVn34Address(raw){
+ const cleaned=cleanOcrAddrNoise(raw);
+ if(!cleaned||typeof VN34==='undefined'||!Array.isArray(VN34))return {formatted:'',ward:'',prov:'',matched:false,raw:cleaned};
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()
+  .replace(/\bp\.\s*/g,'phuong ').replace(/\bx\.\s*/g,'xa ').replace(/\btp\.\s*/g,'thanh pho ')
+  .replace(/[^a-z0-9\s,]/g,' ').replace(/\s+/g,' ').trim();
+ const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const nAll=norm(cleaned);
+ const segs=nAll.split(',').map(x=>x.trim()).filter(Boolean);
+ // 1. Xác định tỉnh/TP (ưu tiên khớp ở cuối chuỗi địa chỉ)
+ let bestProv=null,bestProvPos=-1;
+ for(const p of VN34){
+  const pFull=p[0];
+  const pBare=norm(pFull.replace(/^(tỉnh|tp\.?|thành\s*phố)\s+/i,''));
+  if(!pBare||pBare.length<3)continue;
+  const re=new RegExp('(?:^|[,\\s])'+escRe(pBare)+'(?=$|[,\\s])','g');
+  let m;while((m=re.exec(nAll))!==null){if(m.index>bestProvPos){bestProvPos=m.index;bestProv=p;}}
+ }
+ if(!bestProv){
+  if(/(?:^|[,\s])(?:tp\s*hcm|tphcm|hcm)(?=$|[,\s])/.test(nAll))bestProv=VN34.find(p=>/hồ chí minh/i.test(p[0]))||null;
+ }
+ // 2. Lọc xã / phường / đặc khu mới theo VN34
+ const scanPool=(pool,requireType)=>{
+  let best=null;
+  for(const p of pool){
+   for(const w of (p[1]||[])){
+    const nw=norm(w);
+    const bare=nw.replace(/^(phuong|xa|dac khu)\s+/,'');
+    if(!bare||bare.length<2)continue;
+    // Tier 1: Khớp nguyên "phường/xã/đặc khu + tên"
+    const reFull=new RegExp('(?:^|[,\\s])'+escRe(nw)+'(?=$|[,\\s])');
+    if(reFull.test(nAll)){
+     const score=1000+nw.length;
+     if(!best||score>best.score)best={ward:w,prov:p[0],score};
+     continue;
+    }
+    if(requireType)continue;
+    // Tier 2: Trong tỉnh đã xác định — khớp đúng tên tách dấu phẩy
+    if(segs.some(sg=>sg===bare||sg===nw)){
+     const score=600+bare.length;
+     if(!best||score>best.score)best={ward:w,prov:p[0],score};
+     continue;
+    }
+    // Tier 3: Trong tỉnh đã xác định — khớp cụm từ nguyên trong địa chỉ bảo hiểm dài
+    if(bare.length>=4){
+     const reBare=new RegExp('(?:^|[,\\s])'+escRe(bare)+'(?=$|[,\\s])');
+     if(reBare.test(nAll)){
+      const score=300+bare.length;
+      if(!best||score>best.score)best={ward:w,prov:p[0],score};
+     }
+    }
+   }
+  }
+  return best;
+ };
+ let hit=bestProv?scanPool([bestProv],false):null;
+ if(!hit)hit=scanPool(VN34,true);
+ if(hit)return {formatted:hit.ward+', '+hit.prov,ward:hit.ward,prov:hit.prov,matched:true,raw:cleaned};
+ return {formatted:'',ward:'',prov:bestProv?bestProv[0]:'',matched:false,raw:cleaned};
+}
 function parseHisOcr(rawTxt){
  const txt=String(rawTxt||'').replace(/\r/g,'');
  const lines=txt.split('\n').map(l=>l.trim()).filter(Boolean);
@@ -1503,9 +1571,41 @@ function parseHisOcr(rawTxt){
   const mNs=txt.match(/(?:Ng[àa]y\s*sinh|NS)\s*[:\-]?\s*(?:\d{1,2}\/\d{1,2}\/)?(\d{4})\b/i);
   if(mNs){const yr=+mNs[1],cy=new Date().getFullYear();if(yr>=1900&&yr<=cy)out.age=String(cy-yr);}
  }
- // 4. Giới tính
- const mSex=txt.match(/Gi[ớo]i\s*t[íi]nh\s*[:\-]?\s*(Nam|N[ữưu])/i);
- if(mSex)out.sex=/^nam$/i.test(mSex[1])?'Nam':'Nữ';
+ // 4. Giới tính (tăng cường chịu lỗi OCR tiếng Việt + fallback đệm tên)
+ const normSexTok=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z]/g,'');
+ const matchSexWord=s=>{
+  const t=normSexTok(s);
+  if(t==='nam'||t==='nan'||t==='narn')return 'Nam';
+  if(/^n[uivwy]$/.test(t)||t==='nu'||t==='ni'||t==='nii'||t==='nư'||t==='nữ')return 'Nữ';
+  return '';
+ };
+ const sexLbl=/G[i1l|íì][ớoóòỏõọôốồổỗộơớờởỡợ0]i?\s*t[iíìỉĩị1l|]nh|G\.?\s*t[iíì]nh/i;
+ for(const ln of lines){
+  const ml=ln.match(new RegExp('(?:'+sexLbl.source+')\\s*[:\\-|\\[\\]()\\/\\\\._]{0,6}\\s*([^\\s,;\\t|\\[\\]]+)','i'));
+  if(ml){
+   const hit=matchSexWord(ml[1]);
+   if(hit){out.sex=hit;out.sexSrc='ocr';break;}
+  }
+  if(sexLbl.test(ln)){
+   const mr=ln.match(/(?:\bNam\b|\bN[ữưừứửữựùúủũụu]\b|\bN[iìí]\b)/i);
+   if(mr){out.sex=/^nam$/i.test(normSexTok(mr[0]))?'Nam':'Nữ';out.sexSrc='ocr';break;}
+  }
+ }
+ if(!out.sex){
+  const mChk=txt.match(/([✓✔☑xX●•]\s*)(Nam|N[ữưừứửữựùúủũụu])\b/i);
+  if(mChk){out.sex=/^nam$/i.test(normSexTok(mChk[2]))?'Nam':'Nữ';out.sexSrc='ocr';}
+ }
+ if(!out.sex){
+  const mFull=txt.match(/(?:\b|\s)(Nam|N[ữưừứửữự])(?:\b|\s)/g);
+  if(mFull){
+   const uniq=[...new Set(mFull.map(x=>normSexTok(x)==='nam'?'Nam':'Nữ'))];
+   if(uniq.length===1){out.sex=uniq[0];out.sexSrc='ocr';}
+  }
+ }
+ if(!out.sex&&out.name){
+  if(/\bTH[ỊIÌÍỈĨ]\b/i.test(out.name)){out.sex='Nữ';out.sexSrc='name';}
+  else if(/\bV[ĂAẮẰẲẴẶÂ]\s*N\b|\bV[ĂA]N\b/i.test(out.name)){out.sex='Nam';out.sexSrc='name';}
+ }
  // 5. Mã thẻ BHYT (ví dụ GB440401911774140450)
  const mBhyt=txt.match(/\b([A-Z]{2}\s*\d[\d\s]{12,18})\b/);
  if(mBhyt){const b=mBhyt[1].replace(/\s+/g,'').toUpperCase();if(/^[A-Z]{2}\d{13,18}$/.test(b))out.bhyt=b;}
@@ -1516,19 +1616,74 @@ function parseHisOcr(rawTxt){
  // 6. Số điện thoại (xử lý lỗi OCR chữ đỏ trên nền xám HIS)
  const phHit=extractHisPhone(txt);
  if(phHit)out.phone=phHit;
- // 7. Địa chỉ
- for(const ln of lines){
-  const m=ln.match(/[ĐD][ịi]a\s*ch[ỉi]\s*[:\-]?\s*(.+)/i);
+ // 7. Địa chỉ (hỗ trợ cả địa chỉ BHYT dài xuống dòng & tự lọc khớp xã/phường mới VN34)
+ const nextLblRe=/^(?:Ngh[ềeê]\s*nghi[ệeê]p|D[âa]n\s*t[ộoô]c|Qu[ốoô]c\s*t[ịi]ch|[ĐD][ốoô]i\s*t[ưu][ợo]ng|N[ơo]i\s*[ĐD]KKCB|N[ơo]i\s*l[àa]m\s*vi[ệe]c|Ng[ườu][ờo]i\s*nh[àa]|[ĐD]i[ệeê]n\s*tho[ạa]i|S[ĐD]T|M[ãa]\s*th[ẻe]|S[ốo]\s*th[ẻe]|BHYT|B[áa]c\s*s[ĩi]|Ng[àa]y\s*v[àa]o|Ti[ếe]p\s*nh[ậa]n|H[ọo]\s*t[êe]n|Gi[ớo]i\s*t[íi]nh|Tu[ổo]i)/i;
+ const addrCands=[];
+ for(let i=0;i<lines.length;i++){
+  const ln=lines[i];
+  const m=ln.match(/(?:[ĐDđd][ịiíìỉĩj]?a\s*ch[ỉiíìỉĩ]|N[ơo]i\s*[ởo]|Đ\/c|DC)(?:\s*(?:BHYT|th[ẻe]|tr[êe]n\s*th[ẻe]|hi[ệe]n\s*t[ạa]i))?\s*[:\-|\[\]]*\s*(.+)/i);
   if(m){
-   const ad=m[1].replace(/\s{2,}(Kinh|M[ườu][ờo]ng|Th[áa]i|T[àa]y|N[ùu]ng|Qu[ốo]c\s*t[ịi]ch|D[âa]n\s*t[ộo]c).*$/i,'')
-    .replace(/\s+(Qu[ốo]c\s*t[ịi]ch|D[âa]n\s*t[ộo]c|Ngh[ềe]\s*nghi[ệe]p).*$/i,'')
-    .replace(/[,\s]+$/,'').trim();
-   if(ad.length>=4){out.addr=ad;break;}
+   let combined=m[1];
+   if(lines[i+1]&&!nextLblRe.test(lines[i+1])&&lines[i+1].length<=90){
+    const curHit=matchVn34Address(combined);
+    if(!curHit.matched||combined.length<25)combined=combined+', '+lines[i+1];
+   }
+   const info=matchVn34Address(combined);
+   if(info.raw&&info.raw.length>=4)addrCands.push(info);
   }
  }
- // 8. Ngày vào viện / vào khoa
- const mAd=txt.match(/(?:V[àa]o\s*vi[ệe]n|Ng[àa]y\s*v[àa]o\s*khoa|Ti[ếe]p\s*nh[ậa]n)\s*[:\-]?\s*(\d{2})\/(\d{2})\/(\d{4})/i);
- if(mAd){const d=`${mAd[3]}-${mAd[2]}-${mAd[1]}`;if(d<=TODAY)out.admitDate=d;}
+ // Ưu tiên ứng viên khớp xã/phường mới VN34, nếu chưa có thì lấy dòng địa chỉ dài/đầy đủ nhất
+ const chosenAddr=addrCands.find(x=>x.matched)||addrCands.sort((a,b)=>(b.prov?1:0)-(a.prov?1:0)||b.raw.length-a.raw.length)[0];
+ if(chosenAddr){
+  if(chosenAddr.matched){
+   out.addr=chosenAddr.formatted;
+   out.addrProv=chosenAddr.prov;
+   out.addrMatched=true;
+   out.addrRaw=chosenAddr.raw;
+  }else{
+   out.addr=chosenAddr.raw;
+   out.addrProv=chosenAddr.prov||'';
+   out.addrMatched=false;
+  }
+ }else{
+  // Fallback: quét thẳng toàn văn bản xem có dòng BHYT chứa tên xã/phường mới + tỉnh
+  const fb=matchVn34Address(txt);
+  if(fb.matched&&fb.prov&&fb.ward){
+   out.addr=fb.formatted;
+   out.addrProv=fb.prov;
+   out.addrMatched=true;
+  }
+ }
+ // 8. Ngày vào viện — ƯU TIÊN TUYỆT ĐỐI "Ngày vào khoa" trên màn hình HIS
+ const parseIsoDMY=(raw)=>{
+  const s=String(raw||'').replace(/[Oo]/g,'0').replace(/[lI|]/g,'1');
+  const m=s.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/);
+  if(!m)return '';
+  const dd=+m[1],mm=+m[2],yy=+m[3];
+  if(yy<2000||yy>2100||mm<1||mm>12||dd<1||dd>31)return '';
+  const dt=new Date(yy,mm-1,dd);
+  if(dt.getFullYear()!==yy||dt.getMonth()!==mm-1||dt.getDate()!==dd)return '';
+  const iso=`${yy}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
+  return iso<=TODAY?iso:'';
+ };
+ const findDateByLabel=(re)=>{
+  for(let i=0;i<lines.length;i++){
+   const ln=lines[i];
+   const m=ln.match(re);
+   if(m){
+    const d1=parseIsoDMY(ln.slice(m.index+m[0].length));
+    if(d1)return d1;
+    if(lines[i+1]){const d2=parseIsoDMY(lines[i+1]);if(d2)return d2;}
+   }
+  }
+  return '';
+ };
+ const dKhoa=findDateByLabel(/(?:Ng[àaáảãạăâ]?y\s*)?v[àaáảãạ]o\s*khoa/i);
+ if(dKhoa){out.admitDate=dKhoa;out.admitSrc='khoa';}
+ else{
+  const dFb=findDateByLabel(/(?:Ng[àaáảãạăâ]?y\s*)?(?:v[àaáảãạ]o\s*vi[ệe]n|ti[ếe]p\s*nh[ậa]n)/i);
+  if(dFb){out.admitDate=dFb;out.admitSrc='fb';}
+ }
  // 9. BS điều trị (khớp nếu có trong danh sách DOCS)
  const mDoc=txt.match(/B[áa]c\s*s[ĩi]\s*[đd]i[ềe]u\s*tr[ịi]\s*[:\-]?\s*([^\n\t]{3,40})/i);
  if(mDoc&&typeof DOCS!=='undefined'){
@@ -1587,18 +1742,22 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
    }
    const filled=[];
    if(res.name){F('name').value=res.name;filled.push('Họ tên')}
-   if(res.sex){F('sex').value=res.sex;filled.push('Giới tính')}
+   if(res.sex){F('sex').value=res.sex;try{F('sex').dispatchEvent(new Event('change'))}catch(x){};filled.push('Giới tính ('+res.sex+(res.sexSrc==='name'?' · theo tên':'')+')')}
    if(res.age){F('age').value=res.age;filled.push('Tuổi')}
    if(res.code){F('code').value=res.code;filled.push('Mã BA ('+res.code+')')}
    if(res.bhyt&&F('bhyt')){F('bhyt').value=res.bhyt;filled.push('Mã BHYT')}
    if(res.phone){F('phone').value=res.phone;filled.push('SĐT ('+res.phone+')')}
-   if(res.admitDate&&res.admitDate<=TODAY){F('admitDate').value=res.admitDate;filled.push('Ngày vào')}
+   if(res.admitDate&&res.admitDate<=TODAY){F('admitDate').value=res.admitDate;const _adD=res.admitDate.split('-');filled.push((res.admitSrc==='khoa'?'Ngày vào khoa':'Ngày vào')+' ('+_adD[2]+'/'+_adD[1]+'/'+_adD[0]+')')}
    if(res.addr){
     const cleanAddr=res.addr.replace(/\s+/g,' ').replace(/[,\s]+$/,'').trim();
-    F('addr').value=cleanAddr;filled.push('Địa chỉ');
+    F('addr').value=cleanAddr;
     const pvSel=$('#pv34');
-    if(pvSel){const hit=VN34.find(p=>cleanAddr.toLowerCase().includes(p[0].toLowerCase().replace(/^(tỉnh|tp\.?|thành phố)\s+/i,'')));if(hit){pvSel.value=hit[0];pvSel.dispatchEvent(new Event('change'))}}
-    if(F('addr').value!==cleanAddr)F('addr').value=cleanAddr;
+    if(pvSel){
+     const pvName=res.addrProv||(VN34.find(p=>nz(cleanAddr).includes(nz(p[0].replace(/^(tỉnh|tp\.?|thành phố)\s+/i,''))))||[])[0]||'';
+     if(pvName)pvSel.value=pvName;
+    }
+    if(sg)sg.hidden=true;
+    filled.push(res.addrMatched?'Địa chỉ ('+cleanAddr+' · khớp xã/phường mới)':'Địa chỉ (chưa khớp xã/phường mới)');
    }
    if(res.doctor&&F('doctor')){F('doctor').value=res.doctor;filled.push('BS ĐT')}
    if(filled.length){dirty=true;if(typeof val==='function')try{val()}catch(x){};if(typeof zl==='function')try{zl(true)}catch(x){};ocrSt('✓ Đã tự động điền: '+filled.join(', ')+'. Hãy kiểm tra lại trước khi Lưu.','ok')}
