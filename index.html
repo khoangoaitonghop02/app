@@ -6674,4 +6674,152 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
  else init();
 })();
 </script>
+
+<style id="tbl-zoom-css">
+:root{--tz:1}
+@media(min-width:761px){
+ #main .tw > table{zoom:var(--tz)}
+ html.tz-compact #main .tw > table td,html.tz-compact #main .tw > table th{
+  padding-top:6px!important;
+  padding-bottom:6px!important;
+  line-height:1.28!important;
+ }
+}
+@media(max-width:760px){
+ #main .tz-wrap .tw > table{zoom:var(--tz)}
+}
+.tz-bar{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:6px;
+ margin:4px 0 8px;
+ padding:5px 9px;
+ border-radius:9px;
+ border:1px solid var(--bd);
+ background:color-mix(in srgb,var(--card2,var(--card)) 88%,transparent);
+ font-size:12px;
+ color:var(--mut);
+}
+.tz-lbl{font-weight:700;color:var(--tx);white-space:nowrap;margin-right:2px}
+.tz-presets{display:inline-flex;align-items:center;gap:4px}
+.tz-btn{
+ border:1px solid var(--bd);
+ background:var(--card);
+ color:var(--tx);
+ border-radius:7px;
+ padding:3px 8px;
+ min-height:26px;
+ font:inherit;
+ font-size:11.5px;
+ font-weight:700;
+ cursor:pointer;
+ transition:all .15s ease;
+ line-height:1;
+}
+.tz-btn:hover{border-color:var(--pri);color:var(--pri)}
+.tz-btn.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tz-step{width:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.tz-range{width:110px;accent-color:var(--pri);cursor:pointer;min-height:20px!important;margin:0}
+.tz-val{
+ min-width:38px;
+ text-align:center;
+ font-weight:800;
+ color:var(--pri);
+ font-variant-numeric:tabular-nums;
+ font-size:12px;
+}
+</style>
+<script id="tbl-zoom-js">
+(function(){
+ const KEY='kn_tbl_zoom_pct';
+ const PRESETS=[50,75,90,100];
+ let cur=100;
+ try{
+  const saved=parseInt(localStorage.getItem(KEY)||'100',10);
+  if(saved>=45&&saved<=140)cur=saved;
+ }catch(_){}
+
+ function applyZoom(pct,save){
+  const v=Math.max(45,Math.min(140,Math.round(pct)));
+  cur=v;
+  document.documentElement.style.setProperty('--tz',(v/100).toFixed(2));
+  document.documentElement.classList.toggle('tz-compact',v<=85);
+  if(save!==false){
+   try{localStorage.setItem(KEY,String(v));}catch(_){}
+  }
+  document.querySelectorAll('.tz-bar').forEach(bar=>{
+   const r=bar.querySelector('.tz-range');
+   if(r&&+r.value!==v)r.value=String(v);
+   const val=bar.querySelector('.tz-val');
+   if(val)val.textContent=v+'%';
+   bar.querySelectorAll('.tz-btn[data-p]').forEach(bt=>{
+    bt.classList.toggle('on',+bt.dataset.p===v);
+   });
+  });
+ }
+
+ function makeBar(){
+  const bar=document.createElement('div');
+  bar.className='tz-bar';
+  bar.innerHTML=
+   '<span class="tz-lbl">Hiển thị bảng:</span>'+
+   '<div class="tz-presets">'+
+   PRESETS.map(p=>`<button type="button" class="tz-btn${cur===p?' on':''}" data-p="${p}">${p}%</button>`).join('')+
+   '</div>'+
+   '<button type="button" class="tz-btn tz-step" data-d="-5" title="Thu nhỏ (-5%)">−</button>'+
+   `<input type="range" class="tz-range" min="45" max="140" step="5" value="${cur}" aria-label="Tỷ lệ hiển thị bảng">`+
+   '<button type="button" class="tz-btn tz-step" data-d="5" title="Phóng to (+5%)">+</button>'+
+   `<span class="tz-val">${cur}%</span>`;
+  bar.querySelectorAll('.tz-btn[data-p]').forEach(bt=>{
+   bt.onclick=()=>applyZoom(+bt.dataset.p);
+  });
+  bar.querySelectorAll('.tz-btn[data-d]').forEach(bt=>{
+   bt.onclick=()=>applyZoom(cur+(+bt.dataset.d));
+  });
+  const rng=bar.querySelector('.tz-range');
+  rng.oninput=()=>applyZoom(+rng.value);
+  return bar;
+ }
+
+ function shouldEnhance(card){
+  if(!card||card.dataset.tzDone==='1')return false;
+  if(card.closest('#ov')||card.closest('#lk'))return false;
+  const tw=card.querySelector('.tw');
+  if(!tw)return false;
+  const tbl=tw.querySelector('table');
+  if(!tbl)return false;
+  // Bỏ qua bảng quá nhỏ (chỉ 1 cột hoặc bảng nằm trong Tổng quan)
+  const v=(typeof view!=='undefined'&&view)?String(view):'';
+  if(v==='ov')return false;
+  const thCount=tbl.querySelectorAll('th').length;
+  return thCount>=4;
+ }
+
+ function scan(){
+  const main=document.getElementById('main');
+  if(!main)return;
+  main.querySelectorAll('.card').forEach(card=>{
+   if(!shouldEnhance(card))return;
+   if(card.querySelector('.tz-bar')){card.dataset.tzDone='1';return;}
+   const tw=card.querySelector('.tw');
+   // Chèn ngay phía trên bảng dữ liệu (sau thanh công cụ/tiêu đề)
+   const bar=makeBar();
+   tw.parentNode.insertBefore(bar,tw);
+   card.dataset.tzDone='1';
+  });
+ }
+
+ function init(){
+  applyZoom(cur,false);
+  scan();
+  const main=document.getElementById('main');
+  if(main){
+   new MutationObserver(()=>scan()).observe(main,{childList:true,subtree:true});
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+ else init();
+})();
+</script>
 </body></html>
