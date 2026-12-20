@@ -1554,14 +1554,35 @@ function parseHisOcr(rawTxt){
  if(!mCode)mCode=txt.match(/\b(\d{4,6}[.\-]\d{8})\b/);
  if(mCode){const dig=mCode[1].replace(/\D/g,'');if(dig.length>=8)out.code=dig.slice(-8);}
  if(!out.code){const mBa=txt.match(/S[ốo]\s*b[ệe]nh\s*[áa]n[^\d]{0,10}(\d{2}[.\-\s]?\d{6})/i);if(mBa)out.code=mBa[1].replace(/\D/g,'').slice(-8);}
- // 2. Họ tên / Tên BN
- const cleanName=s=>s.replace(/^[:\-\s.]+/,'').replace(/\s*(Ng[àaáảãạăâ]?[yv]?\s*s[iíìỉĩịl1|]?n?h?|N\.?\s*S\b|Tu[ổoốồổỗộô]?[iíìỉĩịl1]?|Gi[ớoớờởỡợơ]?[iíìỉĩị]?\s*t[íiìỉĩị]?nh|N[ữưừứửữự]|Nam|[ĐD][ịi]a\s*ch[ỉi]|\d{1,2}\/\d{1,2}\/\d{2,4}|\b\d{4}\b).*$/i,'').replace(/[^\p{L}\s]/gu,' ').replace(/\s+(ng[àaáảãạăâ]?y\s*s[iíìỉĩị]?n?h?|ng[àa]ys[iíìỉĩị]?n?h?|ng[àa]y|sinh|snh|ns|tu[ổo]i|gi[ớo]i|t[íi]nh).*$/i,'').replace(/\s+/g,' ').trim().toUpperCase();
+ // 2. Họ tên / Tên BN (không cắt nhầm tên như TUẤN, TUYẾT, TÚ, TÙNG, NAM)
+ const cleanName=s=>{
+  let t=String(s||'').replace(/^[:\-|\[\]()\s.]+/,'');
+  // Chỉ cắt tại nhãn trường kế tiếp (có ranh giới từ rõ ràng, không dùng Tu[o]?[i]?)
+  t=t.replace(/\s*(?:\|\s*.*|(?:Ngày|Ngay)\s*(?:sinh|snh|vào|vao)\b.*|N\.\s*S\.?\b.*|\bNS\s*[:\-]?\s*\d.*|\bTu[ổoốồổỗộôóòỏõọ][iíìỉĩịl1]?\s*[:\-]?\b.*|\bTuoi\s*[:\-]?\b.*|\bGi[ớoóòỏõọơớờởỡợ0]i\s*t[íiìỉĩị1l|]?nh\b.*|\bGioi\s*tinh\b.*|\bG\.?\s*t[íiì]nh\b.*|\b[ĐDđd][ịiíìỉĩ]a\s*ch[ỉiíìỉĩ]\b.*|\bDia\s*chi\b.*|\bD[âa]n\s*t[ộoô]c\b.*|\bQu[ốoô]c\s*t[ịi]ch\b.*|\bNgh[ềeê]\s*nghi[ệeê]p\b.*|\bS[ĐD]T\b.*|\b[ĐD]i[ệeê]n\s*tho[ạa]i\b.*|\bM[ãa]\s*(?:y\s*t[ếe]|BA|th[ẻe])\b.*|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}.*|\b\d{4}\b.*)$/i,'');
+  // Chỉ cắt chữ "Nam"/"Nữ" khi nó nằm cuối dòng như nhãn giới tính tách rời (sau >= 2 khoảng trắng hoặc có dấu : | -)
+  t=t.replace(/(?:\s{2,}|\s*[:|\-]\s*)(?:Nam|N[ữưừứửữự])\s*$/i,'');
+  t=t.replace(/[^\p{L}\s]/gu,' ').replace(/\s+/g,' ').trim().toUpperCase();
+  // Dọn các từ nhãn đơn lẻ bị OCR dính cuối tên (chỉ khi đứng riêng rẽ)
+  t=t.replace(/\s+(?:NGAY\s*SINH|NGÀY\s*SINH|NGAY|NGÀY|SINH|SNH|NS|TUOI|TUỔI|GIOI\s*TINH|GIỚI\s*TÍNH|GIOI|GIỚI|TINH|TÍNH)$/,'').trim();
+  return t;
+ };
  const candNames=[];
- for(const ln of lines){
-  let m=ln.match(/H[ọo]\s*(?:v[àa]\s*)?t[êe]n\s*[:\-]?\s*(.+)/i);
-  if(m){const nm=cleanName(m[1]);if(nm.length>=4)candNames.unshift(nm);}
-  m=ln.match(/T[êe]n\s*BN\s*[:\-]?\s*(.+)/i);
-  if(m){const nm=cleanName(m[1]);if(nm.length>=4)candNames.push(nm);}
+ for(let i=0;i<lines.length;i++){
+  const ln=lines[i];
+  let m=ln.match(/H[ọoóòỏõọ]\s*(?:(?:v[àaáảãạ]|&|\+)\s*)?t[êeéèẻẽẹ]n\s*[:\-|\[\]]*\s*(.*)/i);
+  if(m){
+   let rawN=m[1]||'';
+   if(!rawN.trim()&&lines[i+1])rawN=lines[i+1];
+   const nm=cleanName(rawN);
+   if(nm.length>=3)candNames.unshift(nm);
+  }
+  m=ln.match(/(?:T[êeéèẻẽẹ]n\s*(?:BN|b[ệe]nh\s*nh[âa]n)|H[ọo]\s*t[êe]n\s*BN)\s*[:\-|\[\]]*\s*(.*)/i);
+  if(m){
+   let rawN=m[1]||'';
+   if(!rawN.trim()&&lines[i+1])rawN=lines[i+1];
+   const nm=cleanName(rawN);
+   if(nm.length>=3)candNames.push(nm);
+  }
  }
  if(candNames.length)out.name=candNames[0];
  // 3. Tuổi (fallback năm sinh)
@@ -1603,8 +1624,8 @@ function parseHisOcr(rawTxt){
   }
  }
  if(!out.sex&&out.name){
-  if(/\bTH[ỊIÌÍỈĨ]\b/i.test(out.name)){out.sex='Nữ';out.sexSrc='name';}
-  else if(/\bV[ĂAẮẰẲẴẶÂ]\s*N\b|\bV[ĂA]N\b/i.test(out.name)){out.sex='Nam';out.sexSrc='name';}
+  if(/(?:^|\s)TH[ỊIÌÍỈĨ](?=$|\s)/i.test(out.name)){out.sex='Nữ';out.sexSrc='name';}
+  else if(/(?:^|\s)V[ĂAẮẰẲẴẶÂ]N(?=$|\s)/i.test(out.name)){out.sex='Nam';out.sexSrc='name';}
  }
  // 5. Mã thẻ BHYT (ví dụ GB440401911774140450)
  const mBhyt=txt.match(/\b([A-Z]{2}\s*\d[\d\s]{12,18})\b/);
