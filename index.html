@@ -1602,7 +1602,7 @@ function parseHisOcr(rawTxt){
    const gk=stripD(parts[last]);
    if(parts[last]===gk&&GIVEN_MAP[gk])parts[last]=GIVEN_MAP[gk];
   }
-  return parts.join(' ');
+  return parts.join(' ').normalize('NFC');
  };
  const candNames=[];
  for(let i=0;i<lines.length;i++){
@@ -1758,7 +1758,7 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  const v=id?{...D.patients.find(x=>x.id===id)}:{sex:'Nam',room:defRoom('Nam'),status:'active',...(pre||{}),...(pre&&kindOf(pre.room)==='nu'?{sex:'Nữ'}:{})},g=n=>esc(v[n]==null?'':v[n]);let prev='',olds=[],items=[],hi=0;const AL0={st:v.alst||'',list:(v.alg||[]).map(x=>({...x}))};
  const fld=(n,l,x)=>`<div><label>${l}</label><input name="${n}" value="${g(n)}" ${x||''}><div class="wn" id="w_${n}"></div></div>`;
  modal(`<form id="f" autocomplete="off"><div class="md-drag-hdr"><h2>${id?'Sửa':'Thêm'} bệnh nhân</h2><span class="md-drag-tip">⋮⋮ Kéo để di chuyển</span></div>${id?alBanner(v,'scroll'):''}<div id="old"></div>${scanBar(id)}<div class="ocr-bar"><div class="ocr-btns"><button type="button" class="b" id="ocrPaste">📋 Dán ảnh thông tin (Ctrl+V)</button><button type="button" class="b" id="ocrPick">🖼 Chọn ảnh</button><input type="file" id="ocrFile" accept="image/*" hidden></div><div class="ocr-prev" id="ocrPrev" hidden><img id="ocrImg" alt="Ảnh thông tin"><div style="flex:1;min-width:0"><div class="mut" style="font-size:11.5px">Ảnh tự động xoá sau 30 phút khi lưu thành công.</div><button type="button" class="l d" id="ocrClr" style="padding:2px 0;font-size:12px">✕ Xóa ảnh</button></div></div><div class="ocr-st" id="ocrSt">Dán ảnh màn hình hành chính (hoặc Ctrl+V) để tự động điền thông tin. Mã bệnh án lấy 8 số cuối của Mã y tế.</div></div><div class="fg">
- <div class="w"><label>Họ tên (tự động IN HOA)</label><input name="name" required style="text-transform:uppercase" value="${g('name')}"></div>
+ <div class="w"><label>Họ tên (tự động IN HOA)</label><input name="name" required autocomplete="off" spellcheck="false" style="font-family:'Segoe UI',Roboto,Arial,'Be Vietnam Pro',sans-serif;line-height:1.7;padding-top:10px;padding-bottom:10px" value="${g('name')}"><div id="nmFixHint" hidden style="margin-top:4px;font-size:12px;color:var(--mut)"><span style="margin-right:6px">Phát hiện họ có thể thiếu dấu ngã:</span><button type="button" class="b" id="nmFixBtn" style="min-height:26px;padding:2px 9px;font-size:12px;font-weight:700;border-color:var(--pri);color:var(--pri)">Đổi thành NGUYỄN</button></div></div>
  <div><label>Giới tính</label><select name="sex">${['Nam','Nữ'].map(o=>`<option ${v.sex===o?'selected':''}>${o}</option>`).join('')}</select></div>
  ${fld('age','Tuổi','type="number" min="0" max="120"')}${fld('code','Mã bệnh án (8 số)','required inputmode="numeric" maxlength="8"')}${fld('bhyt','Mã thẻ BHYT','placeholder="VD: GB440401911774140450" style="text-transform:uppercase" maxlength="25"')}${fld('phone','Số điện thoại (10 số)','inputmode="tel" maxlength="12"')}
  <div><label>Kiểm tra Zalo</label><div class="tools"><a id="zk" target="_blank" rel="noopener" style="text-decoration:none;color:var(--pri);padding:6px 10px;border:1px solid var(--bd);border-radius:8px">Mở Zalo</a><select name="zalo" style="flex:1;min-width:0">${ZS.map(o=>`<option ${v.zalo===o?'selected':''}>${o}</option>`).join('')}</select></div><div id="zlAlert"></div></div>
@@ -1800,7 +1800,7 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
     }catch(x){}
    }
    const filled=[];
-   if(res.name){F('name').value=res.name;filled.push('Họ tên')}
+   if(res.name){F('name').value=String(res.name).normalize('NFC').toUpperCase();if(typeof syncNmHint==='function')syncNmHint();filled.push('Họ tên')}
    if(res.sex){F('sex').value=res.sex;try{F('sex').dispatchEvent(new Event('change'))}catch(x){};filled.push('Giới tính ('+res.sex+(res.sexSrc==='name'?' · theo tên':'')+')')}
    if(res.age){F('age').value=res.age;filled.push('Tuổi')}
    if(res.code){F('code').value=res.code;filled.push('Mã BA ('+res.code+')')}
@@ -1961,14 +1961,33 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  ad.oninput=()=>runAdSugg(false);
  ad.onkeydown=e=>{if(sg.hidden)return;const n=items.length;if(e.key==='ArrowDown'){e.preventDefault();hi=(hi+1)%n;draw()}else if(e.key==='ArrowUp'){e.preventDefault();hi=(hi-1+n)%n;draw()}else if(e.key==='Enter'){e.preventDefault();pick(hi)}else if(e.key==='Escape'){e.preventDefault();shut()}};
  sg.onmousedown=e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();pick(+d.dataset.i)}};ad.onblur=shut;
- F('name').onblur=()=>{F('name').value=F('name').value.toUpperCase().replace(/\s+/g,' ').trim()};
+ F('name').onblur=()=>{F('name').value=String(F('name').value||'').normalize('NFC').toUpperCase().replace(/\s+/g,' ').trim()};
  const chk=()=>{if(id)return;const nm=nz(F('name').value),cd=nz(F('code').value),pn=ph(F('phone').value),G={};
   live('patients').forEach(p=>{const w=[];if(cd&&nz(p.code)===cd)w.push('mã BA');if(pn&&ph(p.phone)===pn)w.push('SĐT');if(nm&&nz(p.name)===nm)w.push('họ tên');if(w.length<2)return;
    const k=nz(p.code)||ph(p.phone)||nz(p.name),o=G[k]||(G[k]={n:0,w:new Set()});o.n++;w.forEach(x=>o.w.add(x));if(!o.p||(p.admitDate||'')>(o.p.admitDate||''))o.p=p});
   const L=Object.values(G).slice(0,3);olds=L.map(o=>o.p);
   $('#old').innerHTML=L.map((o,i)=>`<div class="old"><b>Bệnh nhân cũ?</b> ${esc(o.p.name)} · trùng ${[...o.w].join(', ')} · ${o.n} lần nhập viện · gần nhất ${esc(o.p.admitDate)}${isDc(o.p)?' (đã ra viện)':' <span class="tag bad">đang điều trị</span>'}<br><span class="mut">${esc(o.p.dx)}</span><button type="button" class="b" data-o="${i}">Dùng thông tin này</button></div>`).join('')};
  $('#old').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const p=olds[+b.dataset.o];['name','code','age','sex','phone','addr'].forEach(k=>{if(p[k]!=null)F(k).value=p[k]});if(p.zalo)F('zalo').value=p.zalo;prev=p.id;val();zl();dirty=true;$('#old').innerHTML='<div class="old">Đã điền từ hồ sơ cũ: '+esc(p.name)+'</div>'};
- ['name','code','phone'].forEach(n=>F(n).addEventListener('input',chk));F('code').addEventListener('input',val);F('phone').addEventListener('input',()=>{val();zl()});val();zl();
+ ['name','code','phone'].forEach(n=>F(n).addEventListener('input',chk));
+ const syncNmHint=()=>{
+  const box=$('#nmFixHint'),bt=$('#nmFixBtn');
+  if(!box||!bt)return;
+  const val=String(F('name').value||'').normalize('NFC').trim();
+  const m=val.match(/^(NGUY[EÊÉÈẺẸẾỀỂỆeêéèẻẹếềểệ][Nn])(\s|$)/);
+  box.hidden=!m;
+ };
+ F('name').addEventListener('input',syncNmHint);
+ F('name').addEventListener('blur',syncNmHint);
+ if($('#nmFixBtn'))$('#nmFixBtn').onclick=()=>{
+  const val=String(F('name').value||'').normalize('NFC').trim();
+  const fixed=val.replace(/^(NGUY[EÊÉÈẺẸẾỀỂỆeêéèẻẹếềểệ][Nn])(\s|$)/,'NGUYỄN$2').toUpperCase();
+  F('name').value=fixed;
+  dirty=true;
+  syncNmHint();
+  chk();
+  F('name').focus();
+ };
+ syncNmHint();F('code').addEventListener('input',val);F('phone').addEventListener('input',()=>{val();zl()});val();zl();
  $('#td').onclick=()=>{F('admitDate').value=TODAY;dirty=true};
  if(!id&&can('sc')){const msg=(t,bad)=>{const e=$('#scm');e.textContent=t;e.style.color=bad?'var(--bad)':''};
  const fillOld=p=>{['name','code','age','sex','phone','addr'].forEach(k=>{if(p[k]!=null&&p[k]!=='')F(k).value=p[k]});if(p.zalo)F('zalo').value=p.zalo;prev=p.id;val();zl();dirty=true};
