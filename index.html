@@ -772,7 +772,7 @@ main.vt .tk-hgrid>*:nth-child(2){animation-delay:.08s}
 .ocr-bar{margin:8px 0 12px;padding:10px 12px;border:1.5px dashed color-mix(in srgb,var(--pri) 45%,var(--bd));border-radius:11px;background:color-mix(in srgb,var(--pri) 5%,var(--card))}
 .ocr-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ocr-btns .b{font-size:13px;padding:7px 12px}
-.ocr-prev{display:flex;align-items:center;gap:10px;margin-top:8px}
+.ocr-prev{display:flex;align-items:center;gap:10px;margin-top:8px}.ocr-prev[hidden]{display:none!important}
 .ocr-prev img{max-height:68px;max-width:120px;border-radius:7px;border:1px solid var(--bd);object-fit:cover;cursor:zoom-in}
 .ocr-st{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.4}
 .ocr-st.ok{color:var(--pri);font-weight:600}
@@ -1999,8 +1999,8 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
   F('name').focus()};
  $('#scc').onclick=()=>camScan(onCode)}
  f.onsubmit=async e=>{e.preventDefault();const o={...v};new FormData(f).forEach((x,k)=>o[k]=x);o.yc=F('yc').checked;
-  const ao=alOut(AL0);if(ao.err)return alert(ao.err);o.alst=ao.alst;o.alg=ao.alg;o.bh=bhNext(v,o,!!id);
-  o.name=o.name.toUpperCase().replace(/\s+/g,' ').trim();o.phone=ph(o.phone);o.code=String(o.code).trim();
+  const ao=alOut(AL0);if(ao.err)return alert(ao.err);if(!id&&!ao.alst){const _alBox=f.querySelector('.aled,[data-al],input[name="alst"]');if(_alBox){_alBox.scrollIntoView({behavior:'smooth',block:'center'});_alBox.style.outline='2px solid #e11d48';setTimeout(()=>{_alBox.style.outline='';},2400);}return alert('Bệnh nhân chưa khai thác tiền sử dị ứng thuốc');}o.alst=ao.alst;o.alg=ao.alg;o.bh=bhNext(v,o,!!id);
+  o.name=String(o.name||'').normalize('NFC').toUpperCase().replace(/\s+/g,' ').trim();o.phone=ph(o.phone);o.code=String(o.code).trim();
   if(!/^\d{8}$/.test(o.code))return alert('Mã bệnh án phải đủ 8 chữ số.');
   if(o.phone&&!phOk(o.phone))return alert('Số điện thoại phải đủ 10 số (đầu 03/05/07/08/09).');
   if(o.admitDate>TODAY)return alert('Ngày vào viện không được sau ngày hôm nay.');
