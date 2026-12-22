@@ -2524,8 +2524,8 @@ window.alert=m=>{dlg(m)};
 const ask=(m,o)=>dlg(m,{cancel:'Hủy',...(o||{})});
 const shrink=f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k0=Math.min(1,1000/Math.max(im.width,im.height));let sc=1,out='';for(;;){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k0*sc));c.height=Math.max(1,Math.round(im.height*k0*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',.6);if(out.length<=180000||sc<.3)break;sc*=.8}res(out)};im.src=r.result};r.readAsDataURL(f)});
 function det(k){const a=act(),P=live('patients');let t='',h='',L=[];
- const pt2=L=>tbl(['Họ tên','Giới / Tuổi','Phòng / Giường','Ngày vào','Số ngày','Chẩn đoán','BS ĐT'],[...L].sort((x,y)=>days(y)-days(x)).map(p=>`<tr><td><button type="button" class="l" onclick="closeM();ptQuick('${p.id}')"><b>${esc(p.name)}</b></button> ${bdg(p)}</td><td>${esc(p.sex)} / ${esc(p.age)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td><span class="tag ${days(p)>10?'bad blink':days(p)>7?'w':''}">${days(p)}</span></td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td></tr>`).join(''),'Không có bệnh nhân.');
- if(k==='op'){t='Ca mổ hôm nay';h=tbl(['Họ tên','Giường','Chẩn đoán','PP phẫu thuật','Loại PT','PTV chính','Thời lượng','Tình trạng'],live('surgeries').filter(s=>!s.ext&&s.date===TODAY&&!hoan(s)).map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.bed)}</td><td>${esc(s.dx)}</td><td>${esc(s.method)}</td><td>${s.stype?`<span class="tag ${STC[s.stype]||''}">${esc(s.stype)}</span>`:''}</td><td>${esc(s.lead)||'<span class="mut">Chờ phân</span>'}</td><td>${s.dur?esc(s.dur)+' phút':''}</td><td>${esc(s.status)}</td></tr>`).join(''),'Hôm nay không có ca mổ.')}
+ const pt2=L=>tbl(['STT','Họ tên','Giới / Tuổi','Phòng / Giường','Ngày vào','Số ngày','Chẩn đoán','BS ĐT'],[...L].sort((x,y)=>days(y)-days(x)).map((p,idx)=>`<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><button type="button" class="l" onclick="closeM();ptQuick('${p.id}')"><b>${esc(p.name)}</b></button> ${bdg(p)}</td><td>${esc(p.sex)} / ${esc(p.age)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td><span class="tag ${days(p)>10?'bad blink':days(p)>7?'w':''}">${days(p)}</span></td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td></tr>`).join(''),'Không có bệnh nhân.');
+ if(k==='op'){t='Ca mổ hôm nay';h=tbl(['STT','Họ tên','Giường','Chẩn đoán','PP phẫu thuật','Loại PT','PTV chính','Thời lượng','Tình trạng'],live('surgeries').filter(s=>!s.ext&&s.date===TODAY&&!hoan(s)).map((s,idx)=>`<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><b>${esc(s.name)}</b></td><td>${esc(s.bed)}</td><td>${esc(s.dx)}</td><td>${esc(s.method)}</td><td>${s.stype?`<span class="tag ${STC[s.stype]||''}">${esc(s.stype)}</span>`:''}</td><td>${esc(s.lead)||'<span class="mut">Chờ phân</span>'}</td><td>${s.dur?esc(s.dur)+' phút':''}</td><td>${esc(s.status)}</td></tr>`).join(''),'Hôm nay không có ca mổ.')}
  else if(k==='rv'){t='Ra viện hôm nay và ngày mai';h='<h3>Hôm nay ('+TODAY+')</h3>'+pt2(P.filter(p=>dcd(p)===TODAY))+'<h3>Ngày mai ('+TOM+')</h3>'+pt2(P.filter(p=>dcd(p)===TOM))}
  else{if(k==='o10'){t='Bệnh nhân nằm trên 10 ngày';L=a.filter(p=>days(p)>10)}else if(k==='o8'){t='Bệnh nhân nằm 8–10 ngày';L=a.filter(p=>days(p)>7&&days(p)<=10)}
   else if(/^b\d$/.test(k)){const i=+k[1],f=[d=>d<=3,d=>d>3&&d<=7,d=>d>7&&d<=10,d=>d>10][i];t='Ngày điều trị '+['≤ 3 ngày','4 – 7 ngày','8 – 10 ngày','> 10 ngày'][i];L=a.filter(p=>f(days(p)))}
@@ -4632,10 +4632,10 @@ ar(){
    <button type="button" class="${_arF==='chuyen_tuyen'?'on':''}" onclick="_arF='chuyen_tuyen';render()">🚑 Chuyển tuyến (${cntCt})</button>
    <button type="button" class="${_arF==='chuyen_khoa'?'on':''}" onclick="_arF='chuyen_khoa';render()">🔄 Chuyển khoa (${cntCk})</button>
   </div>
-  ${tbl(['Họ tên','Mã BA','Hình thức / Nơi đến','Ngày vào','Ngày KT','Ngày giường (TT39)','Chẩn đoán','BS ĐT',''],L.map(p=>{
+  ${tbl(['STT','Họ tên','Mã BA','Hình thức / Nơi đến','Ngày vào','Ngày KT','Ngày giường (TT39)','Chẩn đoán','BS ĐT',''],L.map((p,idx)=>{
    const ot=p.outType||'ra_vien',r=bedDaysTT39(p);
    const badge=ot==='chuyen_tuyen'?`<span class="pl" style="background:#ea580c">🚑 Chuyển tuyến</span>`:ot==='chuyen_khoa'?`<span class="pl" style="background:#7c3aed">🔄 Chuyển khoa</span>`:`<span class="tag ok">Ra viện</span>`;
-   return `<tr><td><b>${esc(p.name)}</b> ${p.sameDay?'<span class="pl" style="background:#0891b2">⚡ Trong ngày</span>':''}</td><td>${esc(p.code)}</td><td>${badge}${p.outDest?`<div style="font-size:11.5px;margin-top:2px;color:var(--mut)">→ ${esc(p.outDest)}${p.outTime?' ('+esc(p.outTime)+')':''}</div>`:''}</td><td>${esc(p.admitDate)}</td><td>${esc(dcd(p))}</td><td title="${esc(r.note)}" style="font-weight:700;text-align:center">${r.n}</td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td><td style="white-space:nowrap">${role==='admin'?`<button class="l" onclick="editP('${p.id}')">Sửa</button><button class="l" onclick="dcForm('${p.id}')" title="Sửa ngày / hình thức ra viện">Ngày/HT</button><button class="l" style="color:#0891b2;font-weight:700" onclick="dcCancel('${p.id}')" title="Hoàn ra viện về danh sách khoa">Hoàn RV</button><button class="l d" onclick="soft('patients','${p.id}')">Xóa</button>`:dcd(p)===TODAY?`<button class="l" onclick="dcForm('${p.id}')">Sửa</button><button class="l d" onclick="dcCancel('${p.id}')">Hủy</button>`:'<span class="tag">Đã khóa</span>'}</td></tr>`;
+   return `<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><b>${esc(p.name)}</b> ${p.sameDay?'<span class="pl" style="background:#0891b2">⚡ Trong ngày</span>':''}</td><td>${esc(p.code)}</td><td>${badge}${p.outDest?`<div style="font-size:11.5px;margin-top:2px;color:var(--mut)">→ ${esc(p.outDest)}${p.outTime?' ('+esc(p.outTime)+')':''}</div>`:''}</td><td>${esc(p.admitDate)}</td><td>${esc(dcd(p))}</td><td title="${esc(r.note)}" style="font-weight:700;text-align:center">${r.n}</td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td><td style="white-space:nowrap">${role==='admin'?`<button class="l" onclick="editP('${p.id}')">Sửa</button><button class="l" onclick="dcForm('${p.id}')" title="Sửa ngày / hình thức ra viện">Ngày/HT</button><button class="l" style="color:#0891b2;font-weight:700" onclick="dcCancel('${p.id}')" title="Hoàn ra viện về danh sách khoa">Hoàn RV</button><button class="l d" onclick="soft('patients','${p.id}')">Xóa</button>`:dcd(p)===TODAY?`<button class="l" onclick="dcForm('${p.id}')">Sửa</button><button class="l d" onclick="dcCancel('${p.id}')">Hủy</button>`:'<span class="tag">Đã khóa</span>'}</td></tr>`;
   }).join(''),'Chưa có bệnh nhân trong mục này.')}
  </div>`},
 
@@ -8861,10 +8861,10 @@ function showLoginTransition(acc){
   padding:0 6px;
   border-radius:999px;
   font-size:12px;
-  font-weight:700;
+  font-weight:800;
   color:#0f766e;
-  background:#f0fdfa;
-  border:1px solid #99f6e4;
+  background:#ccfbf1;
+  border:1px solid #5eead4;
   font-variant-numeric:tabular-nums;
 }
 [data-theme="dark"] .pt-stt{
