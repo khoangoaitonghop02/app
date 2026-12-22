@@ -8382,38 +8382,93 @@ function navCfgOpen(){
 </script>
 
 <style id="user-set-css">
-.us-sec{
-  margin-top:12px;
-  padding:11px 12px;
-  border:1px solid var(--bd,#e2e8f0);
-  border-radius:12px;
+.us-modal{
+  width:min(450px,94vw)!important;
+  max-height:86vh!important;
+  display:flex!important;
+  flex-direction:column!important;
+  background:var(--card,#fff)!important;
+  color:var(--tx,#0f172a)!important;
+  border-radius:14px!important;
+  border:1px solid var(--bd,#cbd5e1)!important;
+  box-shadow:0 18px 42px rgba(15,23,42,.28)!important;
+  overflow:hidden!important;
+  padding:0!important;
+}
+.us-hd{
+  flex:0 0 auto;
+  padding:11px 14px 8px;
+  border-bottom:1px solid var(--bd,#e2e8f0);
+  background:var(--card,#fff);
+  cursor:grab;
+}
+.us-hd h2{margin:0;font-size:15.5px;line-height:1.25}
+.us-hd .mut{font-size:11.5px;margin-top:2px;line-height:1.3}
+.us-body{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  padding:9px 12px 10px;
+}
+.us-ft{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+  padding:9px 12px;
+  border-top:1px solid var(--bd,#e2e8f0);
   background:var(--bg2,#f8fafc);
 }
+.us-ft .b{padding:6px 11px!important;min-height:32px!important;font-size:12.5px!important}
+.us-sec{
+  margin-top:8px;
+  padding:8px 10px;
+  border:1px solid var(--bd,#e2e8f0);
+  border-radius:10px;
+  background:var(--bg2,#f8fafc);
+}
+.us-sec:first-child{margin-top:0}
 .us-st{
-  font-size:12px;
+  font-size:11px;
   font-weight:700;
   text-transform:uppercase;
   letter-spacing:.3px;
   color:var(--mu,#64748b);
-  margin-bottom:8px;
+  margin-bottom:4px;
 }
-.us-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:7px 0;
+.us-row,label.us-row{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  padding:5px 0!important;
+  margin:0!important;
   border-bottom:1px dashed var(--bd,#e2e8f0);
+  cursor:default;
 }
-.us-row:last-child{border-bottom:0;padding-bottom:2px}
-.us-row .us-l b{display:block;font-size:13.5px;color:var(--tx,#0f172a)}
-.us-row .us-l small{display:block;font-size:12px;color:var(--mu,#64748b);margin-top:1px}
-.us-sw{width:42px!important;height:24px!important;min-height:0!important;accent-color:#0f766e;cursor:pointer;flex-shrink:0}
-.us-zbtns{display:flex;gap:5px;flex-wrap:wrap}
-.us-zbtns button{padding:4px 10px;min-height:30px;font-size:12px;font-weight:700;border-radius:8px;border:1px solid var(--bd,#cbd5e1);background:var(--card,#fff);color:var(--tx,#334155);cursor:pointer}
+label.us-row{cursor:pointer}
+.us-row:last-child{border-bottom:0;padding-bottom:1px!important}
+.us-row .us-l{flex:1 1 auto;min-width:0}
+.us-row .us-l b{display:block;font-size:12.5px;line-height:1.25;color:var(--tx,#0f172a)}
+.us-row .us-l small{display:block;font-size:11px;line-height:1.25;color:var(--mu,#64748b);margin-top:1px;font-weight:400}
+.us-sw{
+  width:19px!important;
+  height:19px!important;
+  min-height:0!important;
+  margin:0!important;
+  flex:0 0 19px!important;
+  accent-color:#0f766e;
+  cursor:pointer;
+}
+.us-zbtns{display:flex;gap:4px;flex-wrap:nowrap;flex-shrink:0}
+.us-zbtns button{padding:3px 7px;min-height:26px;font-size:11.5px;font-weight:700;border-radius:7px;border:1px solid var(--bd,#cbd5e1);background:var(--card,#fff);color:var(--tx,#334155);cursor:pointer}
 .us-zbtns button.on{background:#0f766e;border-color:#0f766e;color:#fff}
-.us-note{font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:7px 9px;margin-top:8px}
-[data-theme="dark"] .us-sec{background:#111827;border-color:#263244}
+.us-note{font-size:11px;line-height:1.3;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:7px;padding:5px 8px;margin-top:6px}
+.us-row .b{padding:4px 9px!important;min-height:28px!important;font-size:11.5px!important;white-space:nowrap;flex-shrink:0}
+[data-theme="dark"] .us-modal,[data-theme="dark"] .us-hd{background:#1e293b!important;border-color:#334155!important}
+[data-theme="dark"] .us-ft,[data-theme="dark"] .us-sec{background:#111827!important;border-color:#263244!important}
 [data-theme="dark"] .us-row{border-color:#263244}
 [data-theme="dark"] .us-zbtns button{background:#1f2937;border-color:#334155;color:#e5e7eb}
 [data-theme="dark"] .us-zbtns button.on{background:#0f766e;border-color:#0f766e;color:#fff}
@@ -8427,9 +8482,10 @@ function userSetOpen(){
   let curZ=90;
   try{curZ=parseInt(localStorage.getItem('kn_tbl_zoom_pct')||'90',10)||90;}catch(_){}
   const roleTxt=(typeof GR==='object'&&GR&&GR[role])?GR[role]:role;
-  modal(`<div style="width:min(540px,100%)">`
-    +`<h2>Cài đặt cá nhân & thiết bị</h2>`
-    +`<div class="mut" style="font-size:12.5px">Tài khoản: <b>${esc(me)}</b> (${esc(roleTxt)}). Các thiết lập bên dưới lưu <b>riêng cho thiết bị này</b>.</div>`
+  modal(`<div class="us-modal">`
+    +`<div class="us-hd"><h2>Cài đặt cá nhân & thiết bị</h2>`
+    +`<div class="mut">Tài khoản: <b>${esc(me)}</b> (${esc(roleTxt)}) · Lưu riêng máy này</div></div>`
+    +`<div class="us-body">`
     +`<div class="us-sec">`
       +`<div class="us-st">Cài đặt đăng nhập (máy này)</div>`
       +`<label class="us-row"><div class="us-l"><b>Nhớ tài khoản</b><small>Tự chọn sẵn nhóm & tên đăng nhập ở màn hình khóa</small></div><input type="checkbox" id="us_remu" class="us-sw" ${dc.remUser?'checked':''}></label>`
@@ -8454,8 +8510,9 @@ function userSetOpen(){
       +`<div class="us-row"><div class="us-l"><b>Mật khẩu tài khoản</b><small>Đổi mật khẩu đăng nhập định kỳ để bảo mật</small></div>`
       +`<button type="button" class="b" onclick="pwForm(false)">🔑 Đổi mật khẩu</button></div>`
     +`</div>`
-    +`<div class="tools" style="margin-top:14px">`
-      +`<button type="button" class="b" id="us_clr">Xóa đăng nhập đã nhớ</button>`
+    +`</div>`
+    +`<div class="us-ft">`
+      +`<button type="button" class="b" id="us_clr">Xóa nhớ</button>`
       +`<span class="sp"></span>`
       +`<button type="button" class="b" onclick="closeM()">Đóng</button>`
       +`<button type="button" class="b p" id="us_save">Lưu cài đặt</button>`
