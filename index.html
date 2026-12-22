@@ -2435,7 +2435,7 @@ if($('#lrem'))$('#lrem').onchange=e=>{
  else{try{localStorage.setItem('kn_rem','1')}catch(x){}}
 };
 let _ovLastView='',_ovDataKey='',_ovRaf=0,_ovT0=0,_ovDur=1750;
-function enter(a){try{sessionStorage.removeItem('kn_no_auto')}catch(e){}lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}const _pw=$('#lp')?$('#lp').value:'';if(_pw)window._sessPw=_pw;saveRemAcc(a,_pw);curId=a.id;role=a.role;me=a.name;$('#lk').hidden=true;$('#lp').value='';$('#lm').textContent='';whoSet();['pwb','lob','hkb','fub'].forEach(i=>{if($('#'+i))$('#'+i).hidden=false});window._fuAutoShown=false;setTimeout(()=>{if(curId&&!mustChange(curId)&&window.fuCheckLogin)window.fuCheckLogin()},1200);view='ov';sd='main';hk=role==='nurse'?'yl':'bs';idle=Date.now();loginAt=Date.now();render();log('Đăng nhập','');if(mustChange(a.id))pwForm(true)}
+function enter(a){try{sessionStorage.removeItem('kn_no_auto')}catch(e){}lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}const _pw=$('#lp')?$('#lp').value:'';if(_pw)window._sessPw=_pw;saveRemAcc(a,_pw);curId=a.id;role=a.role;me=a.name;$('#lk').hidden=true;$('#lp').value='';$('#lm').textContent='';whoSet();['pwb','lob','hkb','fub'].forEach(i=>{if($('#'+i))$('#'+i).hidden=false});window._fuAutoShown=false;setTimeout(()=>{if(curId&&!mustChange(curId)&&window.fuCheckLogin)window.fuCheckLogin()},1200);view='ov';sd='main';hk=role==='nurse'?'yl':'bs';idle=Date.now();loginAt=Date.now();if(typeof showLoginTransition==='function'&&!mustChange(a.id))showLoginTransition(a);render();log('Đăng nhập','');if(mustChange(a.id))pwForm(true)}
 function lockApp(){if(curId){try{sessionStorage.setItem('kn_no_auto','1')}catch(e){}log('Đăng xuất','');fbStop()}curId='';role='';me='';lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}closeM();rdClose();if($('#fub'))$('#fub').hidden=true;window._fuAutoShown=false;$('#main').innerHTML='';$('#nav').innerHTML='';if($('#mnav'))$('#mnav').hidden=true;if($('#mdraw'))$('#mdraw').classList.remove('o');$('#lk').hidden=false;['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=true});$('#who').textContent='';applyRemAcc()}
 ['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,()=>{idle=Date.now()}));
 setInterval(()=>{const im=(typeof getDevCfg==='function'?getDevCfg().idleMin:15);if(im>0&&curId&&Date.now()-idle>im*60000)lockApp()},30000);
@@ -8598,5 +8598,254 @@ function userSetOpen(){
     }
   },800);
 })();
+</script>
+
+<style id="login-fx-css">
+#kn-login-fx{
+  position:fixed;
+  inset:0;
+  z-index:200000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:radial-gradient(circle at 75% 22%,rgba(16,185,129,.26),transparent 42%),
+             radial-gradient(circle at 18% 82%,rgba(14,165,233,.16),transparent 45%),
+             linear-gradient(135deg,#041016 0%,#071b20 48%,#06261d 100%);
+  opacity:0;
+  transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1);
+  pointer-events:all;
+}
+#kn-login-fx.in{opacity:1;transform:scale(1)}
+#kn-login-fx.out{opacity:0;transform:scale(1.045);pointer-events:none}
+.lfx-orb{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(55px);
+  opacity:.42;
+  animation:lfxDrift 5s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+.lfx-orb.a{width:360px;height:360px;background:#10b981;top:-110px;right:-90px}
+.lfx-orb.b{width:300px;height:300px;background:#0d9488;bottom:-90px;left:-70px;animation-delay:-2s}
+.lfx-grid{
+  position:absolute;
+  inset:0;
+  background-image:linear-gradient(rgba(45,212,191,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(45,212,191,.045) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(circle at center,#000 18%,transparent 76%);
+  -webkit-mask-image:radial-gradient(circle at center,#000 18%,transparent 76%);
+  pointer-events:none;
+}
+.lfx-card{
+  position:relative;
+  width:min(430px,90vw);
+  padding:30px 26px 24px;
+  border-radius:22px;
+  background:rgba(7,22,27,.72);
+  border:1px solid rgba(52,211,153,.28);
+  box-shadow:0 28px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  text-align:center;
+  color:#f1f5f9;
+  transform:translateY(14px) scale(.97);
+  opacity:0;
+  transition:transform .52s cubic-bezier(.16,1,.3,1),opacity .45s ease;
+}
+#kn-login-fx.in .lfx-card{transform:translateY(0) scale(1);opacity:1}
+.lfx-ring{
+  position:relative;
+  width:94px;
+  height:94px;
+  margin:0 auto 16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.lfx-ring svg.lfx-spin{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  animation:lfxSpin 1.35s linear infinite;
+}
+.lfx-ring.done svg.lfx-spin{animation:none}
+.lfx-logo{
+  width:70px;
+  height:70px;
+  border-radius:50%;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  box-shadow:0 0 28px rgba(16,185,129,.42);
+}
+.lfx-logo img{width:100%;height:100%;object-fit:contain;padding:4px}
+.lfx-ok{
+  position:absolute;
+  right:-2px;
+  bottom:-2px;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:#10b981;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 14px rgba(16,185,129,.65);
+  border:2px solid #06211c;
+  transform:scale(0);
+  transition:transform .34s cubic-bezier(.34,1.56,.64,1);
+}
+.lfx-ring.done .lfx-ok{transform:scale(1)}
+.lfx-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:3px 11px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.4px;
+  text-transform:uppercase;
+  color:#6ee7b7;
+  background:rgba(16,185,129,.14);
+  border:1px solid rgba(52,211,153,.32);
+  margin-bottom:10px;
+}
+.lfx-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#34d399;
+  box-shadow:0 0 10px #34d399;
+  animation:lfxPulse 1.1s ease-in-out infinite;
+}
+.lfx-name{
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:-.2px;
+  color:#fff;
+  margin:0 0 4px;
+  line-height:1.25;
+}
+.lfx-sub{
+  font-size:12.5px;
+  color:#94a3b8;
+  margin-bottom:16px;
+}
+.lfx-sub b{color:#a7f3d0;font-weight:600}
+.lfx-ecg{
+  width:100%;
+  height:30px;
+  margin:0 0 14px;
+  display:block;
+}
+.lfx-ecg path{
+  fill:none;
+  stroke:#34d399;
+  stroke-width:2.2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:460;
+  stroke-dashoffset:460;
+  filter:drop-shadow(0 0 6px rgba(52,211,153,.8));
+  animation:lfxEcg 1.55s ease-in-out infinite;
+}
+.lfx-bar{
+  width:100%;
+  height:5px;
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  overflow:hidden;
+  margin-bottom:10px;
+}
+.lfx-bar > i{
+  display:block;
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background:linear-gradient(90deg,#059669,#34d399,#5eead4);
+  box-shadow:0 0 12px rgba(52,211,153,.75);
+  transition:width .42s cubic-bezier(.22,1,.36,1);
+}
+.lfx-st{
+  font-size:12px;
+  color:#cbd5e1;
+  min-height:18px;
+  letter-spacing:.15px;
+}
+@keyframes lfxSpin{to{transform:rotate(360deg)}}
+@keyframes lfxDrift{from{transform:translate(0,0)}to{transform:translate(-26px,22px)}}
+@keyframes lfxPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+@keyframes lfxEcg{0%{stroke-dashoffset:460;opacity:.35}45%{opacity:1}100%{stroke-dashoffset:0;opacity:.25}}
+</style>
+<script id="login-fx-js">
+function showLoginTransition(acc){
+  try{
+    const old=document.getElementById('kn-login-fx');
+    if(old)old.remove();
+    const logoImg=document.querySelector('#lk img');
+    const logoHtml=logoImg&&logoImg.src
+      ? `<img src="${esc(logoImg.src)}" alt="Logo">`
+      : `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0f9d6b" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
+    const roleLabel=(typeof GR==='object'&&GR&&acc&&GR[acc.role])?GR[acc.role]:'Thành viên';
+    const userName=acc&&acc.name?acc.name:'';
+
+    const el=document.createElement('div');
+    el.id='kn-login-fx';
+    el.innerHTML=`<div class="lfx-orb a"></div><div class="lfx-orb b"></div><div class="lfx-grid"></div>`
+      +`<div class="lfx-card">`
+        +`<div class="lfx-ring" id="lfx_ring">`
+          +`<svg class="lfx-spin" viewBox="0 0 100 100">`
+            +`<circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/>`
+            +`<circle cx="50" cy="50" r="45" fill="none" stroke="url(#lfxGrad)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="95 200"/>`
+            +`<defs><linearGradient id="lfxGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs>`
+          +`</svg>`
+          +`<div class="lfx-logo">${logoHtml}</div>`
+          +`<div class="lfx-ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>`
+        +`</div>`
+        +`<div class="lfx-badge"><span class="lfx-dot"></span>Xác thực thành công</div>`
+        +`<div class="lfx-name">Chào mừng, ${esc(userName)}</div>`
+        +`<div class="lfx-sub"><b>${esc(roleLabel)}</b> · Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</div>`
+        +`<svg class="lfx-ecg" viewBox="0 0 360 36" preserveAspectRatio="none">`
+          +`<path d="M0 18 L92 18 L106 18 L116 7 L126 29 L136 4 L148 32 L158 18 L184 18 L206 18 L216 10 L226 26 L236 18 L360 18"/>`
+        +`</svg>`
+        +`<div class="lfx-bar"><i id="lfx_prog"></i></div>`
+        +`<div class="lfx-st" id="lfx_st">Đang xác thực phiên làm việc…</div>`
+      +`</div>`;
+    document.body.appendChild(el);
+
+    requestAnimationFrame(()=>{
+      el.classList.add('in');
+      const p=document.getElementById('lfx_prog');
+      if(p)p.style.width='32%';
+    });
+
+    const st=()=>document.getElementById('lfx_st');
+    const pg=()=>document.getElementById('lfx_prog');
+    const rg=()=>document.getElementById('lfx_ring');
+
+    setTimeout(()=>{
+      if(pg())pg().style.width='68%';
+      if(st())st().textContent='Đang đồng bộ bệnh nhân, lịch mổ & bàn giao…';
+    },380);
+
+    setTimeout(()=>{
+      if(pg())pg().style.width='100%';
+      if(rg())rg().classList.add('done');
+      if(st())st().textContent='Sẵn sàng · Đang mở giao diện làm việc…';
+    },920);
+
+    setTimeout(()=>{
+      el.classList.add('out');
+      setTimeout(()=>{if(el.parentNode)el.remove();},560);
+    },1420);
+  }catch(_){}
+}
 </script>
 </body></html>
