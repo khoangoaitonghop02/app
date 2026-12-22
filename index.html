@@ -2369,31 +2369,64 @@ async function doLogin(){const a=selAcc();if(!a)return warn('Nhóm này chưa c�
  const fr=await fbLogin(a,pw);if(fr==='ok')delete tries[a.id];else if(fr!=='bad')warn(fr);
  else{t.n++;if(t.n>=5){t.u=Date.now()+60000;t.n=0;warn('Sai mật khẩu 5 lần. Tài khoản tạm khóa 60 giây.')}else warn('Sai mật khẩu. Còn '+(5-t.n)+' lần thử.');tries[a.id]=t;$('#lp').select()}}
 const isMobLogin=()=>((window.matchMedia&&window.matchMedia('(max-width:760px)').matches)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||''));
-function updRemLbl(){const lb=document.querySelector('#lrem + span');if(lb)lb.textContent=isMobLogin()?'Ghi nhớ tài khoản & mật khẩu cho lần đăng nhập sau':'Ghi nhớ tài khoản (không lưu mật khẩu trên máy tính)'}
+function getDevCfg(){
+ try{
+  const raw=localStorage.getItem('kn_dev_cfg');
+  const d=raw?JSON.parse(raw):{};
+  const defRemPw=isMobLogin();
+  return {
+   remUser:d.remUser!=null?!!d.remUser:(localStorage.getItem('kn_rem')==='1'),
+   remPass:d.remPass!=null?!!d.remPass:defRemPw,
+   autoLogin:!!d.autoLogin,
+   idleMin:d.idleMin!=null?+d.idleMin:15
+  };
+ }catch(e){return {remUser:false,remPass:isMobLogin(),autoLogin:false,idleMin:15}}
+}
+function setDevCfg(patch){
+ const cur=getDevCfg();
+ const nxt={...cur,...patch};
+ try{
+  localStorage.setItem('kn_dev_cfg',JSON.stringify(nxt));
+  if(nxt.remUser)localStorage.setItem('kn_rem','1');
+  else{localStorage.removeItem('kn_rem');localStorage.removeItem('kn_last_acc');nxt.remPass=false;nxt.autoLogin=false;localStorage.setItem('kn_dev_cfg',JSON.stringify(nxt));}
+ }catch(e){}
+ return nxt;
+}
+function updRemLbl(){
+ const dc=getDevCfg(),lb=document.querySelector('#lrem + span');
+ if(lb)lb.textContent=(dc.remPass||dc.autoLogin)?'Ghi nhớ tài khoản & mật khẩu trên thiết bị này':(isMobLogin()?'Ghi nhớ tài khoản & mật khẩu cho lần đăng nhập sau':'Ghi nhớ tài khoản trên thiết bị này');
+}
 function saveRemAcc(a,pw){
  try{
-  const cb=$('#lrem');
-  if(cb&&cb.checked){
+  const cb=$('#lrem'),dc=getDevCfg();
+  const shouldRem=(cb&&cb.checked)||dc.remUser||dc.autoLogin;
+  if(shouldRem){
+   const oldRaw=localStorage.getItem('kn_last_acc'),old=oldRaw?JSON.parse(oldRaw):null;
    const rec={id:a.id,role:a.role,name:a.name};
-   if(isMobLogin()&&pw)rec.pw=btoa(unescape(encodeURIComponent(pw)));
-   localStorage.setItem('kn_rem','1');localStorage.setItem('kn_last_acc',JSON.stringify(rec));
+   const keepPw=dc.remPass||dc.autoLogin||(isMobLogin()&&!(cb&&!cb.checked));
+   if(keepPw&&pw)rec.pw=btoa(unescape(encodeURIComponent(pw)));
+   else if(keepPw&&old&&old.id===a.id&&old.pw)rec.pw=old.pw;
+   localStorage.setItem('kn_rem','1');
+   localStorage.setItem('kn_last_acc',JSON.stringify(rec));
   }else{localStorage.removeItem('kn_rem');localStorage.removeItem('kn_last_acc')}
  }catch(e){}
 }
 function applyRemAcc(){
  updRemLbl();
  try{
-  const rem=localStorage.getItem('kn_rem')==='1',raw=localStorage.getItem('kn_last_acc'),cb=$('#lrem'),tg=$('#lrem_tag'),lp=$('#lp');
+  const dc=getDevCfg();
+  const rem=(localStorage.getItem('kn_rem')==='1')||dc.remUser||dc.autoLogin;
+  const raw=localStorage.getItem('kn_last_acc'),cb=$('#lrem'),tg=$('#lrem_tag'),lp=$('#lp');
   if(cb)cb.checked=rem;
   if(rem&&raw){
    const o=JSON.parse(raw);
    if(o&&o.role&&[...lgE.options].some(x=>x.value===o.role)){lgE.value=o.role;fillN()}
    if(o&&o.id&&[...lnE.options].some(x=>x.value===o.id)){lnE.value=o.id}
    let hasPw=false;
-   if(isMobLogin()&&o&&o.pw&&lnE.value===o.id&&lp){
+   if((dc.remPass||dc.autoLogin||isMobLogin())&&o&&o.pw&&lnE.value===o.id&&lp){
     try{lp.value=decodeURIComponent(escape(atob(o.pw)));hasPw=true}catch(ex){lp.value=''}
-   }else if(!isMobLogin()&&lp){lp.value=''}
-   if(tg)tg.innerHTML=o&&o.name?`<span class="lrem-tag">Đã ghi nhớ: ${esc(o.name)}${hasPw?' (kèm mật khẩu)':''}</span>`:'';
+   }else if(lp){lp.value=''}
+   if(tg)tg.innerHTML=o&&o.name?`<span class="lrem-tag">Đã ghi nhớ: ${esc(o.name)}${hasPw?' (kèm mật khẩu)':''}${dc.autoLogin?' · Tự đăng nhập':''}</span>`:'';
   }else{if(tg)tg.innerHTML='';if(lp)lp.value='';}
  }catch(e){}
 }
@@ -2402,10 +2435,10 @@ if($('#lrem'))$('#lrem').onchange=e=>{
  else{try{localStorage.setItem('kn_rem','1')}catch(x){}}
 };
 let _ovLastView='',_ovDataKey='',_ovRaf=0,_ovT0=0,_ovDur=1750;
-function enter(a){lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}const _pw=$('#lp')?$('#lp').value:'';saveRemAcc(a,_pw);curId=a.id;role=a.role;me=a.name;$('#lk').hidden=true;$('#lp').value='';$('#lm').textContent='';whoSet();['pwb','lob','hkb','fub'].forEach(i=>{if($('#'+i))$('#'+i).hidden=false});window._fuAutoShown=false;setTimeout(()=>{if(curId&&!mustChange(curId)&&window.fuCheckLogin)window.fuCheckLogin()},1200);view='ov';sd='main';hk=role==='nurse'?'yl':'bs';idle=Date.now();loginAt=Date.now();render();log('Đăng nhập','');if(mustChange(a.id))pwForm(true)}
-function lockApp(){if(curId){log('Đăng xuất','');fbStop()}curId='';role='';me='';lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}closeM();rdClose();if($('#fub'))$('#fub').hidden=true;window._fuAutoShown=false;$('#main').innerHTML='';$('#nav').innerHTML='';if($('#mnav'))$('#mnav').hidden=true;if($('#mdraw'))$('#mdraw').classList.remove('o');$('#lk').hidden=false;['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=true});$('#who').textContent='';applyRemAcc()}
+function enter(a){try{sessionStorage.removeItem('kn_no_auto')}catch(e){}lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}const _pw=$('#lp')?$('#lp').value:'';if(_pw)window._sessPw=_pw;saveRemAcc(a,_pw);curId=a.id;role=a.role;me=a.name;$('#lk').hidden=true;$('#lp').value='';$('#lm').textContent='';whoSet();['pwb','lob','hkb','fub'].forEach(i=>{if($('#'+i))$('#'+i).hidden=false});window._fuAutoShown=false;setTimeout(()=>{if(curId&&!mustChange(curId)&&window.fuCheckLogin)window.fuCheckLogin()},1200);view='ov';sd='main';hk=role==='nurse'?'yl':'bs';idle=Date.now();loginAt=Date.now();render();log('Đăng nhập','');if(mustChange(a.id))pwForm(true)}
+function lockApp(){if(curId){try{sessionStorage.setItem('kn_no_auto','1')}catch(e){}log('Đăng xuất','');fbStop()}curId='';role='';me='';lastV='';_ovLastView='';_ovDataKey='';_ovT0=0;if(_ovRaf){cancelAnimationFrame(_ovRaf);_ovRaf=0}closeM();rdClose();if($('#fub'))$('#fub').hidden=true;window._fuAutoShown=false;$('#main').innerHTML='';$('#nav').innerHTML='';if($('#mnav'))$('#mnav').hidden=true;if($('#mdraw'))$('#mdraw').classList.remove('o');$('#lk').hidden=false;['pwb','lob','hkb'].forEach(i=>{$('#'+i).hidden=true});$('#who').textContent='';applyRemAcc()}
 ['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,()=>{idle=Date.now()}));
-setInterval(()=>{if(curId&&Date.now()-idle>9e5)lockApp()},30000);
+setInterval(()=>{const im=(typeof getDevCfg==='function'?getDevCfg().idleMin:15);if(im>0&&curId&&Date.now()-idle>im*60000)lockApp()},30000);
 function pwForm(forced){
  modal(`<form id="f"><h2>${forced?'Đặt mật khẩu mới':'Đổi mật khẩu'}</h2>${forced?'<div class="old">Bạn đang dùng mật khẩu tạm do Admin cấp. Hãy đổi mật khẩu trước khi sử dụng.</div>':''}<label>Mật khẩu hiện tại</label><input name="o" type="password" required autocomplete="current-password"><label>Mật khẩu mới (tối thiểu 8 ký tự)</label><input name="n" type="password" required autocomplete="new-password"><label>Nhập lại mật khẩu mới</label><input name="c" type="password" required autocomplete="new-password"><div class="wn" id="pe"></div><div class="tools" style="margin-top:10px"><span class="sp"></span>${forced?'':'<button type="button" class="b" onclick="cancelM()">Hủy</button>'}<button class="b p">Lưu mật khẩu</button></div></form>`);
  const f=$('#f'),E=s=>{$('#pe').textContent=s};
@@ -3992,7 +4025,7 @@ const IC={
 };
 const ic=n=>`<svg class="nav-ic" data-ic="${n}" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" style="margin-right:10px;flex:0 0 19px">${IC[n]||''}</svg>`;
 function nav(){const items=[['ov','Tổng quan'],['dt','Lịch trực'],['pt','Bệnh nhân',act().length],['rd','Đi buồng',rdPend()||''],['bd','Sơ đồ giường'],['su','Lịch mổ',pendOrd()],['ho',role==='nurse'?'Bàn giao y lệnh':'Bàn giao trực'],['tl','Tiện ích y khoa'],['rv','Ra viện',live('patients').filter(p=>dcd(p)===TOM).length],['ar','Lưu trữ'],['ms','Tin nhắn',unreadMsg()],['nt','Thông báo',unread()],['au','Nhật ký']].concat([['tk','Thống kê'],['bn','Ngày giường']]).concat(role==='admin'?[['us','Tài khoản'],['sto','Dung lượng']]:[]);
- const orderedItems=(typeof navApplyCfg==='function'?navApplyCfg(items):items);NAVV=orderedItems.filter(i=>okView(i[0]));const navCfgFt=role==='admin'?`<div class="nav-adm-ft"><button type="button" class="nav-cfg-btn" onclick="navCfgMenu(event)" title="Cài đặt (chỉ Admin)" aria-label="Cài đặt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button></div>`:'';$('#nav').innerHTML=NAVV.map((i,ix)=>`<button class="${view===i[0]?'a':''}" onclick="go('${i[0]}')">${ic(i[0])}${esc(i[1])}${i[2]?`<span class="n">${i[2]}</span>`:''}</button>`).join('')+navCfgFt;
+ const orderedItems=(typeof navApplyCfg==='function'?navApplyCfg(items):items);NAVV=orderedItems.filter(i=>okView(i[0]));const navCfgFt=curId?`<div class="nav-adm-ft"><button type="button" class="nav-cfg-btn" onclick="navCfgMenu(event)" title="Cài đặt tài khoản & thiết bị" aria-label="Cài đặt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button></div>`:'';$('#nav').innerHTML=NAVV.map((i,ix)=>`<button class="${view===i[0]?'a':''}" onclick="go('${i[0]}')">${ic(i[0])}${esc(i[1])}${i[2]?`<span class="n">${i[2]}</span>`:''}</button>`).join('')+navCfgFt;
  const mn=$('#mnav'),dr=$('#mdraw');
  if(mn){
   const pri=['ov','pt','rd','su'],top=pri.map(k=>NAVV.find(i=>i[0]===k)).filter(Boolean);
@@ -4001,7 +4034,7 @@ function nav(){const items=[['ov','Tổng quan'],['dt','Lịch trực'],['pt','B
   mn.hidden=false;
   mn.innerHTML=top.map(i=>`<button class="${view===i[0]?'a':''}" onclick="go('${i[0]}')">${svi(IC[i[0]],19)}<span>${i[1]}</span>${i[2]?`<span class="mn-b">${i[2]}</span>`:''}</button>`).join('')
    +(rest.length?`<button onclick="mDrawOpen()">${svi('<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',19)}<span>Thêm</span></button>`:'');
-  if(dr)dr.innerHTML=`<div class="mdraw-p"><div class="tools"><b style="font-size:15px">Chức năng khác</b><span class="sp"></span><button type="button" class="b" style="padding:4px 10px;min-height:0" onclick="$('#mdraw').classList.remove('o')">Đóng</button></div><div class="mdraw-g">${rest.map(i=>`<button type="button" class="mdraw-i ${view===i[0]?'a':''}" onclick="$('#mdraw').classList.remove('o');go('${i[0]}')">${svi(IC[i[0]],20)}<span>${i[1]}${i[2]?` (${i[2]})`:''}</span></button>`).join('')}</div></div>`;
+  if(dr)dr.innerHTML=`<div class="mdraw-p"><div class="tools"><b style="font-size:15px">Chức năng khác</b><span class="sp"></span><button type="button" class="b" style="padding:4px 10px;min-height:0" onclick="$('#mdraw').classList.remove('o')">Đóng</button></div><div class="mdraw-g">${rest.map(i=>`<button type="button" class="mdraw-i ${view===i[0]?'a':''}" onclick="$('#mdraw').classList.remove('o');go('${i[0]}')">${svi(IC[i[0]],20)}<span>${esc(i[1])}${i[2]?` (${i[2]})`:''}</span></button>`).join('')}<button type="button" class="mdraw-i" onclick="$('#mdraw').classList.remove('o');userSetOpen()">${svi('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',20)}<span>Cài đặt</span></button></div></div>`;
  }}
 function mDrawOpen(){const dr=$('#mdraw');if(dr)dr.classList.add('o')}
 const go=v=>{view=v;q='';render()};
@@ -8218,13 +8251,15 @@ function navCfgMenuClose(){
 }
 function navCfgMenu(ev){
   if(ev){ev.preventDefault();ev.stopPropagation();}
-  if(role!=='admin')return;
+  if(!curId)return;
   const old=document.getElementById('nav-cfg-pop');
   if(old){old.remove();return;}
   const pop=document.createElement('div');
   pop.id='nav-cfg-pop';
-  pop.innerHTML=`<div class="ncp-hd">Cài đặt Admin</div>`
-    +`<button type="button" class="ncp-it" onclick="navCfgMenuClose();navCfgOpen()">🛠️ Chỉnh sửa thanh công cụ</button>`;
+  pop.innerHTML=`<div class="ncp-hd">Cài đặt · ${esc(me||'Tài khoản')}</div>`
+    +`<button type="button" class="ncp-it" onclick="navCfgMenuClose();userSetOpen()">⚙️ Cài đặt cá nhân & đăng nhập</button>`
+    +`<button type="button" class="ncp-it" onclick="navCfgMenuClose();pwForm(false)">🔑 Đổi mật khẩu</button>`
+    +(role==='admin'?`<div style="height:1px;background:var(--bd,#e2e8f0);margin:4px 6px"></div><div class="ncp-hd">Quản trị (Admin)</div><button type="button" class="ncp-it" onclick="navCfgMenuClose();navCfgOpen()">🛠️ Chỉnh sửa thanh công cụ</button>`:'');
   document.body.appendChild(pop);
   const btn=ev&&ev.currentTarget?ev.currentTarget:document.querySelector('#nav .nav-cfg-btn');
   if(btn){
@@ -8334,5 +8369,167 @@ function navCfgOpen(){
     if(typeof toast==='function')toast('✓ Đã lưu cấu hình thanh công cụ');
   };
 }
+</script>
+
+<style id="user-set-css">
+.us-sec{
+  margin-top:12px;
+  padding:11px 12px;
+  border:1px solid var(--bd,#e2e8f0);
+  border-radius:12px;
+  background:var(--bg2,#f8fafc);
+}
+.us-st{
+  font-size:12px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.3px;
+  color:var(--mu,#64748b);
+  margin-bottom:8px;
+}
+.us-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:7px 0;
+  border-bottom:1px dashed var(--bd,#e2e8f0);
+}
+.us-row:last-child{border-bottom:0;padding-bottom:2px}
+.us-row .us-l b{display:block;font-size:13.5px;color:var(--tx,#0f172a)}
+.us-row .us-l small{display:block;font-size:12px;color:var(--mu,#64748b);margin-top:1px}
+.us-sw{width:42px!important;height:24px!important;min-height:0!important;accent-color:#0f766e;cursor:pointer;flex-shrink:0}
+.us-zbtns{display:flex;gap:5px;flex-wrap:wrap}
+.us-zbtns button{padding:4px 10px;min-height:30px;font-size:12px;font-weight:700;border-radius:8px;border:1px solid var(--bd,#cbd5e1);background:var(--card,#fff);color:var(--tx,#334155);cursor:pointer}
+.us-zbtns button.on{background:#0f766e;border-color:#0f766e;color:#fff}
+.us-note{font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:7px 9px;margin-top:8px}
+[data-theme="dark"] .us-sec{background:#111827;border-color:#263244}
+[data-theme="dark"] .us-row{border-color:#263244}
+[data-theme="dark"] .us-zbtns button{background:#1f2937;border-color:#334155;color:#e5e7eb}
+[data-theme="dark"] .us-zbtns button.on{background:#0f766e;border-color:#0f766e;color:#fff}
+[data-theme="dark"] .us-note{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.35);color:#fcd34d}
+</style>
+<script id="user-set-js">
+function userSetOpen(){
+  if(!curId)return;
+  const dc=getDevCfg();
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark'||document.body.classList.contains('dark');
+  let curZ=90;
+  try{curZ=parseInt(localStorage.getItem('kn_tbl_zoom_pct')||'90',10)||90;}catch(_){}
+  const roleTxt=(typeof GR==='object'&&GR&&GR[role])?GR[role]:role;
+  modal(`<div style="width:min(540px,100%)">`
+    +`<h2>Cài đặt cá nhân & thiết bị</h2>`
+    +`<div class="mut" style="font-size:12.5px">Tài khoản: <b>${esc(me)}</b> (${esc(roleTxt)}). Các thiết lập bên dưới lưu <b>riêng cho thiết bị này</b>.</div>`
+    +`<div class="us-sec">`
+      +`<div class="us-st">Cài đặt đăng nhập (máy này)</div>`
+      +`<label class="us-row"><div class="us-l"><b>Nhớ tài khoản</b><small>Tự chọn sẵn nhóm & tên đăng nhập ở màn hình khóa</small></div><input type="checkbox" id="us_remu" class="us-sw" ${dc.remUser?'checked':''}></label>`
+      +`<label class="us-row"><div class="us-l"><b>Nhớ mật khẩu</b><small>Tự điền sẵn mật khẩu khi mở lại trên máy này</small></div><input type="checkbox" id="us_remp" class="us-sw" ${dc.remPass?'checked':''}></label>`
+      +`<label class="us-row"><div class="us-l"><b>Tự động đăng nhập lần sau</b><small>Tự vào thẳng ứng dụng khi mở lại trang (nếu đã nhớ mật khẩu)</small></div><input type="checkbox" id="us_auto" class="us-sw" ${dc.autoLogin?'checked':''}></label>`
+      +`<div class="us-row"><div class="us-l"><b>Tự khóa khi không thao tác</b><small>Tự quay về màn hình đăng nhập sau khoảng thời gian nghỉ</small></div>`
+      +`<select id="us_idle" style="width:auto;min-height:32px;padding:4px 8px;font-size:12.5px">`
+        +`<option value="15" ${dc.idleMin===15?'selected':''}>15 phút</option>`
+        +`<option value="30" ${dc.idleMin===30?'selected':''}>30 phút</option>`
+        +`<option value="60" ${dc.idleMin===60?'selected':''}>1 giờ</option>`
+        +`<option value="120" ${dc.idleMin===120?'selected':''}>2 giờ</option>`
+        +`<option value="0" ${dc.idleMin===0?'selected':''}>Không tự khóa</option>`
+      +`</select></div>`
+      +`<div class="us-note">⚠️ Chỉ nên bật <b>Nhớ mật khẩu</b> và <b>Tự động đăng nhập</b> trên thiết bị cá nhân, không bật trên máy tính dùng chung của khoa.</div>`
+    +`</div>`
+    +`<div class="us-sec">`
+      +`<div class="us-st">Hiển thị & bảo mật cơ bản</div>`
+      +`<div class="us-row"><div class="us-l"><b>Chế độ giao diện</b><small>Chuyển nhanh nền sáng / nền tối</small></div>`
+      +`<button type="button" class="b" id="us_thm">${isDark?'☀️ Chuyển sáng':'🌙 Chuyển tối'}</button></div>`
+      +`<div class="us-row"><div class="us-l"><b>Kích thước bảng mặc định</b><small>Áp dụng cho bảng Bệnh nhân, Ra viện, Lịch mổ…</small></div>`
+      +`<div class="us-zbtns" id="us_zbtns">${[50,75,90,100].map(v=>`<button type="button" data-z="${v}" class="${curZ===v?'on':''}">${v}%</button>`).join('')}</div></div>`
+      +`<div class="us-row"><div class="us-l"><b>Mật khẩu tài khoản</b><small>Đổi mật khẩu đăng nhập định kỳ để bảo mật</small></div>`
+      +`<button type="button" class="b" onclick="pwForm(false)">🔑 Đổi mật khẩu</button></div>`
+    +`</div>`
+    +`<div class="tools" style="margin-top:14px">`
+      +`<button type="button" class="b" id="us_clr">Xóa đăng nhập đã nhớ</button>`
+      +`<span class="sp"></span>`
+      +`<button type="button" class="b" onclick="closeM()">Đóng</button>`
+      +`<button type="button" class="b p" id="us_save">Lưu cài đặt</button>`
+    +`</div></div>`);
+
+  const remu=document.getElementById('us_remu');
+  const remp=document.getElementById('us_remp');
+  const auto=document.getElementById('us_auto');
+  auto.onchange=()=>{if(auto.checked){remu.checked=true;remp.checked=true;}};
+  remp.onchange=()=>{if(remp.checked)remu.checked=true;else auto.checked=false;};
+  remu.onchange=()=>{if(!remu.checked){remp.checked=false;auto.checked=false;}};
+
+  document.getElementById('us_thm').onclick=()=>{
+    const tb=document.querySelector('#themeBtn,[onclick*="toggleTheme"],[data-theme-toggle]');
+    if(tb)tb.click();
+    else{
+      const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+      document.documentElement.setAttribute('data-theme',next);
+      try{localStorage.setItem('kn_theme',next);}catch(_){}
+    }
+    const nowDark=document.documentElement.getAttribute('data-theme')==='dark';
+    document.getElementById('us_thm').textContent=nowDark?'☀️ Chuyển sáng':'🌙 Chuyển tối';
+  };
+  document.getElementById('us_zbtns').onclick=e=>{
+    const b=e.target.closest('[data-z]');if(!b)return;
+    const v=+b.dataset.z;
+    try{localStorage.setItem('kn_tbl_zoom_pct',String(v));}catch(_){}
+    document.documentElement.style.setProperty('--tz',(v/100).toFixed(2));
+    document.querySelectorAll('#us_zbtns button').forEach(x=>x.classList.toggle('on',+x.dataset.z===v));
+    if(typeof applyTblZoom==='function')applyTblZoom();
+    else render();
+  };
+  document.getElementById('us_clr').onclick=()=>{
+    try{localStorage.removeItem('kn_rem');localStorage.removeItem('kn_last_acc');}catch(_){}
+    setDevCfg({remUser:false,remPass:false,autoLogin:false});
+    remu.checked=false;remp.checked=false;auto.checked=false;
+    if(typeof toast==='function')toast('✓ Đã xóa tài khoản & mật khẩu ghi nhớ trên máy này');
+  };
+  document.getElementById('us_save').onclick=()=>{
+    const nxt=setDevCfg({
+      remUser:remu.checked,
+      remPass:remp.checked,
+      autoLogin:auto.checked,
+      idleMin:+document.getElementById('us_idle').value
+    });
+    if(nxt.remUser){
+      const rec={id:curId,role,name:me};
+      let old=null;
+      try{old=JSON.parse(localStorage.getItem('kn_last_acc')||'null');}catch(_){}
+      if(nxt.remPass||nxt.autoLogin){
+        if(window._sessPw)rec.pw=btoa(unescape(encodeURIComponent(window._sessPw)));
+        else if(old&&old.id===curId&&old.pw)rec.pw=old.pw;
+      }
+      try{localStorage.setItem('kn_rem','1');localStorage.setItem('kn_last_acc',JSON.stringify(rec));}catch(_){}
+    }
+    closeM();
+    if(typeof toast==='function')toast('✓ Đã lưu cài đặt cá nhân trên thiết bị này');
+  };
+}
+
+// Auto-login on page load if enabled for this device and user didn't manually log out
+(function(){
+  let triesLeft=20,busy=false;
+  const iv=setInterval(async()=>{
+    if(busy||--triesLeft<=0){clearInterval(iv);return;}
+    if(typeof curId!=='undefined'&&curId){clearInterval(iv);return;}
+    try{if(sessionStorage.getItem('kn_no_auto')==='1'){clearInterval(iv);return;}}catch(_){}
+    if(typeof ready==='undefined'||!ready)return;
+    const dc=getDevCfg();
+    if(!dc.autoLogin){clearInterval(iv);return;}
+    let o=null;
+    try{o=JSON.parse(localStorage.getItem('kn_last_acc')||'null');}catch(_){}
+    if(!o||!o.id||!o.pw){clearInterval(iv);return;}
+    const acc=(typeof ACCS==='function'?ACCS():[]).find(a=>a.id===o.id&&!a.off&&a.prov);
+    if(!acc){clearInterval(iv);return;}
+    let pw='';
+    try{pw=decodeURIComponent(escape(atob(o.pw)));}catch(_){clearInterval(iv);return;}
+    busy=true;
+    clearInterval(iv);
+    if(typeof fbLogin==='function'){
+      const res=await fbLogin(acc,pw);
+      if(res==='ok'&&typeof toast==='function')toast('✓ Đã tự động đăng nhập: '+acc.name);
+    }
+  },800);
+})();
 </script>
 </body></html>
