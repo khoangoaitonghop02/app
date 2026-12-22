@@ -2579,8 +2579,8 @@ async function noteSend(){
  if(typeof toast==='function')toast('✓ Đã đăng thông báo (tự động xóa sau '+(ttlH>=48&&ttlH%24===0?(ttlH/24)+' ngày':ttlH+' giờ')+')');
 }
 async function noteDel(id){if(await ask('Xóa thông báo này?',{ok:'Xóa',danger:true}))rmDoc('notes',id)}
-const PERMS=[['ov','Xem Tổng quan'],['pt','Xem danh sách bệnh nhân và sơ đồ giường'],['ptw','Thêm / sửa bệnh nhân'],['del','Xóa dữ liệu (cần nhập mật khẩu)'],['su','Xem Lịch mổ'],['suw','Đề xuất / sửa ca mổ, đổi tình trạng mổ'],['lead','Phân PTV chính'],['ord','Gửi y lệnh bổ sung (khoa gây mê)'],['od','Xác nhận “Đã thực hiện” y lệnh bổ sung'],['pre','Cập nhật BBHC / Cam kết mổ'],['prev','Xem cảnh báo thiếu BBHC / Cam kết mổ'],['ho','Bàn giao trực'],['rv','Ra viện (thêm / sửa ngày ra viện)'],['hs','Kiểm tra hồ sơ ra viện'],['ar','Xem Lưu trữ'],['tk','Thống kê nâng cao'],['nt','Bảng thông báo chung'],['preok','Duyệt (tích xanh) BBHC / Cam kết mổ'],['ms','Tin nhắn riêng'],['ct','Liên hệ bệnh nhân (gọi, SMS, Zalo)'],['ex','Xuất Word / In giấy đề xuất mổ'],['sc','Quét mã vạch phiếu (nhập nhanh bệnh nhân)'],['tl','Tiện ích y khoa (công thức, thang điểm)'],['dt','Xem lịch trực'],['dtw','Phân lịch trực (thêm, sửa)'],['dtimg','Nhập lịch trực tuần bằng ảnh (OCR)'],['bn','Thống kê ngày giường (rà soát bảo hiểm)'],['rd','Đi buồng: xem bệnh nhân và ra y lệnh (bác sĩ)'],['rdv','Xem và thực hiện bảng y lệnh đi buồng (điều dưỡng)']];
-const ALLP=PERMS.map(p=>p[0]),DEFP={admin:ALLP,head:ALLP.filter(k=>k!=='ord'),doctor:['ov','pt','ptw','del','su','suw','od','prev','ho','rv','hs','ar','nt','preok','ms','ct','ex','sc','tl','dt','rd','rdv'],nurse:['ov','pt','ptw','su','pre','ho','nt','ms','ct','sc','tl','dt','rdv'],gm:['su','ord']};
+const PERMS=[['ov','Xem Tổng quan'],['pt','Xem danh sách bệnh nhân và sơ đồ giường'],['ptw','Thêm / sửa bệnh nhân'],['del','Xóa dữ liệu (cần nhập mật khẩu)'],['su','Xem Lịch mổ'],['suw','Đề xuất / sửa ca mổ, đổi tình trạng mổ'],['sust','Cập nhật tình trạng mổ (đã chuyển mổ, mổ về, hoãn mổ)'],['lead','Phân PTV chính'],['ord','Gửi y lệnh bổ sung (khoa gây mê)'],['od','Xác nhận “Đã thực hiện” y lệnh bổ sung'],['pre','Cập nhật BBHC / Cam kết mổ'],['prev','Xem cảnh báo thiếu BBHC / Cam kết mổ'],['ho','Bàn giao trực'],['rv','Ra viện (thêm / sửa ngày ra viện)'],['hs','Kiểm tra hồ sơ ra viện'],['ar','Xem Lưu trữ'],['tk','Thống kê nâng cao'],['nt','Bảng thông báo chung'],['preok','Duyệt (tích xanh) BBHC / Cam kết mổ'],['ms','Tin nhắn riêng'],['ct','Liên hệ bệnh nhân (gọi, SMS, Zalo)'],['ex','Xuất Word / In giấy đề xuất mổ'],['sc','Quét mã vạch phiếu (nhập nhanh bệnh nhân)'],['tl','Tiện ích y khoa (công thức, thang điểm)'],['dt','Xem lịch trực'],['dtw','Phân lịch trực (thêm, sửa)'],['dtimg','Nhập lịch trực tuần bằng ảnh (OCR)'],['bn','Thống kê ngày giường (rà soát bảo hiểm)'],['rd','Đi buồng: xem bệnh nhân và ra y lệnh (bác sĩ)'],['rdv','Xem và thực hiện bảng y lệnh đi buồng (điều dưỡng)']];
+const ALLP=PERMS.map(p=>p[0]),DEFP={admin:ALLP,head:ALLP.filter(k=>k!=='ord'),doctor:['ov','pt','ptw','del','su','suw','sust','od','prev','ho','rv','hs','ar','nt','preok','ms','ct','ex','sc','tl','dt','rd','rdv'],nurse:['ov','pt','ptw','su','sust','pre','ho','nt','ms','ct','sc','tl','dt','rdv'],gm:['su','ord']};
 const can=k=>{if(!curId)return false;if(role==='admin')return true;const r=urec(curId);return r&&r.perm&&k in r.perm?!!r.perm[k]:(DEFP[role]||[]).includes(k)};
 const VP={ov:'ov',pt:'pt',bd:'pt',su:'su',ho:'ho',rv:'rv',ar:'ar',nt:'nt',tk:'tk',ms:'ms',tl:'tl',dt:'dt',bn:'bn'};
 const okView=v=>v==='tk'?(can('tk')||['doctor','nurse','gm','head','admin'].includes(role)):v==='au'||v==='us'||v==='sto'?role==='admin':v==='rd'?(can('rd')||can('rdv')):!!VP[v]&&can(VP[v]);
@@ -4100,7 +4100,7 @@ bd(){const a=act(),ad=role==='admin',names=Object.keys(ROOMS);if(bdr!=='*'&&!ROO
  <div class="bdw"><aside class="bdl"><div class="bdlh">DANH SÁCH PHÒNG</div><div class="rlist">${list}</div>${be&&ad?'<button type="button" class="b rla" onclick="roomAdd()">+ Thêm phòng</button>':''}</aside><section class="card bdr" id="bdsec">${sec}</section></div>
  ${bad.length?`<div class="card"><h2>Bệnh nhân chưa có số giường hợp lệ</h2><div class="mut" style="margin-bottom:6px">Số giường hiện hành: ${names.map(k=>k+' '+ROOMS[k].length+' giường').join(', ')}. Bấm tên để cập nhật.</div>${bad.map(p=>`<button class="chip" onclick="EDP('${p.id}')">${esc(p.name)}</button>`).join('')}</div>`:''}
  <div class="mut">Chọn phòng ở danh sách bên trái để xem các giường. Bấm giường trống để thêm bệnh nhân, bấm tên bệnh nhân để sửa hoặc chuyển giường. Một giường ghép tối đa 3 bệnh nhân. Phím nóng: bấm ? để xem.</div>`},
-su(){const gm=!can('suw'),head=can('lead'),pc=can('pre')||can('prev')||can('preok'),SO=SO_LIST;
+su(){const gm=!can('suw'),canSt=can('suw')||can('sust'),head=can('lead'),pc=can('pre')||can('prev')||can('preok'),SO=SO_LIST;
  const stv=s=>s.status==='Hoãn'?'Hoãn mổ':(s.status==='Đã mổ'?'Đã mổ xong':(s.status||'Chờ mổ')),SC=SO_COL;
  const tabBar=`<div class="gm-tabs"><button type="button" class="b ${suTab==='list'?'p':''}" onclick="suTab='list';render()">📋 Danh sách lịch mổ</button><button type="button" class="b ${suTab==='gm'?'p':''}" onclick="suTab='gm';render()">🏥 Điều phối 3 phòng mổ GMHS (P1–P3)</button></div>`;
  if(suTab==='gm')return tabBar+gmBoardHtml();
@@ -4109,7 +4109,7 @@ su(){const gm=!can('suw'),head=can('lead'),pc=can('pre')||can('prev')||can('preo
  const dup=s=>!hoan(s)&&A0.some(x=>x.id!==s.id&&!hoan(x)&&x.date===s.date&&x.pid&&x.pid===s.pid);
  const dn=d=>['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'][new Date(d+'T00:00:00').getDay()]+', '+d.split('-').reverse().join('/'),sm=L=>L.reduce((a,s)=>a+(+s.dur||0),0);
  const leadC=s=>head?`<select onchange="upd('surgeries','${s.id}',{lead:this.value},'Phân PTV chính')"><option value="">-- Phân PTV --</option>${[...new Set([...DOCS,s.lead].filter(Boolean))].map(o=>`<option ${s.lead===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`:s.lead?`<b>${esc(s.lead)}</b>`:'<span class="tag w">Chờ phân</span>';
- const stC=s=>{const st=stv(s);return gm?`<span class="tag" style="background:${SC[st]};color:#fff">${st}</span>`:`<select class="su-st-sel" data-st="${esc(st)}" onchange="this.dataset.st=this.value;const sk=this.closest('.sk');if(sk)sk.dataset.st=this.value;upd('surgeries','${s.id}',{status:this.value},'Đổi tình trạng mổ')">${SO.map(o=>`<option value="${esc(o)}" ${st===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`};
+ const stC=s=>{const st=stv(s);return !canSt?`<span class="tag" style="background:${SC[st]};color:#fff">${st}</span>`:`<select class="su-st-sel" data-st="${esc(st)}" onchange="this.dataset.st=this.value;const sk=this.closest('.sk');if(sk)sk.dataset.st=this.value;upd('surgeries','${s.id}',{status:this.value},'Đổi tình trạng mổ')">${SO.map(o=>`<option value="${esc(o)}" ${st===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`};
  const asC=s=>esc([s.assist1,s.assist2,s.assist].filter(Boolean).join(', '))||'-',tags=s=>(s.stype?`<span class="tag ${STC[s.stype]||''}">${esc(s.stype)}</span>`:'')+(s.dur?`<span class="tag">${esc(s.dur)} phút</span>`:'');
  const card=(s,i)=>{const st=stv(s),p=D.patients.find(x=>x.id===s.pid),pcell=pc?preCell(s):'',oc=ordCell(s);
   return `<div class="sk ${st==='Hoãn mổ'?'hv':''}" data-st="${esc(st)}" style="--st:${SC[st]}">
@@ -4129,8 +4129,8 @@ ho(){const yl=hk==='yl',L=live('handovers').filter(h=>(h.kind||'bs')===hk&&h.dat
 
 rv(){const P=live('patients'),tm=P.filter(p=>dcd(p)===TOM),ls=P.filter(p=>dcd(p)===rd),H=['Họ tên','Mã BA','Phòng / Giường','Ngày vào','Số ngày','Chẩn đoán','BS ĐT','Hồ sơ',''];
  const row=p=>{const h=hs(p),sb=(!p.outType||p.outType==='ra_vien')?(p.dcSession==='chieu'?'<span class="sess-bdg c">🌇 Chiều</span>':'<span class="sess-bdg s">🌅 Sáng</span>'):'';return `<tr><td><b>${esc(p.name)}</b> ${sb} ${bdg(p)}</td><td>${esc(p.code)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td>${days(p)}</td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td><td><span class="tag ${h.c}">${h.t}</span><br>${can('hs')?`<button class="b" style="margin-top:4px" onclick="hsForm('${p.id}')">Kiểm tra</button>`:''}</td><td>${dcd(p)>=TODAY?`<button class="l" onclick="dcForm('${p.id}')">Sửa ngày</button><button class="l d" onclick="dcCancel('${p.id}')">Hủy ra viện</button>`:'<span class="tag">Đã khóa</span>'}</td></tr>`};
- return `<div class="card rv-mob-wrap"><div class="tools"><h2 style="margin:0">Dự kiến ra viện ngày mai</h2><span class="tag w">${TOM}</span><span class="sp"></span><button class="b p" onclick="dcForm()">+ Thêm bệnh nhân ra viện</button></div>${tbl(H,tm.map(row).join(''),'Chưa có bệnh nhân dự kiến ra viện ngày mai.')}</div>
- <div class="card rv-mob-wrap"><div class="tools"><h2 style="margin:0">Danh sách ra viện theo ngày</h2><span class="sp"></span><input type="date" value="${esc(rd)}" onchange="rd=this.value||TODAY;render()"><button class="b" onclick="rd=TODAY;render()">Hôm nay</button><button class="b" onclick="rd=TOM;render()">Ngày mai</button></div>${tbl(H,ls.map(row).join(''),'Không có bệnh nhân ra viện ngày '+esc(rd)+'.')}<div class="mut" style="margin-top:8px">Mỗi bệnh nhân chỉ có một ngày ra viện. Ngày ra viện đã qua thì bị khóa, chỉ sửa được trong ngày hoặc ngày chưa tới.</div></div>`},
+ return `<div class="card rv-mob-wrap"><div class="tools"><h2 style="margin:0">Dự kiến ra viện ngày mai</h2><span class="tag w">${TOM}</span><span class="sp"></span><button class="b" onclick="rvPrint('${TOM}')">In DS</button><button class="b" onclick="rvPreview('${TOM}')">Xuất Word</button><button class="b p" onclick="dcForm()">+ Thêm bệnh nhân ra viện</button></div>${tbl(H,tm.map(row).join(''),'Chưa có bệnh nhân dự kiến ra viện ngày mai.')}</div>
+ <div class="card rv-mob-wrap"><div class="tools"><h2 style="margin:0">Danh sách ra viện theo ngày</h2><span class="sp"></span><input type="date" value="${esc(rd)}" onchange="rd=this.value||TODAY;render()"><button class="b" onclick="rd=TODAY;render()">Hôm nay</button><button class="b" onclick="rd=TOM;render()">Ngày mai</button><button class="b" onclick="rvPrint('${esc(rd)}')">In DS</button><button class="b" onclick="rvPreview('${esc(rd)}')">Xuất Word</button></div>${tbl(H,ls.map(row).join(''),'Không có bệnh nhân ra viện ngày '+esc(rd)+'.')}<div class="mut" style="margin-top:8px">Mỗi bệnh nhân chỉ có một ngày ra viện. Xuất Word và In chỉ áp dụng cho riêng ngày được chọn.</div></div>`},
 us(){if(role!=='admin')return '<div class="card empty">Chỉ Admin được xem mục này.</div>';
  const L=ACCS().filter(a=>usAll||!a.off),offN=ACCS().filter(a=>a.off).length;
  return `<div class="card"><div class="tools"><h2 style="margin:0">Quản lý tài khoản</h2><span class="sp"></span>${offN?`<label class="mut" style="display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" ${usAll?'checked':''} onchange="usAll=this.checked;render()"> Hiện tài khoản đã gỡ (${offN})</label>`:''}<button class="b p" onclick="accAddForm()">+ Thêm tài khoản</button></div>
@@ -5046,7 +5046,7 @@ function gmBoardHtml(){
   const v=cf.get(s.id)||{errs:[]},hasErr=v.errs.length>0,st=s.status==='Đã mổ'?'Đã mổ xong':(s.status||'Chờ mổ');
   const eq=(Array.isArray(s.gmEq)?s.gmEq:[]);
   return `<div class="gm-case ${hasErr?'err':''}" style="--st:${SO_COL[st]||'#1a5fb4'}">
-   <div class="tools"><b>${esc(s.name)}</b>${s.ext?` <span class="tag" style="background:#f3e8ff;color:#7e22ce;font-size:11px">${esc(s.extDept||"Khoa khác")}</span>`:""}<span class="sp"></span>${canGm?`<select onchange="upd('surgeries','${s.id}',{status:this.value},'Đổi tình trạng mổ')" style="width:auto;padding:3px 8px;min-height:0;font-size:12px;font-weight:700;border-radius:8px;border:1.5px solid ${SO_COL[st]||'#1a5fb4'};color:${SO_COL[st]||'#1a5fb4'};background:var(--card)">${SO_LIST.map(o=>`<option value="${o}" ${st===o?'selected':''}>${o}</option>`).join('')}</select>`:`<span class="tag" style="background:${SO_COL[st]||'#1a5fb4'};color:#fff">${esc(st)}</span>`}</div>
+   <div class="tools"><b>${esc(s.name)}</b>${s.ext?` <span class="tag" style="background:#f3e8ff;color:#7e22ce;font-size:11px">${esc(s.extDept||"Khoa khác")}</span>`:""}<span class="sp"></span>${(canGm||can('sust'))?`<select class="su-st-sel" data-st="${esc(st)}" onchange="this.dataset.st=this.value;upd('surgeries','${s.id}',{status:this.value},'Đổi tình trạng mổ')" style="width:auto;padding:3px 8px;min-height:0;font-size:12px">${SO_LIST.map(o=>`<option value="${o}" ${st===o?'selected':''}>${o}</option>`).join('')}</select>`:`<span class="tag" style="background:${SO_COL[st]||'#1a5fb4'};color:#fff">${esc(st)}</span>`}</div>
    <div class="mut" style="font-size:12px">GM: <b>${esc(s.gmTime||'--:--')}</b> · PT: <b>${esc(s.opTime||'--:--')}</b> · KT: <b>${esc(s.endTime||'--:--')}</b></div>
    ${(s.anesFinal||s.anesPlan)?`<div style="font-size:12px">Vô cảm: <b>${esc(s.anesFinal||s.anesPlan)}</b> <span class="tag ${s.anesFinal?'ok':''}" style="font-size:10.5px">${s.anesFinal?'GMHS':'Dự kiến'}</span></div>`:""}
    <div style="font-size:12.5px">PTV: <b>${esc(s.lead||'Chưa phân')}</b>${s.assist1||s.assist2?' · Phụ: '+esc([s.assist1,s.assist2].filter(Boolean).join(', ')):''}</div>
@@ -7519,4 +7519,115 @@ html[data-theme="dark"] .su-st-sel[data-st="Đã mổ xong"],html[data-theme="da
 html[data-theme="dark"] .su-st-sel[data-st="Đã về khoa"]{background:rgba(20,184,166,.22)!important;border-color:#2dd4bf!important;color:#99f6e4!important}
 html[data-theme="dark"] .su-st-sel[data-st="Hoãn mổ"]{background:rgba(239,68,68,.22)!important;border-color:#f87171!important;color:#fecaca!important}
 </style>
+
+<script id="rv-word-print-js">
+function rvExportList(d){
+  const target=d||rd||TODAY;
+  return live('patients').filter(p=>dcd(p)===target).sort((a,b)=>(a.room||'').localeCompare(b.room||'')||((+a.bed||0)-(+b.bed||0))||(a.name||'').localeCompare(b.name||''));
+}
+function rvSessTxt(p){
+  if(p.outType==='chuyen_vien')return 'Chuyển viện';
+  if(p.outType==='xin_ve')return 'Xin về';
+  if(p.outType==='tu_vong')return 'Tử vong';
+  return p.dcSession==='chieu'?'Chiều':'Sáng';
+}
+function rvDocHtml(d,L){
+  const target=d||rd||TODAY;
+  const dn=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'][new Date(target+'T00:00:00').getDay()];
+  const sang=L.filter(p=>(!p.outType||p.outType==='ra_vien')&&p.dcSession!=='chieu').length;
+  const chieu=L.filter(p=>(!p.outType||p.outType==='ra_vien')&&p.dcSession==='chieu').length;
+  const cv=L.filter(p=>p.outType==='chuyen_vien').length;
+  const sub=`${dn}, ngày ${fd(target)} · Tổng số: ${L.length} bệnh nhân`+(L.length?` (Sáng: ${sang} · Chiều: ${chieu}${cv?' · Chuyển viện: '+cv:''})`:'');
+  const th='border:1px solid #000;padding:4px 6px;font-size:11.5px;text-align:center;background:#f8fafc';
+  const td='border:1px solid #000;padding:4px 6px;font-size:11.5px;vertical-align:middle';
+  return `<div style="font-family:'Times New Roman',Arial,sans-serif;color:#000;background:#fff">`
+    +`<div style="text-align:center">`
+    +`<div style="font-size:12px">BỆNH VIỆN ĐA KHOA TP VINH · <b>KHOA NGOẠI TỔNG HỢP 02</b></div>`
+    +`<h2 style="margin:6px 0 2px;font-size:17px">DANH SÁCH BỆNH NHÂN RA VIỆN</h2>`
+    +`<div style="font-size:12.5px"><i>${esc(sub)}</i></div>`
+    +`</div>`
+    +`<table style="width:100%;border-collapse:collapse;margin-top:10px">`
+    +`<thead><tr>`
+    +`<th style="${th}">STT</th><th style="${th}">Họ tên</th><th style="${th}">Tuổi/Giới</th><th style="${th}">Mã BA</th>`
+    +`<th style="${th}">Phòng / Giường</th><th style="${th}">Ngày vào</th><th style="${th}">Số ngày</th>`
+    +`<th style="${th}">Buổi / Hình thức</th><th style="${th}">Chẩn đoán</th><th style="${th}">BS ĐT</th><th style="${th}">Hồ sơ</th>`
+    +`</tr></thead>`
+    +`<tbody>${L.map((p,i)=>{const h=hs(p);return `<tr>`
+      +`<td style="${td};text-align:center">${i+1}</td>`
+      +`<td style="${td}"><b>${esc(p.name||'')}</b></td>`
+      +`<td style="${td};text-align:center">${esc(p.age||'')}/${esc(p.sex||'')}</td>`
+      +`<td style="${td};text-align:center">${esc(p.code||'')}</td>`
+      +`<td style="${td}">${esc(p.room||'')} - G${esc(p.bed||'')}</td>`
+      +`<td style="${td};text-align:center">${esc(p.admitDate||'')}</td>`
+      +`<td style="${td};text-align:center">${days(p)}</td>`
+      +`<td style="${td};text-align:center">${esc(rvSessTxt(p))}</td>`
+      +`<td style="${td}">${esc(p.dx||'')}</td>`
+      +`<td style="${td}">${esc(p.doctor||'')}</td>`
+      +`<td style="${td};text-align:center">${esc(h.t||'')}</td>`
+      +`</tr>`;}).join('')}</tbody></table></div>`;
+}
+function rvPrint(d){
+  const target=d||rd||TODAY;
+  const L=rvExportList(target);
+  if(!L.length)return alert('Không có bệnh nhân ra viện ngày '+fd(target)+' để in.');
+  let el=$('#pdoc');if(!el){el=document.createElement('div');el.id='pdoc';document.body.append(el)}
+  el.innerHTML=rvDocHtml(target,L);
+  const o=$('#pst');if(o)o.remove();
+  const st=document.createElement('style');st.id='pst';
+  st.textContent='@page{size:A4 landscape;margin:10mm}@media print{body>*:not(#pdoc){display:none!important}#pdoc{display:block!important}}';
+  document.head.append(st);
+  const done=()=>{st.remove();el.innerHTML=''};
+  window.addEventListener('afterprint',done,{once:true});
+  log('In','Danh sách ra viện ngày '+fd(target)+' ('+L.length+' BN)');
+  try{window.print()}catch(e){done();alert('Trình duyệt không cho in trực tiếp.')}
+}
+function rvPreview(d){
+  const target=d||rd||TODAY;
+  const L=rvExportList(target);
+  if(!L.length)return alert('Không có bệnh nhân ra viện ngày '+fd(target)+' để xuất Word.');
+  modal(`<div class="bx" style="width:min(1100px,100%)">`
+    +`<h2>Xem trước file Word — Danh sách ra viện (${fd(target)} · ${L.length} BN)</h2>`
+    +`<div class="mut" style="margin-bottom:8px;font-size:12.5px">Chỉ xuất riêng danh sách bệnh nhân ra viện ngày <b>${fd(target)}</b>. Kiểm tra nội dung trước khi in hoặc tải file Word (.docx).</div>`
+    +`<div class="pv">${rvDocHtml(target,L)}</div>`
+    +`<div class="tools" style="margin-top:12px"><span class="sp"></span>`
+    +`<button type="button" class="b" onclick="closeM()">Đóng</button>`
+    +`<button type="button" class="b" onclick="rvPrint('${target}')">In ngay</button>`
+    +`<button type="button" class="b p" onclick="rvWordDownload('${target}')">Tải file Word (.docx)</button>`
+    +`</div></div>`);
+}
+async function rvWordDownload(d){
+  const target=d||rd||TODAY;
+  const L=rvExportList(target);
+  if(!L.length)return alert('Không có bệnh nhân ra viện ngày '+fd(target)+' để xuất Word.');
+  if(!window.JSZip)return alert('Chưa tải được thư viện tạo Word (cần Internet).');
+  const dn=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'][new Date(target+'T00:00:00').getDay()];
+  const sang=L.filter(p=>(!p.outType||p.outType==='ra_vien')&&p.dcSession!=='chieu').length;
+  const chieu=L.filter(p=>(!p.outType||p.outType==='ra_vien')&&p.dcSession==='chieu').length;
+  const cv=L.filter(p=>p.outType==='chuyen_vien').length;
+  const sub=`${dn}, ngày ${fd(target)} · Tổng số: ${L.length} bệnh nhân (Sáng: ${sang} · Chiều: ${chieu}${cv?' · Chuyển viện: '+cv:''})`;
+  const cols=[460,2050,860,1050,1650,1050,680,1150,2950,1450,1200],TW=14550;
+  const R=(t,o)=>{o=o||{};return `<w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr><w:t xml:space="preserve">${dxX(t)}</w:t></w:r>`};
+  const P=(x,o)=>{o=o||{};return `<w:p><w:pPr>${o.sp?`<w:spacing w:before="${o.sp[0]}" w:after="${o.sp[1]}"/>`:''}<w:jc w:val="${o.jc||'left'}"/></w:pPr>${x}</w:p>`};
+  const BB='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="6" w:space="0" w:color="000000"/>`).join('')+'</w:tblBorders>';
+  const tc=(x,w)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${x}</w:tc>`;
+  const H=['STT','Họ tên','Tuổi/Giới','Mã BA','Phòng / Giường','Ngày vào','Số ngày','Buổi / Hình thức','Chẩn đoán','BS ĐT','Hồ sơ'];
+  const hr=`<w:tr><w:trPr><w:tblHeader/></w:trPr>${H.map((h,i)=>tc(P(R(h,{b:1,sz:18}),{jc:'center',sp:[20,20]}),cols[i])).join('')}</w:tr>`;
+  const rows=L.map((p,i)=>{
+    const h=hs(p);
+    const vals=[String(i+1),p.name||'',(p.age||'')+'/'+(p.sex||''),p.code||'',(p.room||'')+' - G'+(p.bed||''),p.admitDate||'',String(days(p)),rvSessTxt(p),p.dx||'',p.doctor||'',h.t||''];
+    return `<w:tr>${vals.map((v,c)=>tc(P(R(v,{sz:18,b:c===1}),{jc:[0,2,3,5,6,7,10].includes(c)?'center':'left',sp:[20,20]}),cols[c])).join('')}</w:tr>`;
+  }).join('');
+  const tblW=`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/>${BB}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="45" w:type="dxa"/><w:left w:w="55" w:type="dxa"/><w:bottom w:w="45" w:type="dxa"/><w:right w:w="55" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(g=>`<w:gridCol w:w="${g}"/>`).join('')}</w:tblGrid>${hr}${rows}</w:tbl>`;
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>`
+    +`${P(R('BỆNH VIỆN ĐA KHOA TP VINH · KHOA NGOẠI TỔNG HỢP 02',{b:1,sz:22}),{jc:'center'})}`
+    +`${P(R('DANH SÁCH BỆNH NHÂN RA VIỆN',{b:1,sz:28}),{jc:'center',sp:[120,60]})}`
+    +`${P(R(sub,{i:1,sz:21}),{jc:'center',sp:[0,180]})}`
+    +`${tblW}`
+    +`<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="700" w:right="700" w:bottom="700" w:left="700"/></w:sectPr></w:body></w:document>`;
+  const z=new JSZip();Object.entries(dxParts(doc)).forEach(([k,v])=>z.file(k,v));
+  const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  await saveBlob('Danh_Sach_Ra_Vien_'+target.replace(/-/g,'_')+'.docx',blob);
+  log('Xuất Word','Danh sách ra viện ngày '+fd(target)+' ('+L.length+' BN)');
+}
+</script>
 </body></html>
