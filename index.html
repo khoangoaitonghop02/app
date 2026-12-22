@@ -682,32 +682,33 @@ main.vt .tk-hgrid>*:nth-child(2){animation-delay:.08s}
   min-width:0!important;max-width:100%;
  }
  .pt-mob-wrap td.empty{display:block!important;width:100%;text-align:center!important;padding:12px 0!important}
- .pt-mob-wrap td:nth-child(1){flex:1 1 calc(100% - 56px);order:1;gap:5px}
- .pt-mob-wrap td:nth-child(1) .pt-link{font-size:14.5px;font-weight:800;text-align:left;line-height:1.25}
- .pt-mob-wrap td:nth-child(1) .pl{white-space:nowrap!important;border-radius:99px!important;padding:2px 7px!important;font-size:10.5px!important;line-height:1.2!important;display:inline-flex!important;align-items:center}
- .pt-mob-wrap td:nth-child(6){order:2;margin-left:auto!important;flex:0 0 auto;justify-content:flex-end}
- .pt-mob-wrap td:nth-child(6) .tag{font-weight:800;min-width:30px;text-align:center}
- .pt-mob-wrap td:nth-child(6)::after{content:" ngày";font-size:11px;color:var(--mut);margin-left:2px}
- .pt-mob-wrap td:nth-child(7){order:3}
- .pt-mob-wrap td:nth-child(7)::before{content:"Phòng ";font-size:11.5px;color:var(--mut)}
- .pt-mob-wrap td:nth-child(8){order:4}
- .pt-mob-wrap td:nth-child(8)::before{content:"Giường ";font-size:11.5px;color:var(--mut)}
- .pt-mob-wrap td:nth-child(3){order:5;color:var(--mut)}
- .pt-mob-wrap td:nth-child(3)::before{content:"BA: ";font-size:11.5px;color:var(--mut)}
- .pt-mob-wrap td:nth-child(2){order:6;color:var(--mut)}
- .pt-mob-wrap td:nth-child(4){order:7;color:var(--mut)}
- .pt-mob-wrap td:nth-child(4)::after{content:"t";font-size:11.5px;color:var(--mut)}
- .pt-mob-wrap td:nth-child(5){order:8;color:var(--mut)}
- .pt-mob-wrap td:nth-child(5)::before{content:"Vào: ";font-size:11.5px;color:var(--mut)}
- .pt-mob-wrap td:nth-child(9){flex:1 1 100%;order:9;padding-top:6px!important;margin-top:2px!important;border-top:1px dashed var(--bd)!important;font-size:13px;color:var(--tx)}
- .pt-mob-wrap td:nth-child(9)::before{content:"CĐ: ";font-size:11.5px;font-weight:700;color:var(--mut)}
- .pt-mob-wrap td:nth-child(10){order:10;color:var(--tx);font-size:12px}
- .pt-mob-wrap td:nth-child(10)::before{content:"BS: ";font-size:11.5px;color:var(--mut)}
- .pt-mob-wrap td:nth-child(11){order:11;color:var(--mut);font-size:12px}
- .pt-mob-wrap td:nth-child(11)::before{content:"ĐD: ";font-size:11.5px;color:var(--mut)}
- .pt-mob-wrap td:nth-child(12){flex:1 1 100%;order:12;font-size:12px;color:var(--mut)}
- .pt-mob-wrap td:nth-child(12) br{display:none}
- .pt-mob-wrap td:nth-child(13){flex:1 1 100%;order:13;padding-top:7px!important;margin-top:2px!important;border-top:1px solid var(--bd)!important;justify-content:flex-end}
+ .pt-mob-wrap td:nth-child(1){order:0;flex:0 0 auto;margin-right:2px}
+  .pt-mob-wrap td:nth-child(2){flex:1 1 calc(100% - 92px);order:1;gap:5px}
+ .pt-mob-wrap td:nth-child(2) .pt-link{font-size:14.5px;font-weight:800;text-align:left;line-height:1.25}
+ .pt-mob-wrap td:nth-child(2) .pl{white-space:nowrap!important;border-radius:99px!important;padding:2px 7px!important;font-size:10.5px!important;line-height:1.2!important;display:inline-flex!important;align-items:center}
+ .pt-mob-wrap td:nth-child(7){order:2;margin-left:auto!important;flex:0 0 auto;justify-content:flex-end}
+ .pt-mob-wrap td:nth-child(7) .tag{font-weight:800;min-width:30px;text-align:center}
+ .pt-mob-wrap td:nth-child(7)::after{content:" ngày";font-size:11px;color:var(--mut);margin-left:2px}
+ .pt-mob-wrap td:nth-child(8){order:3}
+ .pt-mob-wrap td:nth-child(8)::before{content:"Phòng ";font-size:11.5px;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(9){order:4}
+ .pt-mob-wrap td:nth-child(9)::before{content:"Giường ";font-size:11.5px;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(4){order:5;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(4)::before{content:"BA: ";font-size:11.5px;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(3){order:6;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(5){order:7;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(5)::after{content:"t";font-size:11.5px;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(6){order:8;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(6)::before{content:"Vào: ";font-size:11.5px;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(10){flex:1 1 100%;order:9;padding-top:6px!important;margin-top:2px!important;border-top:1px dashed var(--bd)!important;font-size:13px;color:var(--tx)}
+ .pt-mob-wrap td:nth-child(10)::before{content:"CĐ: ";font-size:11.5px;font-weight:700;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(11){order:10;color:var(--tx);font-size:12px}
+ .pt-mob-wrap td:nth-child(11)::before{content:"BS: ";font-size:11.5px;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(12){order:11;color:var(--mut);font-size:12px}
+ .pt-mob-wrap td:nth-child(12)::before{content:"ĐD: ";font-size:11.5px;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(13){flex:1 1 100%;order:12;font-size:12px;color:var(--mut)}
+ .pt-mob-wrap td:nth-child(13) br{display:none}
+ .pt-mob-wrap td:nth-child(14){flex:1 1 100%;order:13;padding-top:7px!important;margin-top:2px!important;border-top:1px solid var(--bd)!important;justify-content:flex-end}
  .pt-mob-wrap .pt-acts{display:flex!important;flex-wrap:wrap;gap:6px!important;width:100%;justify-content:space-between}
  .pt-mob-wrap .pt-acts .l{flex:1 1 auto;text-align:center;padding:6px 8px!important;border-radius:8px;background:color-mix(in srgb,var(--bd) 35%,transparent);font-size:12.5px;font-weight:600}
  .pt-mob-wrap .pt-acts .l.d{background:rgba(225,29,72,.12);color:#e11d48}
@@ -4068,9 +4069,9 @@ ov(){const a=act(),al=alerts(),o10=al.filter(x=>x.d>10).length,avg=a.length?(a.r
  <div class="card"><h2>Phân bố ngày điều trị</h2>${B.map((n,i)=>`<div class="bar k" onclick="det('b${i}')"><em>${bl[i]}</em><i class="${i==3&&n?'blink':''}" style="width:${Math.max(n/mb*65,n?3:0)}%;background:${col[i]}"></i><b>${n}</b></div>`).join('')}</div>
  <div class="card"><h2>Bệnh nhân theo bác sĩ</h2>${Object.entries(hd).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`<div class="bar k" onclick="det('d:${encodeURIComponent(k).replace(/'/g,'%27')}')"><em>${esc(k)}</em><i style="width:${n/mx*65}%"></i><b>${n}</b></div>`).join('')||'<div class="empty">Chưa có dữ liệu.</div>'}</div></div>
  ${ovDuty()}
- <div class="card"><h2>Cảnh báo nằm lâu</h2><div class="ov-al-wrap">${tbl(['Họ tên','Giường','Chẩn đoán','BS ĐT','Số ngày'],al.map(x=>`<tr><td><button type="button" class="pt-link" onclick="ptQuick('${x.p.id}')">${esc(x.p.name)}</button> ${bdg(x.p)}</td><td>${esc(x.p.room)} - ${esc(x.p.bed)}</td><td>${esc(x.p.dx)}</td><td>${esc(x.p.doctor)}</td><td><span class="tag ${x.d>10?'bad blink':'w'}">${x.d} ngày</span></td></tr>`).join(''),'Không có cảnh báo.')}</div></div>`},
+ <div class="card"><h2>Cảnh báo nằm lâu</h2><div class="ov-al-wrap">${tbl(['STT','Họ tên','Giường','Chẩn đoán','BS ĐT','Số ngày'],al.map((x,idx)=>`<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><button type="button" class="pt-link" onclick="ptQuick('${x.p.id}')">${esc(x.p.name)}</button> ${bdg(x.p)}</td><td>${esc(x.p.room)} - ${esc(x.p.bed)}</td><td>${esc(x.p.dx)}</td><td>${esc(x.p.doctor)}</td><td><span class="tag ${x.d>10?'bad blink':'w'}">${x.d} ngày</span></td></tr>`).join(''),'Không có cảnh báo.')}</div></div>`},
 pt(){const all=act(),r=ptFilteredList(all);return `<div class="card pt-card"><div class="tools pt-tools"><h2 style="margin:0">Danh sách bệnh nhân</h2><span class="sp"></span>${srch()}<button type="button" class="b" onclick="ptPrint()">In DS</button><button type="button" class="b" onclick="ptWord()">Xuất Word</button>${can('ptw')?'<button class="b p" onclick="editP()">+ Thêm bệnh nhân</button>':''}</div>${ptFilterBar(all,r)}
- <div class="pt-mob-wrap">${tbl(['Họ tên','Giới','Mã BA','Tuổi','Ngày vào','Ngày ĐT','Phòng','Giường','Chẩn đoán','BS ĐT','ĐD','SĐT / Địa chỉ',''],r.map(p=>{const d=days(p),sr=shortRoom(p.room);return `<tr><td><button type="button" class="pt-link" onclick="ptQuick('${p.id}')">${esc(p.name)}</button> ${bdg(p)}${p.alst?'':'<span class="pl" style="background:#94a3b8" title="Chưa khai thác tiền sử dị ứng thuốc">Chưa hỏi dị ứng</span>'}</td><td style="white-space:nowrap">${esc(p.sex)}</td><td><span class="pt-code">${esc(p.code)}</span></td><td style="white-space:nowrap">${esc(p.age)}</td><td><span class="pt-date">${esc(p.admitDate)}</span></td><td style="text-align:center"><span class="tag ${d>10?'bad blink':d>7?'w':''}">${d}</span></td><td style="text-align:center"><span class="pt-rm ${sr.startsWith('YC')?'yc':''}" title="${esc(p.room)}">${esc(sr)}</span></td><td style="text-align:center"><span class="pt-bd">${esc(p.bed)}</span></td><td>${esc(p.dx)}${dcd(p)?`<br><span class="tag w">Ra viện ${esc(dcd(p))}</span>`:''}</td><td style="white-space:nowrap">${esc(p.doctor)}</td><td style="white-space:nowrap">${esc(p.nurse)}</td><td>${esc(p.phone)}${ctBtns(p)}${p.zalo==='Dùng được Zalo'?' <span class="tag ok">Zalo</span>':p.zalo&&p.zalo!==ZS[0]?' <span class="tag bad">Zalo ✕</span>':''}<br><span class="mut" style="font-size:12px">${esc(p.addr)}</span></td><td><div class="pt-acts">${A('patients',p.id)}${can('ptw')?`<button class="l" onclick="allergyForm('${p.id}')">Dị ứng</button>`:''}${can('rv')?`<button class="l" onclick="dcForm('${p.id}')">Ra viện</button>`:''}</div></td></tr>`}).join(''),'Chưa có bệnh nhân.')}</div>${legend()}</div>`},
+ <div class="pt-mob-wrap">${tbl(['STT','Họ tên','Giới','Mã BA','Tuổi','Ngày vào','Ngày ĐT','Phòng','Giường','Chẩn đoán','BS ĐT','ĐD','SĐT / Địa chỉ',''],r.map((p,idx)=>{const d=days(p),sr=shortRoom(p.room);return `<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><button type="button" class="pt-link" onclick="ptQuick('${p.id}')">${esc(p.name)}</button> ${bdg(p)}${p.alst?'':'<span class="pl" style="background:#94a3b8" title="Chưa khai thác tiền sử dị ứng thuốc">Chưa hỏi dị ứng</span>'}</td><td style="white-space:nowrap">${esc(p.sex)}</td><td><span class="pt-code">${esc(p.code)}</span></td><td style="white-space:nowrap">${esc(p.age)}</td><td><span class="pt-date">${esc(p.admitDate)}</span></td><td style="text-align:center"><span class="tag ${d>10?'bad blink':d>7?'w':''}">${d}</span></td><td style="text-align:center"><span class="pt-rm ${sr.startsWith('YC')?'yc':''}" title="${esc(p.room)}">${esc(sr)}</span></td><td style="text-align:center"><span class="pt-bd">${esc(p.bed)}</span></td><td>${esc(p.dx)}${dcd(p)?`<br><span class="tag w">Ra viện ${esc(dcd(p))}</span>`:''}</td><td style="white-space:nowrap">${esc(p.doctor)}</td><td style="white-space:nowrap">${esc(p.nurse)}</td><td>${esc(p.phone)}${ctBtns(p)}${p.zalo==='Dùng được Zalo'?' <span class="tag ok">Zalo</span>':p.zalo&&p.zalo!==ZS[0]?' <span class="tag bad">Zalo ✕</span>':''}<br><span class="mut" style="font-size:12px">${esc(p.addr)}</span></td><td><div class="pt-acts">${A('patients',p.id)}${can('ptw')?`<button class="l" onclick="allergyForm('${p.id}')">Dị ứng</button>`:''}${can('rv')?`<button class="l" onclick="dcForm('${p.id}')">Ra viện</button>`:''}</div></td></tr>`}).join(''),'Chưa có bệnh nhân.')}</div>${legend()}</div>`},
 
 dt(){const ed=can('dtw'),tabs=`<div class="chp" style="margin:0"><button type="button" class="${dtm==='w'?'on':''}" onclick="dtm='w';render()">Theo tuần</button><button type="button" class="${dtm==='m'?'on':''}" onclick="dtm='m';render()">Theo tháng</button></div>`;
  if(dtm==='m'){if(!dtm0)dtm0=dtYm(TODAY);const lo=dtYm(addD(TODAY,-dtBack())),hi=dtYm(addD(TODAY,92));if(dtm0<lo)dtm0=lo;if(dtm0>hi)dtm0=hi;
@@ -4170,8 +4171,8 @@ ho(){const yl=hk==='yl',L=live('handovers').filter(h=>(h.kind||'bs')===hk&&h.dat
  return `<div class="card"><div class="tools"><h2 style="margin:0">${yl?'Bàn giao y lệnh':'Bàn giao trực'}</h2>${sw}<input type="date" value="${esc(hdt)}" onchange="hdt=this.value||TODAY;render()"><button class="b" onclick="hdt=TODAY;render()">Hôm nay</button><span class="sp"></span><button class="b p" onclick="hoForm()">+ ${yl?'Thêm bàn giao y lệnh':'Thêm BN theo dõi'}</button></div>
  ${tbl(['Ngày','Họ tên','Tuổi / Giới','Mã HS','Chẩn đoán',yl?'Nội dung bàn giao y lệnh':'Nội dung bàn giao',yl?'ĐD giao':'BS giao',yl?'ĐD nhận':'BS nhận','Xác nhận',''],L.map(h=>`<tr><td>${esc(h.date)}</td><td><b>${esc(h.name)}</b></td><td>${esc(h.age)} / ${esc(h.sex)}</td><td>${esc(h.code)}</td><td>${esc(h.dx)}</td><td style="white-space:pre-wrap;min-width:220px">${esc(h.content)}</td><td>${esc(h.from)}</td><td>${esc(h.to)}</td><td>${h.ack?`<span class="tag ok">Đã xem · ${esc(h.ack)}${h.ackAt?' '+tm(h.ackAt):''}</span>`:h.to===me?`<button class="b p" onclick="ackHo('${h.id}')">Xác nhận</button>`:'<span class="tag w">Chưa xem</span>'}</td><td>${A('handovers',h.id)}</td></tr>`).join(''),'Không có bàn giao ngày này.')}</div>`},
 
-rv(){const P=live('patients'),tm=P.filter(p=>dcd(p)===TOM),ls=P.filter(p=>dcd(p)===rd),H=['Họ tên','Mã BA','Phòng / Giường','Ngày vào','Số ngày','Chẩn đoán','BS ĐT','Hồ sơ',''];
- const row=p=>{const h=hs(p),sb=(!p.outType||p.outType==='ra_vien')?(p.dcSession==='chieu'?'<span class="sess-bdg c">🌇 Chiều</span>':'<span class="sess-bdg s">🌅 Sáng</span>'):'';return `<tr><td><b>${esc(p.name)}</b> ${sb} ${bdg(p)}</td><td>${esc(p.code)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td>${days(p)}</td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td><td><span class="tag ${h.c}">${h.t}</span><br>${can('hs')?`<button class="b" style="margin-top:4px" onclick="hsForm('${p.id}')">Kiểm tra</button>`:''}</td><td>${dcd(p)>=TODAY?`<button class="l" onclick="dcForm('${p.id}')">Sửa ngày</button><button class="l d" onclick="dcCancel('${p.id}')">Hủy ra viện</button>`:'<span class="tag">Đã khóa</span>'}</td></tr>`};
+rv(){const P=live('patients'),tm=P.filter(p=>dcd(p)===TOM),ls=P.filter(p=>dcd(p)===rd),H=['STT','Họ tên','Mã BA','Phòng / Giường','Ngày vào','Số ngày','Chẩn đoán','BS ĐT','Hồ sơ',''];
+ const row=(p,idx)=>{const h=hs(p),sb=(!p.outType||p.outType==='ra_vien')?(p.dcSession==='chieu'?'<span class="sess-bdg c">🌇 Chiều</span>':'<span class="sess-bdg s">🌅 Sáng</span>'):'';return `<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><b>${esc(p.name)}</b> ${sb} ${bdg(p)}</td><td>${esc(p.code)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td>${days(p)}</td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td><td><span class="tag ${h.c}">${h.t}</span><br>${can('hs')?`<button class="b" style="margin-top:4px" onclick="hsForm('${p.id}')">Kiểm tra</button>`:''}</td><td>${dcd(p)>=TODAY?`<button class="l" onclick="dcForm('${p.id}')">Sửa ngày</button><button class="l d" onclick="dcCancel('${p.id}')">Hủy ra viện</button>`:'<span class="tag">Đã khóa</span>'}</td></tr>`};
  return `<div class="card rv-mob-wrap"><div class="tools"><h2 style="margin:0">Dự kiến ra viện ngày mai</h2><span class="tag w">${TOM}</span><span class="sp"></span><button class="b" onclick="rvPrint('${TOM}')">In DS</button><button class="b" onclick="rvPreview('${TOM}')">Xuất Word</button><button class="b p" onclick="dcForm()">+ Thêm bệnh nhân ra viện</button></div>${tbl(H,tm.map(row).join(''),'Chưa có bệnh nhân dự kiến ra viện ngày mai.')}</div>
  <div class="card rv-mob-wrap"><div class="tools"><h2 style="margin:0">Danh sách ra viện theo ngày</h2><span class="sp"></span><input type="date" value="${esc(rd)}" onchange="rd=this.value||TODAY;render()"><button class="b" onclick="rd=TODAY;render()">Hôm nay</button><button class="b" onclick="rd=TOM;render()">Ngày mai</button><button class="b" onclick="rvPrint('${esc(rd)}')">In DS</button><button class="b" onclick="rvPreview('${esc(rd)}')">Xuất Word</button></div>${tbl(H,ls.map(row).join(''),'Không có bệnh nhân ra viện ngày '+esc(rd)+'.')}<div class="mut" style="margin-top:8px">Mỗi bệnh nhân chỉ có một ngày ra viện. Xuất Word và In chỉ áp dụng cho riêng ngày được chọn.</div></div>`},
 us(){if(role!=='admin')return '<div class="card empty">Chỉ Admin được xem mục này.</div>';
@@ -8848,4 +8849,32 @@ function showLoginTransition(acc){
   }catch(_){}
 }
 </script>
+
+<style id="pt-stt-css">
+.pt-stt-td{text-align:center!important;width:44px;min-width:38px;vertical-align:middle}
+.pt-stt{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:26px;
+  height:22px;
+  padding:0 6px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  color:#0f766e;
+  background:#f0fdfa;
+  border:1px solid #99f6e4;
+  font-variant-numeric:tabular-nums;
+}
+[data-theme="dark"] .pt-stt{
+  color:#5eead4;
+  background:rgba(20,184,166,.16);
+  border-color:rgba(45,212,191,.35);
+}
+@media(max-width:760px){
+  .pt-stt{min-width:22px;height:20px;font-size:11px;padding:0 5px}
+  .pt-stt-td{width:auto;min-width:0}
+}
+</style>
 </body></html>
