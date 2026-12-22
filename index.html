@@ -4109,10 +4109,10 @@ su(){const gm=!can('suw'),head=can('lead'),pc=can('pre')||can('prev')||can('preo
  const dup=s=>!hoan(s)&&A0.some(x=>x.id!==s.id&&!hoan(x)&&x.date===s.date&&x.pid&&x.pid===s.pid);
  const dn=d=>['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'][new Date(d+'T00:00:00').getDay()]+', '+d.split('-').reverse().join('/'),sm=L=>L.reduce((a,s)=>a+(+s.dur||0),0);
  const leadC=s=>head?`<select onchange="upd('surgeries','${s.id}',{lead:this.value},'Phân PTV chính')"><option value="">-- Phân PTV --</option>${[...new Set([...DOCS,s.lead].filter(Boolean))].map(o=>`<option ${s.lead===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`:s.lead?`<b>${esc(s.lead)}</b>`:'<span class="tag w">Chờ phân</span>';
- const stC=s=>{const st=stv(s);return gm?`<span class="tag" style="background:${SC[st]};color:#fff">${st}</span>`:`<select onchange="upd('surgeries','${s.id}',{status:this.value},'Đổi tình trạng mổ')">${SO.map(o=>`<option ${st===o?'selected':''}>${o}</option>`).join('')}</select>`};
+ const stC=s=>{const st=stv(s);return gm?`<span class="tag" style="background:${SC[st]};color:#fff">${st}</span>`:`<select class="su-st-sel" data-st="${esc(st)}" onchange="this.dataset.st=this.value;const sk=this.closest('.sk');if(sk)sk.dataset.st=this.value;upd('surgeries','${s.id}',{status:this.value},'Đổi tình trạng mổ')">${SO.map(o=>`<option value="${esc(o)}" ${st===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`};
  const asC=s=>esc([s.assist1,s.assist2,s.assist].filter(Boolean).join(', '))||'-',tags=s=>(s.stype?`<span class="tag ${STC[s.stype]||''}">${esc(s.stype)}</span>`:'')+(s.dur?`<span class="tag">${esc(s.dur)} phút</span>`:'');
  const card=(s,i)=>{const st=stv(s),p=D.patients.find(x=>x.id===s.pid),pcell=pc?preCell(s):'',oc=ordCell(s);
-  return `<div class="sk ${st==='Hoãn mổ'?'hv':''}" style="--st:${SC[st]}">
+  return `<div class="sk ${st==='Hoãn mổ'?'hv':''}" data-st="${esc(st)}" style="--st:${SC[st]}">
   <div><div class="sk-n"><span class="tag">#${i+1}</span> <b>${esc(s.name)}</b> ${p?bdg(p):''}${dup(s)?' <span class="tag bad">Trùng ca mổ</span>':''}</div><div class="mut">${esc(s.sex)} · ${esc(s.age)} tuổi · Giường ${esc(s.bed)}${s.code?' · '+esc(s.code):''}</div>
    <div class="sk-d">${esc(s.dx)}</div><div><span class="lb">Phương pháp</span><br>${s.method?esc(s.method):'<span class="mut">Chưa ghi</span>'}${(s.anesFinal||s.anesPlan)?`<div style="font-size:12px;margin-top:3px">Vô cảm: <b>${esc(s.anesFinal||s.anesPlan)}</b> <span class="tag ${s.anesFinal?'ok':''}">${s.anesFinal?'GMHS quyết định':'Dự kiến'}</span></div>`:""}</div><div class="sk-t">${tags(s)}</div></div>
   <div><div class="lb">Kíp mổ</div><div>PTV chính: ${leadC(s)}</div><div>BS phụ: ${asC(s)}</div><div class="lb" style="margin-top:10px">Tình trạng</div>${stC(s)}</div>
@@ -6678,7 +6678,7 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
 <style id="tbl-zoom-css">
 :root{--tz:1}
 @media(min-width:761px){
- #main .tw > table{zoom:var(--tz)}
+ #main .tw > table,#main .card > .sk{zoom:var(--tz)}
  html.tz-compact #main .tw > table td,html.tz-compact #main .tw > table th{
   padding-top:6px!important;
   padding-bottom:6px!important;
@@ -6782,30 +6782,30 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
   return bar;
  }
 
- function shouldEnhance(card){
-  if(!card||card.dataset.tzDone==='1')return false;
-  if(card.closest('#ov')||card.closest('#lk'))return false;
-  const tw=card.querySelector('.tw');
-  if(!tw)return false;
-  const tbl=tw.querySelector('table');
-  if(!tbl)return false;
-  // Bỏ qua bảng quá nhỏ (chỉ 1 cột hoặc bảng nằm trong Tổng quan)
+ function getZoomTarget(card){
+  if(!card||card.dataset.tzDone==='1')return null;
+  if(card.closest('#ov')||card.closest('#lk'))return null;
   const v=(typeof view!=='undefined'&&view)?String(view):'';
-  if(v==='ov')return false;
-  const thCount=tbl.querySelectorAll('th').length;
-  return thCount>=4;
+  if(v==='ov')return null;
+  const tw=card.querySelector('.tw');
+  if(tw){
+   const tbl=tw.querySelector('table');
+   if(tbl&&tbl.querySelectorAll('th').length>=4)return tw;
+  }
+  const firstSk=card.querySelector(':scope > .sk');
+  if(firstSk)return firstSk;
+  return null;
  }
 
  function scan(){
   const main=document.getElementById('main');
   if(!main)return;
   main.querySelectorAll('.card').forEach(card=>{
-   if(!shouldEnhance(card))return;
+   const target=getZoomTarget(card);
+   if(!target)return;
    if(card.querySelector('.tz-bar')){card.dataset.tzDone='1';return;}
-   const tw=card.querySelector('.tw');
-   // Chèn ngay phía trên bảng dữ liệu (sau thanh công cụ/tiêu đề)
    const bar=makeBar();
-   tw.parentNode.insertBefore(bar,tw);
+   target.parentNode.insertBefore(bar,target);
    card.dataset.tzDone='1';
   });
  }
@@ -7329,5 +7329,194 @@ html[data-theme="dark"] .tag.bad.blink{
  border:1px solid #e11d48!important;
  will-change:transform,background-color;
 }
+</style>
+
+<style id="md-tbl-srch-css">
+.mds-bar{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+ margin:6px 0 10px;
+}
+.mds-inp-w{
+ position:relative;
+ flex:1 1 240px;
+ min-width:180px;
+ display:flex;
+ align-items:center;
+}
+.mds-inp-w::before{
+ content:"🔍";
+ position:absolute;
+ left:10px;
+ font-size:13px;
+ pointer-events:none;
+ opacity:.72;
+}
+.mds-inp{
+ width:100%;
+ padding:7px 32px 7px 32px!important;
+ border:1.5px solid var(--bd)!important;
+ border-radius:9px!important;
+ background:var(--card)!important;
+ color:var(--tx)!important;
+ font:inherit;
+ font-size:13px!important;
+ min-height:36px!important;
+ margin:0!important;
+}
+.mds-inp:focus{
+ border-color:var(--pri)!important;
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 16%,transparent)!important;
+ outline:none;
+}
+.mds-clr{
+ position:absolute;
+ right:6px;
+ border:none;
+ background:transparent;
+ color:var(--mut);
+ cursor:pointer;
+ width:24px;
+ height:24px;
+ border-radius:6px;
+ font-size:12px;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+}
+.mds-clr:hover{background:rgba(100,116,139,.16);color:var(--tx)}
+.mds-cnt{
+ font-size:12px;
+ font-weight:700;
+ color:var(--pri);
+ background:color-mix(in srgb,var(--pri) 11%,transparent);
+ padding:4px 10px;
+ border-radius:99px;
+ white-space:nowrap;
+}
+.mds-empty{
+ text-align:center;
+ padding:16px 10px!important;
+ color:var(--mut);
+ font-size:13px;
+}
+</style>
+<script id="md-tbl-srch-js">
+(function(){
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
+ function attachSearch(box){
+  if(!box||box.dataset.mdsDone==='1')return;
+  if(box.querySelector('.dti-tbl')||box.querySelector('.mds-bar'))return;
+  const tws=[...box.querySelectorAll('.tw')].filter(tw=>{
+   const t=tw.querySelector('table');
+   return t&&t.querySelectorAll('tr').length>=3;
+  });
+  if(!tws.length)return;
+  box.dataset.mdsDone='1';
+  const hdr=box.querySelector(':scope > h2, :scope > h3');
+  if(!hdr)return;
+  const allRows=[];
+  tws.forEach(tw=>{
+   const tb=tw.querySelector('table');
+   const trs=[...tb.querySelectorAll('tr')].filter((tr,i)=>!(i===0&&tr.querySelector('th'))&&!tr.querySelector('td.empty'));
+   allRows.push({tb,trs});
+  });
+  const total=allRows.reduce((s,g)=>s+g.trs.length,0);
+  if(total<2)return;
+  const bar=document.createElement('div');
+  bar.className='mds-bar';
+  bar.innerHTML=
+   '<div class="mds-inp-w">'+
+    '<input type="text" class="mds-inp" autocomplete="off" spellcheck="false" placeholder="Tìm nhanh tên BN, mã BA, giường, chẩn đoán, ngày...">'+
+    '<button type="button" class="mds-clr" title="Xóa từ khóa" hidden>✕</button>'+
+   '</div>'+
+   `<span class="mds-cnt">${total} kết quả</span>`;
+  hdr.parentNode.insertBefore(bar,hdr.nextSibling);
+  const inp=bar.querySelector('.mds-inp');
+  const clr=bar.querySelector('.mds-clr');
+  const cnt=bar.querySelector('.mds-cnt');
+  const filter=()=>{
+   const raw=inp.value.trim();
+   const q=norm(raw);
+   if(clr)clr.hidden=!raw;
+   let shown=0;
+   allRows.forEach(g=>{
+    let gs=0;
+    const colSpan=g.tb.querySelectorAll('th').length||5;
+    let emp=g.tb.querySelector('tr.mds-emp-row');
+    g.trs.forEach(tr=>{
+     const ok=!q||norm(tr.innerText||tr.textContent).includes(q);
+     tr.style.display=ok?'':'none';
+     if(ok){gs++;shown++;}
+    });
+    if(gs===0&&q){
+     if(!emp){
+      emp=document.createElement('tr');
+      emp.className='mds-emp-row';
+      emp.innerHTML=`<td colspan="${colSpan}" class="mds-empty">Không tìm thấy bệnh nhân khớp với từ khóa.</td>`;
+      const host=g.tb.tBodies&&g.tb.tBodies[0]?g.tb.tBodies[0]:g.tb;
+      host.appendChild(emp);
+     }
+     emp.style.display='';
+    }else if(emp){
+     emp.style.display='none';
+    }
+   });
+   cnt.textContent=q?(shown+' / '+total+' kết quả'):(total+' kết quả');
+  };
+  inp.addEventListener('input',filter);
+  inp.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&inp.value){e.preventDefault();e.stopPropagation();inp.value='';filter();}
+  });
+  clr.onclick=()=>{inp.value='';filter();inp.focus();};
+ }
+ function scan(){
+  const md=document.getElementById('md');
+  if(!md)return;
+  md.querySelectorAll(':scope > .bx, :scope > form').forEach(attachSearch);
+ }
+ function init(){
+  const md=document.getElementById('md');
+  if(!md)return;
+  scan();
+  new MutationObserver(()=>scan()).observe(md,{childList:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+ else init();
+})();
+</script>
+
+<style id="su-status-colors-css">
+.su-st-sel{
+ font-weight:700!important;
+ border-radius:8px!important;
+ border-width:1.5px!important;
+ border-style:solid!important;
+ transition:background-color .18s ease,border-color .18s ease,color .18s ease;
+}
+.su-st-sel[data-st="Chờ mổ"]{background:#eff6ff!important;border-color:#3b82f6!important;color:#1d4ed8!important}
+.su-st-sel[data-st="Đã chuyển mổ"]{background:#fff7ed!important;border-color:#f97316!important;color:#c2410c!important}
+.su-st-sel[data-st="Đang mổ"]{background:#fdf2f8!important;border-color:#db2777!important;color:#be185d!important}
+.su-st-sel[data-st="Đã mổ xong"],.su-st-sel[data-st="Đã mổ"]{background:#ecfdf5!important;border-color:#10b981!important;color:#047857!important}
+.su-st-sel[data-st="Đã về khoa"]{background:#f0fdfa!important;border-color:#14b8a6!important;color:#0f766e!important}
+.su-st-sel[data-st="Hoãn mổ"]{background:#fef2f2!important;border-color:#ef4444!important;color:#b91c1c!important}
+
+/* Viền trái và nền nhẹ theo tình trạng trên từng thẻ ca mổ */
+.sk[data-st="Chờ mổ"]{border-left:5px solid #3b82f6!important;background:linear-gradient(90deg,rgba(59,130,246,.07) 0%,var(--card) 42%)!important}
+.sk[data-st="Đã chuyển mổ"]{border-left:5px solid #f97316!important;background:linear-gradient(90deg,rgba(249,115,22,.09) 0%,var(--card) 45%)!important}
+.sk[data-st="Đang mổ"]{border-left:5px solid #db2777!important;background:linear-gradient(90deg,rgba(219,39,119,.09) 0%,var(--card) 45%)!important}
+.sk[data-st="Đã mổ xong"],.sk[data-st="Đã mổ"]{border-left:5px solid #10b981!important;background:linear-gradient(90deg,rgba(16,185,129,.09) 0%,var(--card) 45%)!important}
+.sk[data-st="Đã về khoa"]{border-left:5px solid #14b8a6!important;background:linear-gradient(90deg,rgba(20,184,166,.09) 0%,var(--card) 45%)!important}
+.sk[data-st="Hoãn mổ"]{border-left:5px solid #ef4444!important;background:linear-gradient(90deg,rgba(239,68,68,.08) 0%,var(--card) 45%)!important}
+
+/* Chế độ tối */
+html[data-theme="dark"] .su-st-sel[data-st="Chờ mổ"]{background:rgba(59,130,246,.22)!important;border-color:#60a5fa!important;color:#bfdbfe!important}
+html[data-theme="dark"] .su-st-sel[data-st="Đã chuyển mổ"]{background:rgba(249,115,22,.22)!important;border-color:#fb923c!important;color:#fed7aa!important}
+html[data-theme="dark"] .su-st-sel[data-st="Đang mổ"]{background:rgba(219,39,119,.24)!important;border-color:#f472b6!important;color:#fbcfe8!important}
+html[data-theme="dark"] .su-st-sel[data-st="Đã mổ xong"],html[data-theme="dark"] .su-st-sel[data-st="Đã mổ"]{background:rgba(16,185,129,.22)!important;border-color:#34d399!important;color:#a7f3d0!important}
+html[data-theme="dark"] .su-st-sel[data-st="Đã về khoa"]{background:rgba(20,184,166,.22)!important;border-color:#2dd4bf!important;color:#99f6e4!important}
+html[data-theme="dark"] .su-st-sel[data-st="Hoãn mổ"]{background:rgba(239,68,68,.22)!important;border-color:#f87171!important;color:#fecaca!important}
 </style>
 </body></html>
