@@ -2097,7 +2097,7 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
  <div class="mut" id="ai" style="margin-top:3px"></div>
  <div class="fu-warn" id="dcDocWarn" style="margin-top:6px;background:#fef2f2;color:#b91c1c;border-color:#fca5a5" hidden></div>
  <div class="fg" style="margin-top:6px">
-  <div><label id="dlbl">Ngày kết thúc</label><div class="tools"><input name="d" type="date" required style="flex:1;min-width:0" value="${p0&&dcd(p0)||TODAY}"><button type="button" class="b" id="t0">Hôm nay</button><button type="button" class="b" id="t1">Ngày mai</button></div><div class="fu-warn" id="dcDateWarn" style="margin-top:4px;background:#fef2f2;color:#b91c1c;border-color:#fca5a5" hidden></div></div>
+  <div><label id="dlbl">Ngày kết thúc</label><div class="tools"><input name="d" type="date" required style="flex:1;min-width:0" value="${p0&&dcd(p0)||TOM}"><button type="button" class="b" id="t0">Hôm nay</button><button type="button" class="b" id="t1">Ngày mai</button></div><div class="fu-warn" id="dcDateWarn" style="margin-top:4px;background:#fef2f2;color:#b91c1c;border-color:#fca5a5" hidden></div></div>
   <div id="boxSess"><label>Dự kiến ra viện buổi</label><div class="dc-sess"><button type="button" class="s ${curSess==='sang'?'on':''}" data-ss="sang">🌅 Buổi sáng</button><button type="button" class="c ${curSess==='chieu'?'on':''}" data-ss="chieu">🌇 Buổi chiều</button></div></div>
   <div id="boxTime" hidden><label>Giờ chuyển</label><input name="outTime" type="time" value="${esc(p0&&p0.outTime||'')}"></div>
  </div>
@@ -2244,7 +2244,11 @@ function dcForm(id){if(!can('rv'))return alert('Bạn chưa được cấp quy�
   if(cbTgl){cbTgl.onmousedown=ev=>ev.preventDefault();cbTgl.onclick=()=>{if(cbList.hidden){actIdx=-1;renderList(cbQ.value);setOpen(true);cbQ.focus();}else{setOpen(false);}};}
   syncClr();
  }
- $('#t0').onclick=()=>{f.d.value=TODAY;dirty=true;updRule()};$('#t1').onclick=()=>{f.d.value=TOM;dirty=true;updRule()};
+ const syncDcBtns=()=>{const v=f.d.value;const b0=$('#t0'),b1=$('#t1');if(b0)b0.classList.toggle('p',v===TODAY);if(b1)b1.classList.toggle('p',v===TOM);};
+ syncDcBtns();
+ f.d.addEventListener('change',syncDcBtns);
+ $('#t0').onclick=async()=>{const p=P(),pn=p?(' cho bệnh nhân '+p.name):'';if(f.d.value===TODAY)return;const ok=await ask('Bạn đang chọn RA VIỆN HÔM NAY ('+bnDF(TODAY)+')'+pn+'.\n\nMặc định hệ thống để Ngày mai ('+bnDF(TOM)+') để tránh tích nhầm.\nBạn có chắc chắn muốn chọn ra viện HÔM NAY không?',{ok:'Đúng, ra viện hôm nay',cancel:'Giữ ngày mai'});if(!ok){if(!f.d.value)f.d.value=TOM;syncDcBtns();return;}f.d.value=TODAY;dirty=true;syncDcBtns();updRule()};
+ $('#t1').onclick=()=>{f.d.value=TOM;dirty=true;syncDcBtns();updRule()};
  const applyFuDate=(val)=>{
   if(!val){f.fuDate.value='';$('#fuWarn').hidden=true;return;}
   const dcCur=f.d.value||TODAY;
