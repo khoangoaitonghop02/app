@@ -1319,7 +1319,19 @@ const act=()=>live('patients').filter(p=>!isDc(p));
 const days=p=>{const e=isDc(p)?dcd(p):TODAY;return Math.max(1,Math.round((new Date(e)-new Date(p.admitDate))/864e5)+1)};
 let total=Object.values(ROOMS).reduce((a,b)=>a+b.length,0);
 let dirty=false,hsPaste=null;
-function modal(h){const m=$('#md');m.innerHTML=h;m.classList.add('o');dirty=false;const f=m.querySelector('form');if(f)f.addEventListener('input',()=>{dirty=true})}
+function modal(h){const m=$('#md');m.innerHTML=h;m.classList.add('o');dirty=false;const f=m.querySelector('form');if(f)f.addEventListener('input',()=>{dirty=true});
+ const box=m.querySelector('.bx, form');
+ if(box&&!box.classList.contains('tm-modal')&&!box.classList.contains('us-modal')&&!box.classList.contains('hse-modal')&&!box.classList.contains('dta-modal')&&!box.classList.contains('gmo-modal')&&!box.querySelector('.md-x, [aria-label="Đóng"], [aria-label="Đóng (ESC)"]')){
+  const xb=document.createElement('button');
+  xb.type='button';xb.className='md-x';
+  xb.setAttribute('aria-label','Đóng (ESC)');
+  xb.setAttribute('title','Đóng (phím ESC)');
+  const isDet=box.classList.contains('det-bx');
+  xb.innerHTML=isDet?'<span class="md-x-lbl">Đóng</span><span class="md-x-ic">×</span>':'<span class="md-x-ic">×</span>';
+  xb.onclick=e=>{e.preventDefault();e.stopPropagation();if(typeof cancelM==='function')cancelM();else closeM()};
+  box.classList.add('has-mdx');
+  box.prepend(xb);
+ }}
 const closeM=()=>{hsPaste=null;$('#md').classList.remove('o');$('#md').innerHTML='';dirty=false};
 const cancelM=async()=>{if(!dirty||await ask('Hủy nhập? Thông tin đang nhập sẽ không được lưu.',{ok:'Hủy nhập',cancel:'Tiếp tục nhập',danger:true}))closeM()};
 function form(title,fields,v,cb){
@@ -10731,4 +10743,80 @@ body.dark #hs-err-bar{
  },1600);
 })();
 </script>
+<style id="md-top-close-css">
+#md .has-mdx{position:relative}
+#md .has-mdx > h2{padding-right:48px}
+#md .det-bx.has-mdx > h2{padding-right:98px}
+#md .md-x{
+  position:sticky;
+  top:0;
+  float:right;
+  z-index:20;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-width:34px;
+  height:34px;
+  padding:0;
+  margin:0 0 -34px 8px;
+  border-radius:10px;
+  border:1px solid var(--bd,#cbd5e1);
+  background:var(--card,#fff);
+  color:var(--mut,#475569);
+  font-size:20px;
+  font-weight:700;
+  line-height:1;
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(15,23,42,.08);
+  transition:all .15s ease;
+}
+#md .det-bx .md-x{
+  padding:0 12px;
+  height:34px;
+  border-radius:999px;
+  font-size:13px;
+  background:#f1f5f9;
+  color:#334155;
+  border-color:#cbd5e1;
+}
+#md .det-bx .md-x .md-x-ic{font-size:18px;line-height:1}
+#md .md-x:hover{
+  background:#fee2e2;
+  border-color:#fca5a5;
+  color:#b91c1c;
+}
+#md .md-x:active{transform:scale(.95)}
+[data-theme="dark"] #md .md-x,
+body.dark #md .md-x{
+  background:#1f2937;
+  border-color:#475569;
+  color:#e2e8f0;
+  box-shadow:0 2px 10px rgba(0,0,0,.35);
+}
+[data-theme="dark"] #md .md-x:hover,
+body.dark #md .md-x:hover{
+  background:rgba(220,38,38,.28);
+  border-color:#ef4444;
+  color:#fca5a5;
+}
+@media(max-width:760px){
+  #md .det-bx.has-mdx{position:relative}
+  #md .det-bx.has-mdx > .md-x{
+    position:absolute;
+    top:10px;
+    right:10px;
+    float:none;
+    margin:0;
+    height:32px;
+    padding:0 10px;
+  }
+  #md .det-bx.has-mdx > h2{padding-right:86px!important}
+  #md .has-mdx:not(.det-bx) > .md-x{
+    top:2px;
+    min-width:32px;
+    height:32px;
+  }
+}
+</style>
 </body></html>
