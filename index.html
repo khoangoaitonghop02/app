@@ -9473,17 +9473,24 @@ function tmForm(pid,oid){
   const td=readData();if(!validate(td))return;
   const det=tmSummaryText(td);
   const note=td.abnormal?('Lưu ý: '+td.abnormal):'';
-  if(existing){
-   await upd('rorders',existing.id,{det,note,tmData:td,pn:td.name,age:td.age,bed:td.bed},'Cập nhật y lệnh truyền máu · '+td.name);
-   toast('Đã cập nhật y lệnh truyền máu: '+td.name);
-  }else{
-   const pt=D.patients.find(x=>x.id===td.pid)||{id:td.pid,name:td.name,age:td.age,bed:td.bed,room:'',doctor:td.doctorName};
-   await put('rorders',{kind:'tm',pid:pt.id,pn:td.name,age:td.age,bed:td.bed,room:pt.room||'',det,note,due:'Hôm nay',date:TODAY,by:me,doctor:td.doctorName||pt.doctor||'',at:Date.now(),st:'new',tmData:td,name:td.name+' · Truyền máu'},'Y lệnh truyền máu · '+td.name);
-   toast('Đã lưu y lệnh truyền máu: '+td.name);
+  const origTxt=sb.textContent;
+  sb.disabled=true;sb.textContent='Đang lưu...';
+  try{
+   if(existing){
+    await upd('rorders',existing.id,{det,note,tmData:td,pn:td.name,age:td.age,bed:td.bed},'Cập nhật y lệnh truyền máu · '+td.name);
+    if(typeof rdToast==='function')rdToast('Đã cập nhật y lệnh truyền máu: '+td.name);
+   }else{
+    const pt=D.patients.find(x=>x.id===td.pid)||{id:td.pid,name:td.name,age:td.age,bed:td.bed,room:'',doctor:td.doctorName};
+    await put('rorders',{kind:'tm',pid:pt.id,pn:td.name,age:td.age,bed:td.bed,room:pt.room||'',det,note,due:'Hôm nay',date:TODAY,by:me,doctor:td.doctorName||pt.doctor||'',at:Date.now(),st:'new',tmData:td,name:td.name+' · Truyền máu'},'Y lệnh truyền máu · '+td.name);
+    if(typeof rdToast==='function')rdToast('Đã lưu y lệnh truyền máu: '+td.name);
+   }
+   closeM();
+   if(RD.open){RD.pane='info';rdDraw(false);}
+   else if(typeof render==='function')render();
+  }catch(err){
+   sb.disabled=false;sb.textContent=origTxt;
+   alert('Không lưu được y lệnh truyền máu: '+(err&&err.message?err.message:err));
   }
-  closeM();
-  if(RD.open){RD.pane='info';rdDraw(false);}
-  else if(typeof render==='function')render();
  };
 }
 
