@@ -1243,7 +1243,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const ld=()=>{const d=new Date(),z=v=>String(v).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};let TODAY=ld();const addD=(d,n)=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd+n)).toISOString().slice(0,10)};let TOM=addD(TODAY,1);
 const rg=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);const ROOMS={"Khu điều trị Nữ":rg(1,20),"Khu điều trị Nam":rg(21,50),"Phòng YC":rg(51,59)};
 const RK={'Khu điều trị Nữ':'nu','Khu điều trị Nam':'nam','Phòng YC':'yc'},RKN={nu:'Phòng nữ',nam:'Phòng nam',chung:'Phòng thường (không phân giới)',yc:'Phòng yêu cầu'};
-const kindOf=r=>RK[r]||'chung',roomsOf=k=>Object.keys(ROOMS).filter(r=>kindOf(r)===k),defRoom=sx=>roomsOf(sx==='Nữ'?'nu':'nam')[0]||Object.keys(ROOMS)[0];
+const kindOf=r=>RK[r]||'chung',isYcRoom=r=>kindOf(r)==='yc'||String(shortRoom(r||'')).startsWith('YC')||/yêu\s*cầu|\byc\b/i.test(r||''),roomsOf=k=>Object.keys(ROOMS).filter(r=>kindOf(r)===k),defRoom=sx=>roomsOf(sx==='Nữ'?'nu':'nam')[0]||Object.keys(ROOMS)[0];
 const shortRoom=r=>{if(!r)return '';const t=String(r).trim();let m=t.match(/yêu\s*cầu\s*(\d+)/i)||t.match(/^yc\s*(\d+)$/i);if(m)return 'YC'+m[1];m=t.match(/số\s*(\d+)/i)||t.match(/^phòng\s*(\d+)$/i);if(m)return m[1];if(t==='Phòng YC')return 'YC';if(t==='Khu điều trị Nữ')return 'Nữ';if(t==='Khu điều trị Nam')return 'Nam';return t.replace(/^(Khu điều trị(\s*số)?|Phòng)\s*/i,'').trim()||t};
 const D={patients:[],surgeries:[],handovers:[],audit:[],wards:[],users:[],hsimg:[],notes:[],sorders:[],msgs:[],drugs:[],cfg:[],duty:[],rorders:[]};let db=null,view='ov',q='',sd='main',sv='card',rd=TODAY,hdt=TODAY,tp='month',tc='prev',hk='bs',tid='',tv={},tq='';
 let role='',me='';
@@ -2010,7 +2010,7 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
   o.sameDay=!!(F('sameDay')&&F('sameDay').checked);
   if(o.sameDay&&!id){o.dcDate=o.admitDate||TODAY;}
   else if(o.sameDay&&id&&!dcd(v)){o.dcDate=o.admitDate||TODAY;}
-  const bn=+o.bed;if(o.bed){const r2=roomOf(bn);if(!r2)return alert('Số giường này không có trong sơ đồ giường hiện tại.');o.room=r2;
+  const bn=+o.bed;if(o.bed){const r2=roomOf(bn);if(!r2)return alert('Số giường này không có trong sơ đồ giường hiện tại.');if(id&&r2!==v.room){o.yc=isYcRoom(r2);}else if(isYcRoom(r2)){o.yc=true;}o.room=r2;
    if(!id&&isB5055(bn)&&free149().length>0){if(!(await ask('Giường 1–49 vẫn còn '+free149().length+' giường trống.\nTheo quy tắc: chỉ xếp vào giường 50–55 (Phòng 3) khi giường 1–49 kín hết (Phòng YC có thể trống).\n\nBạn vẫn muốn xếp vào giường '+bn+'?',{ok:'Vẫn xếp giường '+bn,cancel:'Chọn lại giường'})))return}
    if(!id&&isB149(bn)&&act().some(p=>p.id!==o.id&&+p.bed===bn)&&free5055().length>0){if(!(await ask('Giường 50–55 (Phòng 3) vẫn còn '+free5055().length+' giường trống.\nTheo quy tắc: chỉ xếp đôi giường 1–49 khi giường 50–55 đã kín hết.\n\nBạn vẫn muốn xếp đôi vào giường '+bn+'?',{ok:'Vẫn xếp đôi',cancel:'Chọn lại giường'})))return}const oc=act().filter(p=>p.id!==o.id&&+p.bed===bn);if(oc.length>=3)return alert('Giường '+bn+' đã có 3 bệnh nhân, không thể ghép thêm.');if(oc.length&&!(await ask('Giường '+bn+' đang có '+oc.length+' bệnh nhân ('+oc.map(p=>p.name).join(', ')+').\nGhép thêm bệnh nhân này vào giường?',{ok:'Ghép giường'})))return}
   if(o.zalo!==v.zalo&&o.zalo!==ZS[0]){o.zaloBy=me||'Ẩn danh';o.zaloAt=Date.now()}
@@ -2513,7 +2513,7 @@ const roomOf=b=>Object.keys(ROOMS).find(k=>ROOMS[k].includes(b));
 const PLd=()=>({yc:['YC','#7c3aed','Bệnh nhân yêu cầu','<path d="m12 2 3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/>'],op:['Mổ','#d97706','Có lịch mổ hôm nay',IC.su],rv:['RV','#0d9488','Ra viện hôm nay',IC.rv],al:['DỊ ỨNG','#dc2626','Dị ứng thuốc','<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>']});
 const pill=(k,tt)=>{const d=PLd()[k];return `<span class="pl" style="background:${d[1]}" title="${esc(tt||d[2])}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d[3]}</svg>${d[0]}</span>`};
 const hasOp=p=>live('surgeries').some(s=>s.date===TODAY&&!hoan(s)&&(s.pid?s.pid===p.id:nz(s.name)===nz(p.name)));
-const bdg=p=>(alList(p).length?pill('al','Dị ứng: '+alList(p).map(a=>a.n).join(', ')):'')+(p.yc||kindOf(p.room)==='yc'?pill('yc'):'')+(hasOp(p)?pill('op'):'')+(dcd(p)===TODAY?pill('rv'):'')+(p.sameDay?'<span class="pl" style="background:#0891b2" title="Bệnh nhân ra viện trong ngày (tính 1 ngày điều trị)">⚡ Trong ngày</span>':'')+(p.outType==='chuyen_tuyen'?'<span class="pl" style="background:#ea580c" title="Chuyển tuyến'+(p.outDest?': '+esc(p.outDest):'')+'">🚑 Chuyển tuyến</span>':'')+(p.outType==='chuyen_khoa'?'<span class="pl" style="background:#7c3aed" title="Chuyển khoa'+(p.outDest?': '+esc(p.outDest):'')+'">🔄 Chuyển khoa</span>':'');
+const bdg=p=>(alList(p).length?pill('al','Dị ứng: '+alList(p).map(a=>a.n).join(', ')):'')+(isYcRoom(p.room)?pill('yc'):'')+(hasOp(p)?pill('op'):'')+(dcd(p)===TODAY?pill('rv'):'')+(p.sameDay?'<span class="pl" style="background:#0891b2" title="Bệnh nhân ra viện trong ngày (tính 1 ngày điều trị)">⚡ Trong ngày</span>':'')+(p.outType==='chuyen_tuyen'?'<span class="pl" style="background:#ea580c" title="Chuyển tuyến'+(p.outDest?': '+esc(p.outDest):'')+'">🚑 Chuyển tuyến</span>':'')+(p.outType==='chuyen_khoa'?'<span class="pl" style="background:#7c3aed" title="Chuyển khoa'+(p.outDest?': '+esc(p.outDest):'')+'">🔄 Chuyển khoa</span>':'');
 const legend=()=>`<div class="mut" style="margin-top:10px">Ký hiệu: ${pill('yc')} bệnh nhân yêu cầu ${pill('op')} có lịch mổ hôm nay ${pill('rv')} có lịch ra viện hôm nay <span class="pl" style="background:#0891b2">⚡ Trong ngày</span> ra viện trong ngày <span class="pl" style="background:#ea580c">🚑 Chuyển tuyến</span> <span class="pl" style="background:#7c3aed">🔄 Chuyển khoa</span> ${pill('al')} dị ứng thuốc</div>`;
 function dlg(msg,o){o=o||{};return new Promise(res=>{const d=$('#dg');
  d.innerHTML=`<div class="bx" role="dialog"><p style="margin:0 0 10px;white-space:pre-wrap">${esc(msg)}</p>${o.pw?'<input id="dgp" type="password" placeholder="Nhập mật khẩu của bạn" autocomplete="current-password"><div class="wn" id="dge"></div>':''}<div class="tools" style="margin-top:12px"><span class="sp"></span>${o.cancel?`<button class="b" id="dgc">${o.cancel}</button>`:''}<button class="b ${o.danger?'dng':'p'}" id="dgo">${o.ok||'Đồng ý'}</button></div></div>`;
@@ -2525,14 +2525,14 @@ window.alert=m=>{dlg(m)};
 const ask=(m,o)=>dlg(m,{cancel:'Hủy',...(o||{})});
 const shrink=f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k0=Math.min(1,1000/Math.max(im.width,im.height));let sc=1,out='';for(;;){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k0*sc));c.height=Math.max(1,Math.round(im.height*k0*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',.6);if(out.length<=180000||sc<.3)break;sc*=.8}res(out)};im.src=r.result};r.readAsDataURL(f)});
 function det(k){const a=act(),P=live('patients');let t='',h='',L=[];
- const pt2=L=>tbl(['STT','Họ tên','Giới / Tuổi','Phòng / Giường','Ngày vào','Số ngày','Chẩn đoán','BS ĐT'],[...L].sort((x,y)=>days(y)-days(x)).map((p,idx)=>`<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><button type="button" class="l" onclick="closeM();ptQuick('${p.id}')"><b>${esc(p.name)}</b></button> ${bdg(p)}</td><td>${esc(p.sex)} / ${esc(p.age)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td><span class="tag ${days(p)>10?'bad blink':days(p)>7?'w':''}">${days(p)}</span></td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td></tr>`).join(''),'Không có bệnh nhân.');
- if(k==='op'){t='Ca mổ hôm nay';h=tbl(['STT','Họ tên','Giường','Chẩn đoán','PP phẫu thuật','Loại PT','PTV chính','Thời lượng','Tình trạng'],live('surgeries').filter(s=>!s.ext&&s.date===TODAY&&!hoan(s)).map((s,idx)=>`<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><b>${esc(s.name)}</b></td><td>${esc(s.bed)}</td><td>${esc(s.dx)}</td><td>${esc(s.method)}</td><td>${s.stype?`<span class="tag ${STC[s.stype]||''}">${esc(s.stype)}</span>`:''}</td><td>${esc(s.lead)||'<span class="mut">Chờ phân</span>'}</td><td>${s.dur?esc(s.dur)+' phút':''}</td><td>${esc(s.status)}</td></tr>`).join(''),'Hôm nay không có ca mổ.')}
+ const pt2=L=>`<div class="det-tbl det-pt">`+tbl(['STT','Họ tên','Giới / Tuổi','Phòng / Giường','Ngày vào','Số ngày','Chẩn đoán','BS ĐT'],[...L].sort((x,y)=>days(y)-days(x)).map((p,idx)=>`<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><button type="button" class="l" onclick="closeM();ptQuick('${p.id}')"><b>${esc(p.name)}</b></button> ${bdg(p)}</td><td>${esc(p.sex)} / ${esc(p.age)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td><span class="tag ${days(p)>10?'bad blink':days(p)>7?'w':''}">${days(p)}</span></td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td></tr>`).join(''),'Không có bệnh nhân.')+`</div>`;
+ if(k==='op'){t='Ca mổ hôm nay';h=`<div class="det-tbl det-op">`+tbl(['STT','Họ tên','Giường','Chẩn đoán','PP phẫu thuật','Loại PT','PTV chính','Thời lượng','Tình trạng'],live('surgeries').filter(s=>!s.ext&&s.date===TODAY&&!hoan(s)).map((s,idx)=>`<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><b>${esc(s.name)}</b></td><td>${esc(s.bed)}</td><td>${esc(s.dx)}</td><td>${esc(s.method)}</td><td>${s.stype?`<span class="tag ${STC[s.stype]||''}">${esc(s.stype)}</span>`:''}</td><td>${esc(s.lead)||'<span class="mut">Chờ phân</span>'}</td><td>${s.dur?esc(s.dur)+' phút':''}</td><td>${esc(s.status)}</td></tr>`).join(''),'Hôm nay không có ca mổ.')+`</div>`}
  else if(k==='rv'){t='Ra viện hôm nay và ngày mai';h='<h3>Hôm nay ('+TODAY+')</h3>'+pt2(P.filter(p=>dcd(p)===TODAY))+'<h3>Ngày mai ('+TOM+')</h3>'+pt2(P.filter(p=>dcd(p)===TOM))}
- else{if(k==='yc'){t='Bệnh nhân nằm giường yêu cầu';L=a.filter(p=>String(shortRoom(p.room||'')).startsWith('YC')||/yêu cầu|\byc\b/i.test(p.room||'')||p.yc)}else if(k==='o10'){t='Bệnh nhân nằm trên 10 ngày';L=a.filter(p=>days(p)>10)}else if(k==='o8'){t='Bệnh nhân nằm 8–10 ngày';L=a.filter(p=>days(p)>7&&days(p)<=10)}
+ else{if(k==='yc'){t='Bệnh nhân nằm giường yêu cầu';L=a.filter(p=>isYcRoom(p.room))}else if(k==='o10'){t='Bệnh nhân nằm trên 10 ngày';L=a.filter(p=>days(p)>10)}else if(k==='o8'){t='Bệnh nhân nằm 8–10 ngày';L=a.filter(p=>days(p)>7&&days(p)<=10)}
   else if(/^b\d$/.test(k)){const i=+k[1],f=[d=>d<=3,d=>d>3&&d<=7,d=>d>7&&d<=10,d=>d>10][i];t='Ngày điều trị '+['≤ 3 ngày','4 – 7 ngày','8 – 10 ngày','> 10 ngày'][i];L=a.filter(p=>f(days(p)))}
   else if(k.startsWith('d:')){const n=decodeURIComponent(k.slice(2));t='Bệnh nhân của '+n;L=a.filter(p=>(p.doctor||'Chưa gán')===n)}
   else if(k==='adm'){t='Bệnh nhân nhập viện hôm nay';L=P.filter(p=>p.admitDate===TODAY)}else{t='Bệnh nhân đang điều trị';L=a}h=pt2(L)}
- modal(`<div class="bx" style="width:min(940px,100%)"><h2>${esc(t)}</h2>${h}<div class="tools" style="margin-top:12px"><span class="sp"></span><button class="b p" onclick="closeM()">Đóng</button></div></div>`)}
+ modal(`<div class="bx det-bx" style="width:min(940px,100%)"><h2>${esc(t)}</h2>${h}<div class="tools det-ft" style="margin-top:12px"><span class="sp"></span><button class="b p" onclick="closeM()">Đóng</button></div></div>`)}
 const H48=48*36e5,tm=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
 let loginAt=0;const toasted=new Set();
 const activeNotes=()=>live('notes').filter(n=>(n.t||(n.imgs&&n.imgs.length)||(n.files&&n.files.length))&&!n.gone&&(n.delAt?Date.now()<n.delAt:retAlive('notes',n.at))).sort((a,b)=>b.at-a.at);
@@ -3423,7 +3423,7 @@ function bedMenu(zone,no){if(role!=='admin')return;const ps=bedOcc(no),oth=Objec
  ${oth.length?`<div class="tools" style="margin-top:10px;flex-wrap:wrap"><select id="bmv" style="flex:1;min-width:150px">${oth.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}</select><button class="b" onclick="bedMove('${zone}',${no},document.getElementById('bmv').value)">Chuyển giường sang phòng này</button></div>`:''}<div class="tools" style="margin-top:12px"><span class="sp"></span><button class="b" onclick="closeM()">Đóng</button></div></div>`)}
 async function bedMove(zone,no,to){if(role!=='admin'||!ROOMS[to]||to===zone)return;if(ROOMS[zone].length<=1)return alert('Mỗi phòng cần ít nhất một giường.');closeM();
  ROOMS[zone]=ROOMS[zone].filter(x=>x!==no);ROOMS[to]=[...ROOMS[to],no].sort((a,b)=>a-b);
- await patchPts(p=>{if(isDc(p)||String(p.bed)!==String(no)||p.room!==zone)return null;p.room=to;if(Array.isArray(p.bh)&&p.bh.length){const l=p.bh[p.bh.length-1];if(String(l.bed)===String(no))p.bh=[...p.bh.slice(0,-1),{...l,room:to}]}return p},'Chuyển giường '+no+' sang '+to);
+ await patchPts(p=>{if(isDc(p)||String(p.bed)!==String(no)||p.room!==zone)return null;p.room=to;p.yc=isYcRoom(to);if(Array.isArray(p.bh)&&p.bh.length){const l=p.bh[p.bh.length-1];if(String(l.bed)===String(no))p.bh=[...p.bh.slice(0,-1),{...l,room:to}]}return p},'Chuyển giường '+no+' sang '+to);
  await bedSave('Chuyển giường '+no+' từ '+zone+' sang '+to)}
 async function bedDel(zone,no){if(role!=='admin')return;if(bedOcc(no).length)return alert('Giường '+no+' đang có bệnh nhân, hãy chuyển bệnh nhân trước khi gỡ.');if(ROOMS[zone].length<=1)return alert('Mỗi phòng cần ít nhất một giường (muốn bỏ hẳn thì xóa phòng).');
  if(!(await ask('Gỡ giường '+no+' khỏi '+zone+'?',{ok:'Gỡ giường',danger:true})))return;ROOMS[zone]=ROOMS[zone].filter(x=>x!==no);await bedSave('Gỡ giường '+no+' khỏi '+zone)}
@@ -4061,7 +4061,7 @@ function ed(k,id){if(k==='surgeries')return suForm(id);if(k==='handovers')return
 function srch(){return `<input placeholder="Tìm tên / mã HS..." value="${esc(q)}" oninput="q=this.value;render(true)" id="q">`}
 const m=p=>!q||(p.name+' '+p.code+' '+p.dx).toLowerCase().includes(q.toLowerCase());
 const V={
-ov(){const a=act(),al=alerts(),o10=al.filter(x=>x.d>10).length,ycN=a.filter(p=>String(shortRoom(p.room||'')).startsWith('YC')||/yêu cầu|\byc\b/i.test(p.room||'')||p.yc).length,ycTot=Object.entries(ROOMS).filter(([k])=>String(shortRoom(k)).startsWith('YC')||/yêu cầu|\byc\b/i.test(k)).reduce((s,[,v])=>s+(Array.isArray(v)?v.length:0),0)||10,avg=a.length?(a.reduce((s,p)=>s+days(p),0)/a.length).toFixed(1):0,hd={},B=[0,0,0,0],P=live('patients');
+ov(){const a=act(),al=alerts(),o10=al.filter(x=>x.d>10).length,ycN=a.filter(p=>isYcRoom(p.room)).length,ycTot=Object.entries(ROOMS).filter(([k])=>isYcRoom(k)).reduce((s,[,v])=>s+(Array.isArray(v)?v.length:0),0)||10,avg=a.length?(a.reduce((s,p)=>s+days(p),0)/a.length).toFixed(1):0,hd={},B=[0,0,0,0],P=live('patients');
  a.forEach(p=>{const k=p.doctor||'Chưa gán';hd[k]=(hd[k]||0)+1;const d=days(p);B[d<=3?0:d<=7?1:d<=10?2:3]++});
  const mx=Math.max(1,...Object.values(hd)),mb=Math.max(1,...B),pct=Math.round(a.length/total*100);
  const sg=live('surgeries').filter(s=>!s.ext&&s.date===TODAY&&!hoan(s)).length,dT=P.filter(p=>dcd(p)===TODAY).length,dM=P.filter(p=>dcd(p)===TOM).length;
@@ -4123,10 +4123,10 @@ bd(){const a=act(),ad=role==='admin',names=Object.keys(ROOMS);if(bdr!=='*'&&!ROO
  const stc=p=>{const d=days(p);return d>10?'#e11d48':d>7?'#d97706':d>3?'#2563eb':'#0d9488'},bad=a.filter(p=>!p.bed||roomOf(+p.bed)!==p.room);
  const PS=(rm,b)=>a.filter(x=>+x.bed===b&&x.room===rm),all=names.flatMap(rm=>ROOMS[rm].map(b=>PS(rm,b)));
  const used=all.filter(x=>x.length).length,shared=all.filter(x=>x.length>1).length,longN=a.filter(p=>days(p)>10).length,tot=all.length;
- const pr={all:()=>true,free:ps=>!ps.length,used:ps=>ps.length>0,share:ps=>ps.length>1,long:ps=>ps.some(p=>days(p)>10),op:ps=>ps.some(hasOp),rv:ps=>ps.some(p=>dcd(p)===TODAY),al:ps=>ps.some(p=>alList(p).length),yc:ps=>ps.some(p=>p.yc||kindOf(p.room)==='yc')}[bf]||(()=>true);
+ const pr={all:()=>true,free:ps=>!ps.length,used:ps=>ps.length>0,share:ps=>ps.length>1,long:ps=>ps.some(p=>days(p)>10),op:ps=>ps.some(hasOp),rv:ps=>ps.some(p=>dcd(p)===TODAY),al:ps=>ps.some(p=>alList(p).length),yc:ps=>ps.some(p=>isYcRoom(p.room))}[bf]||(()=>true);
  const FL=[['all','Tất cả'],['free','Trống'],['used','Có bệnh nhân'],['share','Ghép giường'],['long','Nằm > 10 ngày'],['op','Mổ hôm nay'],['rv','Ra viện hôm nay'],['al','Dị ứng'],['yc','YC']];
  const IA='<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',IE='<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',IW='<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',IS='<path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7z"/>',IK='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',IP='<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',ID='<path d="M4 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M2 21h20M12 12h.01"/>';
- const ic2=p=>{const L=[],e=dcd(p);if(p.admitDate===TODAY)L.push(['#16a34a',IA,'Nhập viện hôm nay']);if(e===TODAY)L.push(['#ea580c',IE,'Ra viện hôm nay']);else if(e===TOM)L.push(['#d97706',IE,'Dự kiến ra viện ngày mai']);if(hasOp(p))L.push(['#7c3aed',IC.su,'Có lịch mổ hôm nay']);if(alList(p).length)L.push(['#dc2626',IW,'Dị ứng thuốc: '+alList(p).map(x=>x.n).join(', ')]);if(p.yc||kindOf(p.room)==='yc')L.push(['#9333ea',IS,'Bệnh nhân yêu cầu']);if(days(p)>10)L.push(['#e11d48',IK,'Nằm trên 10 ngày']);return L};
+ const ic2=p=>{const L=[],e=dcd(p);if(p.admitDate===TODAY)L.push(['#16a34a',IA,'Nhập viện hôm nay']);if(e===TODAY)L.push(['#ea580c',IE,'Ra viện hôm nay']);else if(e===TOM)L.push(['#d97706',IE,'Dự kiến ra viện ngày mai']);if(hasOp(p))L.push(['#7c3aed',IC.su,'Có lịch mổ hôm nay']);if(alList(p).length)L.push(['#dc2626',IW,'Dị ứng thuốc: '+alList(p).map(x=>x.n).join(', ')]);if(isYcRoom(p.room))L.push(['#9333ea',IS,'Bệnh nhân yêu cầu']);if(days(p)>10)L.push(['#e11d48',IK,'Nằm trên 10 ngày']);return L};
  const bic=ps=>{const m=new Map();ps.forEach(p=>ic2(p).forEach(x=>m.set(x[2],x)));return[...m.values()].slice(0,5).map(x=>`<span class="sti" style="color:${x[0]}" title="${esc(x[2])}">${svi(x[1],16)}</span>`).join('')};
  const tile=(rm,b,i)=>{const ps=PS(rm,b),long=ps.some(p=>days(p)>10),cls=!ps.length?'free':long?'long':ps.length>1?'shr':'used',dim=bf!=='all'&&!pr(ps),
   cfg=be&&ad?`<button type="button" class="bcfg" onclick="event.stopPropagation();bedMenu('${rm}',${b})" aria-label="Cấu hình giường ${b}">⚙</button>`:'',bi=svi(IC.bd,15);
@@ -4233,7 +4233,7 @@ tk(){
  const bdCur=sumBedTT39(cd),bdPrev=sumBedTT39(pd);
  const alosCur=avgLOS(cd),alosPrev=avgLOS(pd);
  const cancelRate=pct(ch.length,ch.length+cs.length);
- const ycAct=ACT.filter(p=>p.yc||kindOf(p.room)==='yc').length;
+ const ycAct=ACT.filter(p=>isYcRoom(p.room)).length;
  const long10=ACT.filter(p=>days(p)>10).length;
  const sdCur=PA.filter(p=>p.sameDay&&inR(p.admitDate,S,E)).length;
  const ctList=cd.filter(p=>p.outType==='chuyen_tuyen');
@@ -4839,7 +4839,7 @@ function pqMoveBed(id){
  const drawB=()=>{const r=$('#pq_rm').value,L=ROOMS[r]||[],fr=L.filter(b=>!cnt(b));$('#pq_fb').innerHTML=(fr.length?'Giường trống: '+fr.map(b=>`<button type="button" class="chip" data-b="${b}">${b}</button>`).join(''):'<span class="bad">Phòng này hết giường trống</span>')};
  drawB();$('#pq_rm').onchange=drawB;$('#pq_fb').onclick=e=>{const b=e.target.closest('[data-b]');if(b)$('#pq_bd').value=b.dataset.b};
  $('#f').onsubmit=async e=>{e.preventDefault();const r=$('#pq_rm').value,b=+$('#pq_bd').value;if(!b)return alert('Hãy nhập số giường.');
-  await put('patients',{...p,room:r,bed:b},'Chuyển giường');closeM()};
+  await put('patients',{...p,room:r,bed:b,yc:isYcRoom(r)},'Chuyển giường');closeM()};
 }
 function pqGoSurg(id){if(!can('suw'))return alert('Bạn chưa được cấp quyền đề xuất ca mổ.');closeM();suForm();setTimeout(()=>{const f=$('#f');if(f&&f.elements.pid){f.elements.pid.value=id;f.elements.pid.dispatchEvent(new Event('change'))}},40)}
 
@@ -5440,7 +5440,7 @@ init();
   const bdCur=sumBedTT39(cd),bdPrev=sumBedTT39(pd);
   const alosCur=avgLOS(cd),alosPrev=avgLOS(pd);
   const cancelRate=pct(ch.length,ch.length+cs.length);
-  const ycAct=ACT.filter(p=>p.yc||kindOf(p.room)==='yc').length;
+  const ycAct=ACT.filter(p=>isYcRoom(p.room)).length;
   const long10=ACT.filter(p=>days(p)>10).length;
   const sdCur=PA.filter(p=>p.sameDay&&inR(p.admitDate,S,E)).length;
   const ctList=cd.filter(p=>p.outType==='chuyen_tuyen');
@@ -6896,6 +6896,69 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
  font-variant-numeric:tabular-nums;
  font-size:12px;
 }
+.tz-mob-tgl{display:none}
+.tz-inner{display:flex;align-items:center;flex-wrap:wrap;gap:6px;width:100%}
+@media(max-width:760px){
+ .tz-bar{
+  padding:0;
+  border:0;
+  background:transparent;
+  margin:4px 0 8px;
+  gap:6px;
+ }
+ .tz-mob-tgl{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:32px;
+  padding:0 11px;
+  border-radius:999px;
+  border:1px solid var(--bd);
+  background:var(--card);
+  color:var(--tx);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 1px 2px rgba(15,23,42,.05);
+  transition:all .15s ease;
+ }
+ .tz-mob-tgl svg{color:var(--pri);flex-shrink:0}
+ .tz-mob-tgl .tz-mob-pct{
+  display:inline-flex;
+  align-items:center;
+  padding:2px 7px;
+  border-radius:999px;
+  background:color-mix(in srgb,var(--pri) 12%,transparent);
+  color:var(--pri);
+  font-weight:800;
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+ }
+ .tz-bar.tz-open .tz-mob-tgl{
+  border-color:var(--pri);
+  background:color-mix(in srgb,var(--pri) 10%,var(--card));
+  color:var(--pri);
+ }
+ .tz-inner{
+  display:none;
+  width:100%;
+  margin-top:2px;
+  padding:8px 10px;
+  border-radius:12px;
+  border:1px solid var(--bd);
+  background:var(--card);
+  box-shadow:0 4px 14px rgba(15,23,42,.08);
+  gap:7px;
+  box-sizing:border-box;
+ }
+ .tz-bar.tz-open .tz-inner{display:flex}
+ .tz-lbl{display:none}
+ .tz-presets{flex:1;display:flex;gap:4px;min-width:0}
+ .tz-presets .tz-btn{flex:1;text-align:center;padding:5px 4px;min-height:30px;font-size:12px}
+ .tz-range{flex:1;width:auto;min-width:110px}
+ .tz-step{width:30px;min-height:30px}
+ .tz-val{min-width:40px;font-size:12.5px}
+}
 </style>
 <script id="tbl-zoom-js">
 (function(){
@@ -6920,6 +6983,8 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
    if(r&&+r.value!==v)r.value=String(v);
    const val=bar.querySelector('.tz-val');
    if(val)val.textContent=v+'%';
+   const mp=bar.querySelector('.tz-mob-pct');
+   if(mp)mp.textContent=v+'%';
    bar.querySelectorAll('.tz-btn[data-p]').forEach(bt=>{
     bt.classList.toggle('on',+bt.dataset.p===v);
    });
@@ -6928,8 +6993,11 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
 
  function makeBar(){
   const bar=document.createElement('div');
-  bar.className='tz-bar';
+  bar.className='tz-bar'+(window._tzMobOpen?' tz-open':'');
+  const zSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
   bar.innerHTML=
+   `<button type="button" class="tz-mob-tgl" aria-label="Tùy chỉnh thu phóng bảng">${zSvg}<span>Cỡ hiển thị</span><span class="tz-mob-pct">${cur}%</span></button>`+
+   '<div class="tz-inner">'+
    '<span class="tz-lbl">Hiển thị bảng:</span>'+
    '<div class="tz-presets">'+
    PRESETS.map(p=>`<button type="button" class="tz-btn${cur===p?' on':''}" data-p="${p}">${p}%</button>`).join('')+
@@ -6937,7 +7005,13 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
    '<button type="button" class="tz-btn tz-step" data-d="-5" title="Thu nhỏ (-5%)">−</button>'+
    `<input type="range" class="tz-range" min="45" max="140" step="5" value="${cur}" aria-label="Tỷ lệ hiển thị bảng">`+
    '<button type="button" class="tz-btn tz-step" data-d="5" title="Phóng to (+5%)">+</button>'+
-   `<span class="tz-val">${cur}%</span>`;
+   `<span class="tz-val">${cur}%</span>`+
+   '</div>';
+  const tgl=bar.querySelector('.tz-mob-tgl');
+  if(tgl)tgl.onclick=()=>{
+   window._tzMobOpen=!window._tzMobOpen;
+   bar.classList.toggle('tz-open',window._tzMobOpen);
+  };
   bar.querySelectorAll('.tz-btn[data-p]').forEach(bt=>{
    bt.onclick=()=>applyZoom(+bt.dataset.p);
   });
@@ -7888,6 +7962,119 @@ async function rvWordDownload(d){
 [data-theme="dark"] .pt-fc.on{background:#0f766e;border-color:#0f766e;color:#fff}
 [data-theme="dark"] .pt-fc.warn.on{background:#e11d48;border-color:#e11d48;color:#fff}
 [data-theme="dark"] .pt-flt-clr{background:rgba(225,29,72,.18);border-color:rgba(244,63,94,.45);color:#fda4af}
+.pt-flt-mobbar{display:none}
+.pt-flt-panel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%}
+.pt-flt-tgl{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:34px;
+  padding:0 12px;
+  border-radius:999px;
+  border:1px solid var(--bd,#cbd5e1);
+  background:var(--card,#fff);
+  color:var(--tx,#0f172a);
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .15s ease;
+  box-shadow:0 1px 2px rgba(15,23,42,.05);
+}
+.pt-flt-tgl svg{color:#0f766e;flex-shrink:0}
+.pt-flt-tgl .pt-flt-bdg{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:18px;
+  height:18px;
+  padding:0 5px;
+  border-radius:999px;
+  background:#0f766e;
+  color:#fff;
+  font-size:10.5px;
+  font-weight:800;
+  font-style:normal;
+}
+.pt-flt-bar.open .pt-flt-tgl,
+.pt-flt-tgl.has{
+  border-color:#0f766e;
+  background:rgba(15,118,110,.1);
+  color:#0f766e;
+}
+.pt-flt-mob-clr{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:32px;
+  padding:0 10px;
+  border-radius:999px;
+  border:1px solid #fecdd3;
+  background:#fff1f2;
+  color:#be123c;
+  font-size:11.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+@media(max-width:760px){
+  .pt-flt-bar{
+    padding:0;
+    border:0;
+    background:transparent;
+    margin:6px 0 4px;
+    gap:6px;
+  }
+  .pt-flt-mobbar{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    width:100%;
+    flex-wrap:wrap;
+  }
+  .pt-flt-panel{
+    display:none;
+    padding:10px;
+    border-radius:12px;
+    border:1px solid var(--bd,#e2e8f0);
+    background:var(--card,#fff);
+    box-shadow:0 4px 14px rgba(15,23,42,.08);
+    gap:8px;
+    box-sizing:border-box;
+  }
+  .pt-flt-bar.open .pt-flt-panel{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .pt-flt-panel .pt-flt-grp{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:3px;
+    min-width:0;
+  }
+  .pt-flt-panel .pt-flt-grp select,
+  .pt-flt-panel .pt-flt-grp input[type="text"]{
+    width:100%!important;
+    min-height:36px!important;
+    box-sizing:border-box;
+  }
+  .pt-flt-panel .pt-flt-chips{
+    grid-column:1 / -1;
+    gap:6px;
+  }
+  .pt-flt-panel .pt-flt-chips .pt-fc{
+    padding:5px 11px;
+    font-size:12px;
+  }
+  .pt-flt-panel .sp,
+  .pt-flt-panel .pt-flt-cnt,
+  .pt-flt-panel .pt-flt-clr{
+    display:none!important;
+  }
+  [data-theme="dark"] .pt-flt-panel{background:#1f2937;border-color:#334155}
+  [data-theme="dark"] .pt-flt-tgl{background:#1f2937;border-color:#334155;color:#e5e7eb}
+  [data-theme="dark"] .pt-flt-bar.open .pt-flt-tgl,
+  [data-theme="dark"] .pt-flt-tgl.has{background:rgba(20,184,166,.18);border-color:#14b8a6;color:#5eead4}
+}
 </style>
 <script id="pt-flt-js">
 window.ptF={sort:'',room:'',bed:'',doc:'',flag:''};
@@ -7964,7 +8151,15 @@ function ptFilterBar(all,shown){
     ['al','Dị ứng','warn'],
     ['yc','Phòng YC','']
   ];
-  return `<div class="pt-flt-bar">`
+  const actCnt=[f.sort,f.room,f.bed,f.doc,f.flag].filter(Boolean).length;
+  const fIcon='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
+  return `<div class="pt-flt-bar${window.ptFOpen?' open':''}">`
+    +`<div class="pt-flt-mobbar">`
+    +`<button type="button" class="pt-flt-tgl${actCnt?' has':''}" onclick="window.ptFOpen=!window.ptFOpen;this.closest('.pt-flt-bar').classList.toggle('open',window.ptFOpen)">${fIcon}<span>${window.ptFOpen?'Thu gọn lọc':'Bộ lọc'}</span>${actCnt?`<i class="pt-flt-bdg">${actCnt}</i>`:''}</button>`
+    +`<span class="pt-flt-cnt">${shown.length} / ${all.length} BN</span>`
+    +(active?`<button type="button" class="pt-flt-mob-clr" onclick="ptClearFilter()">✕ Bỏ lọc</button>`:'')
+    +`</div>`
+    +`<div class="pt-flt-panel">`
     +`<div class="pt-flt-grp"><span class="pt-flt-lb">Sắp xếp:</span>`
     +`<select onchange="ptSetF('sort',this.value)">`
     +`<option value="" ${!f.sort?'selected':''}>Mặc định</option>`
@@ -7993,7 +8188,7 @@ function ptFilterBar(all,shown){
     +`<span class="sp"></span>`
     +`<span class="pt-flt-cnt">${shown.length} / ${all.length} BN</span>`
     +(active?`<button type="button" class="pt-flt-clr" onclick="ptClearFilter()" title="Bỏ toàn bộ lọc và sắp xếp">✕ Bỏ lọc</button>`:'')
-    +`</div>`;
+    +`</div></div>`;
 }
 </script>
 
@@ -9658,4 +9853,150 @@ async function tmWordDownload(td){
  log('Xuất Word','Phiếu dự trù máu · '+(td.name||''));
 }
 </script>
+<style id="det-mob-card-css">
+@media(max-width:760px){
+ .bx.det-bx{
+   padding:14px 12px 12px!important;
+   max-height:88vh!important;
+   display:flex;
+   flex-direction:column;
+   overflow:hidden!important;
+ }
+ .bx.det-bx h2{
+   font-size:16px!important;
+   margin:0 0 8px!important;
+   flex-shrink:0;
+ }
+ .bx.det-bx .det-tbl{
+   overflow-y:auto!important;
+   overflow-x:hidden!important;
+   flex:1;
+   min-height:0;
+   -webkit-overflow-scrolling:touch;
+   padding-right:1px;
+ }
+ .bx.det-bx .det-tbl .tw{
+   overflow:visible!important;
+   border:0!important;
+   background:transparent!important;
+   box-shadow:none!important;
+ }
+ .bx.det-bx .det-tbl table,
+ .bx.det-bx .det-tbl tbody{
+   display:block!important;
+   width:100%!important;
+   min-width:0!important;
+   border:0!important;
+ }
+ .bx.det-bx .det-tbl thead{display:none!important}
+ .bx.det-bx .det-tbl tr{
+   display:flex!important;
+   flex-wrap:wrap!important;
+   align-items:center!important;
+   gap:4px 8px!important;
+   background:var(--card,#fff)!important;
+   border:1px solid var(--bd,#e2e8f0)!important;
+   border-radius:12px!important;
+   padding:9px 11px!important;
+   margin-bottom:8px!important;
+   box-shadow:0 1px 4px rgba(15,23,42,.05)!important;
+ }
+ .bx.det-bx .det-tbl td{
+   display:inline-flex!important;
+   align-items:center!important;
+   padding:0!important;
+   border:0!important;
+   width:auto!important;
+   max-width:100%!important;
+   font-size:12.5px!important;
+   line-height:1.38!important;
+   text-align:left!important;
+   background:transparent!important;
+   color:var(--tx,#0f172a);
+   white-space:normal!important;
+   word-break:break-word!important;
+ }
+ /* === Patient list cards (det-pt) === */
+ .bx.det-bx .det-pt td:nth-child(1){order:1;flex-shrink:0}
+ .bx.det-bx .det-pt td:nth-child(2){
+   order:2;flex:1;min-width:0;gap:5px;flex-wrap:wrap;
+ }
+ .bx.det-bx .det-pt td:nth-child(2) .l{
+   font-size:14px!important;font-weight:700!important;text-align:left!important;padding:0!important;
+ }
+ .bx.det-bx .det-pt td:nth-child(6){order:3;flex-shrink:0;margin-left:auto}
+ .bx.det-bx .det-pt td:nth-child(6) .tag::after{content:" ngày";font-weight:600}
+ .bx.det-bx .det-pt td:nth-child(3),
+ .bx.det-bx .det-pt td:nth-child(4),
+ .bx.det-bx .det-pt td:nth-child(5){
+   order:4;
+   font-size:11.5px!important;
+   color:var(--mut,#64748b)!important;
+   background:var(--bg,#f1f5f9)!important;
+   padding:2px 7px!important;
+   border-radius:6px!important;
+ }
+ .bx.det-bx .det-pt td:nth-child(5)::before{content:"Vào: ";font-weight:600}
+ .bx.det-bx .det-pt td:nth-child(7){
+   order:5;
+   width:100%!important;
+   flex-basis:100%!important;
+   font-size:12.5px!important;
+   padding:5px 8px!important;
+   margin-top:2px!important;
+   border-radius:7px!important;
+   background:rgba(15,118,110,.06)!important;
+   color:var(--tx,#0f172a)!important;
+ }
+ .bx.det-bx .det-pt td:nth-child(7)::before{content:"CĐ: ";font-weight:700;color:var(--mut,#64748b);margin-right:3px;flex-shrink:0}
+ .bx.det-bx .det-pt td:nth-child(8){
+   order:6;
+   font-size:12px!important;
+   color:var(--mut,#475569)!important;
+   margin-top:1px!important;
+ }
+ .bx.det-bx .det-pt td:nth-child(8)::before{content:"BS: ";font-weight:700;margin-right:3px}
+ .bx.det-bx .det-pt td:nth-child(8):empty{display:none!important}
+ /* === Surgery list cards (det-op) === */
+ .bx.det-bx .det-op td:nth-child(1){order:1;flex-shrink:0}
+ .bx.det-bx .det-op td:nth-child(2){order:2;flex:1;min-width:0;font-size:14px!important}
+ .bx.det-bx .det-op td:nth-child(9){order:3;flex-shrink:0;margin-left:auto;font-weight:700;font-size:11.5px!important;padding:2px 8px!important;border-radius:999px!important;background:var(--bg,#f1f5f9)!important}
+ .bx.det-bx .det-op td:nth-child(3),
+ .bx.det-bx .det-op td:nth-child(6),
+ .bx.det-bx .det-op td:nth-child(8){
+   order:4;font-size:11.5px!important;color:var(--mut,#64748b)!important;background:var(--bg,#f1f5f9)!important;padding:2px 7px!important;border-radius:6px!important;
+ }
+ .bx.det-bx .det-op td:nth-child(3)::before{content:"G";font-weight:700;margin-right:1px}
+ .bx.det-bx .det-op td:nth-child(4),
+ .bx.det-bx .det-op td:nth-child(5){
+   order:5;width:100%!important;flex-basis:100%!important;font-size:12.5px!important;
+ }
+ .bx.det-bx .det-op td:nth-child(4)::before{content:"CĐ: ";font-weight:700;color:var(--mut,#64748b);margin-right:3px}
+ .bx.det-bx .det-op td:nth-child(5)::before{content:"PP: ";font-weight:700;color:var(--mut,#64748b);margin-right:3px}
+ .bx.det-bx .det-op td:nth-child(7){order:6;font-size:12px!important;color:var(--mut,#475569)!important}
+ .bx.det-bx .det-op td:nth-child(7)::before{content:"PTV: ";font-weight:700;margin-right:3px}
+ .bx.det-bx .det-op td:empty{display:none!important}
+ /* Dark mode */
+ [data-theme="dark"] .bx.det-bx .det-tbl tr,
+ body.dark .bx.det-bx .det-tbl tr{background:#1f2937!important;border-color:#334155!important}
+ [data-theme="dark"] .bx.det-bx .det-pt td:nth-child(3),
+ [data-theme="dark"] .bx.det-bx .det-pt td:nth-child(4),
+ [data-theme="dark"] .bx.det-bx .det-pt td:nth-child(5),
+ [data-theme="dark"] .bx.det-bx .det-op td:nth-child(3),
+ [data-theme="dark"] .bx.det-bx .det-op td:nth-child(6),
+ [data-theme="dark"] .bx.det-bx .det-op td:nth-child(8),
+ [data-theme="dark"] .bx.det-bx .det-op td:nth-child(9),
+ body.dark .bx.det-bx .det-pt td:nth-child(3),
+ body.dark .bx.det-bx .det-pt td:nth-child(4),
+ body.dark .bx.det-bx .det-pt td:nth-child(5){background:#111827!important;color:#cbd5e1!important}
+ [data-theme="dark"] .bx.det-bx .det-pt td:nth-child(7),
+ body.dark .bx.det-bx .det-pt td:nth-child(7){background:rgba(20,184,166,.12)!important;color:#f1f5f9!important}
+ .bx.det-bx .det-ft{
+   flex-shrink:0;
+   margin-top:8px!important;
+   padding-top:8px!important;
+   border-top:1px solid var(--bd,#e2e8f0);
+ }
+}
+</style>
 </body></html>
