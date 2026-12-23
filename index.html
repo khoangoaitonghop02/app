@@ -2337,7 +2337,7 @@ function suForm(id){if(!can('suw'))return alert('Bạn chưa được cấp quy�
   if(role!=='admin'&&o.date<TODAY&&(!id||o.date!==origSuDate)){syncSuDate();if(f.date)f.date.focus();return alert('Không được lùi ngày mổ trước ngày hiện tại');}
   if(p){if(role!=='admin'&&o.date<p.admitDate)return alert('Ngày mổ ('+o.date+') không được trước ngày bệnh nhân nhập viện ('+p.admitDate+').');Object.assign(o,{pid:p.id,name:p.name,bed:p.bed,age:p.age,sex:p.sex,code:p.code})}
   else if(!id)return alert('Hãy chọn bệnh nhân.');
-  delete o.admit;if(!id)o.createdAt=Date.now();put('surgeries',o,id?'Sửa':'Đề xuất');if(!id&&rdCtxOk(o.pid))rdAuto(o.pid,'mo','Ngày mổ '+bnDF(o.date)+(o.method?' · '+o.method:''));closeM()}}
+  delete o.admit;if(!id){o.createdAt=Date.now();o.createdBy=me||'';o.createdById=curId||'';}put('surgeries',o,id?'Sửa':'Đề xuất');if(!id&&rdCtxOk(o.pid))rdAuto(o.pid,'mo','Ngày mổ '+bnDF(o.date)+(o.method?' · '+o.method:''));closeM()}}
 const ANES_LIST=['Gây mê nội khí quản (NKQ)','Gây mê mask thanh quản (LMA)','Gây mê tĩnh mạch (TIVA)','Gây tê tủy sống','Gây tê ngoài màng cứng','Gây tê kết hợp tủy sống - NMC (CSE)','Gây tê đám rối thần kinh / vùng','Gây tê tại chỗ','Tiền mê / An thần tĩnh mạch','Theo dõi gây mê (MAC)'];
 const SO_LIST=['Chờ mổ','Đã chuyển mổ','Đang mổ','Đã mổ xong','Đã về khoa','Hoãn mổ'];
 const SO_COL={'Chờ mổ':'#1a5fb4','Đã chuyển mổ':'#d97706','Đang mổ':'#e11d48','Đã mổ xong':'#0f9d6b','Đã mổ':'#0f9d6b','Đã về khoa':'#0d9488','Hoãn mổ':'#94a3b8'};
@@ -2540,7 +2540,7 @@ function purgeNotes(){D.notes.forEach(n=>{const exp=n.delAt?Date.now()>=n.delAt:
 const lastSeen=()=>{try{return +localStorage.getItem('ns_'+curId)||0}catch(e){return window['_ns'+curId]||0}};
 const markSeen=()=>{const t=Date.now();try{localStorage.setItem('ns_'+curId,t)}catch(e){window['_ns'+curId]=t}};
 const unread=()=>{if(!can('nt'))return 0;const ls=lastSeen();return activeNotes().filter(n=>n.at>ls&&n.by!==me).length};
-const pendOrd=()=>can('od')?live('sorders').filter(o=>!o.done).length:0;
+const pendOrd=()=>typeof window.myGmOrders==='function'?window.myGmOrders().length:0;
 function toastNew(){if(!curId)return;const L=[];
  (can('nt')?activeNotes():[]).forEach(n=>{if(n.at>loginAt&&n.by!==me&&!toasted.has(n.id)){toasted.add(n.id);L.push((n.pr==='Khẩn'?'[KHẨN] ':'')+n.by+': '+n.t)}});
  live('sorders').forEach(o=>{if(can('od')&&!o.done&&o.at>loginAt&&!toasted.has(o.id)){toasted.add(o.id);L.push('Y lệnh bổ sung từ GMHS: '+o.t)}
@@ -2553,7 +2553,7 @@ const banner=()=>{const po=pendOrd(),mis=can('prev')?live('surgeries').filter(s=
 async function ordSend(sid){if(!can('ord'))return;const e=$('#oi_'+sid),t=e.value.trim();if(!t)return alert('Hãy nhập nội dung y lệnh bổ sung.');
  await put('sorders',{sid,t,name:t.slice(0,60),by:me,at:Date.now(),done:false},'Gửi y lệnh bổ sung');e.value=''}
 async function ordDone(id){const o=D.sorders.find(x=>x.id===id);if(!o||o.done||!can('od'))return;
- if(await ask('Xác nhận đã thực hiện y lệnh:\n“'+o.t+'”',{ok:'Đã thực hiện'}))put('sorders',{...o,done:true,dby:me,dat:Date.now()},'Đã thực hiện y lệnh bổ sung')}
+ if(await ask('Xác nhận đã thực hiện y lệnh:\n“'+o.t+'”',{ok:'Đã thực hiện'})){await put('sorders',{...o,done:true,dby:me,dat:Date.now()},'Đã thực hiện y lệnh bổ sung');if(typeof window.gmOrdRefresh==='function')setTimeout(window.gmOrdRefresh,120)}}
 const canOrdEdit=()=>role==='admin'||role==='gm'||can('ord');
 async function ordEdit(id){if(!canOrdEdit())return alert('Chỉ bác sĩ gây mê hoặc Admin mới được sửa y lệnh bổ sung.');
  const o=D.sorders.find(x=>x.id===id);if(!o)return;
@@ -10521,6 +10521,210 @@ body.dark #hs-err-bar{
    }
   }
  },1400);
+})();
+</script>
+<style id="gm-ord-alert-css">
+.gmo-modal{
+  width:min(620px,100%);
+  max-height:88vh;
+  display:flex;
+  flex-direction:column;
+  padding:0!important;
+  overflow:hidden;
+}
+.gmo-hd{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:13px 16px;
+  background:linear-gradient(135deg,#d97706,#b45309);
+  color:#fff;
+  flex-shrink:0;
+}
+.gmo-hd-ic{
+  width:40px;height:40px;border-radius:12px;
+  background:rgba(255,255,255,.18);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.gmo-hd h2{margin:0!important;font-size:16px!important;color:#fff!important;line-height:1.25}
+.gmo-hd small{display:block;font-size:12px;opacity:.92;margin-top:2px;line-height:1.3}
+.gmo-body{
+  padding:12px 14px;
+  overflow-y:auto;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.gmo-card{
+  background:#fffbeb;
+  border:1px solid #fcd34d;
+  border-left:4px solid #d97706;
+  border-radius:12px;
+  padding:11px 13px;
+}
+.gmo-top{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;
+}
+.gmo-name{font-size:14.5px;font-weight:800;color:#0f172a}
+.gmo-role{
+  font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;
+  background:#fef3c7;color:#92400e;border:1px solid #fde68a;white-space:nowrap;
+}
+.gmo-meta{font-size:12px;color:#78350f;margin-bottom:6px;line-height:1.35}
+.gmo-txt{
+  font-size:13.5px;font-weight:700;color:#1e293b;
+  background:#fff;border:1px solid #fde68a;border-radius:8px;
+  padding:8px 10px;line-height:1.45;
+}
+.gmo-acts{
+  display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;
+}
+.gmo-acts .gmo-by{font-size:11.5px;color:#92400e}
+.gmo-acts .b{height:30px;padding:0 11px;font-size:12px}
+.gmo-acts .b.gmo-done{margin-left:auto;background:#0f766e;border-color:#0f766e;color:#fff}
+.gmo-acts .b.gmo-done:hover{background:#0d9488;border-color:#0d9488}
+.gmo-ft{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:11px 16px;border-top:1px solid var(--bd,#e2e8f0);
+  background:var(--card,#fff);flex-shrink:0;
+}
+[data-theme="dark"] .gmo-card,body.dark .gmo-card{
+  background:rgba(180,83,9,.16);border-color:rgba(245,158,11,.4);border-left-color:#f59e0b;
+}
+[data-theme="dark"] .gmo-name,body.dark .gmo-name{color:#fef3c7}
+[data-theme="dark"] .gmo-meta,body.dark .gmo-meta{color:#fde68a}
+[data-theme="dark"] .gmo-txt,body.dark .gmo-txt{background:#111827;border-color:rgba(245,158,11,.35);color:#f8fafc}
+[data-theme="dark"] .gmo-role,body.dark .gmo-role{background:rgba(245,158,11,.22);border-color:rgba(245,158,11,.4);color:#fde68a}
+[data-theme="dark"] .gmo-acts .gmo-by,body.dark .gmo-acts .gmo-by{color:#fcd34d}
+</style>
+<script id="gm-ord-alert-js">
+(function(){
+ let shownForUser='';
+
+ function normName(s){
+  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim();
+ }
+
+ function myGmOrders(){
+  if(typeof me==='undefined'||!me)return[];
+  if(typeof D==='undefined'||!Array.isArray(D.sorders)||!Array.isArray(D.surgeries))return[];
+  const meN=normName(me);
+  const myId=(typeof curId!=='undefined'&&curId)?String(curId):'';
+  if(!meN&&!myId)return[];
+
+  const out=[];
+  live('sorders').forEach(o=>{
+   if(!o||o.done||o.deleted)return;
+   const s=D.surgeries.find(x=>x&&x.id===o.sid&&!x.deleted);
+   if(!s)return;
+
+   const roles=[];
+   if(s.lead&&meN&&normName(s.lead)===meN)roles.push('PTV chính');
+   if(s.assist1&&meN&&normName(s.assist1)===meN)roles.push('Phụ 1');
+   if(s.assist2&&meN&&normName(s.assist2)===meN)roles.push('Phụ 2');
+   const isCreator=(myId&&s.createdById&&String(s.createdById)===myId)||(s.createdBy&&meN&&normName(s.createdBy)===meN);
+   if(isCreator)roles.push('Người lên lịch mổ');
+
+   if(!roles.length)return;
+   out.push({o,s,roles});
+  });
+
+  out.sort((a,b)=>(b.o.at||0)-(a.o.at||0));
+  return out;
+ }
+
+ window.myGmOrders=myGmOrders;
+
+ function openGmOrdModal(force){
+  const list=myGmOrders();
+  if(!list.length)return;
+  if(!force){
+   const md=document.getElementById('md');
+   if(md&&md.classList.contains('o'))return;
+  }
+  const uKey=String((typeof curId!=='undefined'&&curId)?curId:(me||''));
+  if(uKey)shownForUser=uKey;
+
+  modal(`<div class="gmo-modal bx" role="dialog" aria-modal="true">
+   <div class="gmo-hd">
+    <span class="gmo-hd-ic">🩺</span>
+    <div>
+     <h2>Y lệnh bổ sung từ Khoa Gây mê (${list.length} y lệnh)</h2>
+     <small>Chỉ hiển thị cho PTV chính, Phụ 1, Phụ 2 và Người lên lịch mổ. Chỉ cần 1 người tích “Đã thực hiện” là thông báo sẽ tự động tắt với tất cả.</small>
+    </div>
+   </div>
+   <div class="gmo-body">
+    ${list.map(({o,s,roles})=>`<div class="gmo-card">
+     <div class="gmo-top">
+      <span class="gmo-name">${esc(s.name||'Ca mổ')}</span>
+      ${roles.map(r=>`<span class="gmo-role">${esc(r)}</span>`).join('')}
+     </div>
+     <div class="gmo-meta">${s.bed?'Giường '+esc(s.bed)+' · ':''}${s.date?'Ngày mổ: '+esc(s.date):''}${s.method?' · '+esc(s.method):''}</div>
+     <div class="gmo-txt">GMHS: ${esc(o.t||'')}</div>
+     <div class="gmo-acts">
+      <span class="gmo-by">${esc(o.by||'Khoa GMHS')}${o.at?' · '+tm(o.at):''}</span>
+      ${can('od')?`<button type="button" class="b gmo-done" data-gmo-done="${esc(o.id)}">✓ Đã thực hiện</button>`:''}
+      <button type="button" class="b" data-gmo-go="${esc(s.date||'')}">Mở Lịch mổ</button>
+     </div>
+    </div>`).join('')}
+   </div>
+   <div class="gmo-ft">
+    <span class="mut" style="font-size:12px">Thông báo tự hết ngay khi y lệnh được tích <b>Đã thực hiện</b>.</span>
+    <span class="sp"></span>
+    <button type="button" class="b p" onclick="closeM()">Đóng tạm</button>
+   </div>
+  </div>`);
+
+  document.querySelectorAll('[data-gmo-done]').forEach(bt=>{
+   bt.onclick=async()=>{
+    const oid=bt.dataset.gmoDone;
+    const rec=D.sorders.find(x=>x.id===oid);
+    if(!rec||rec.done)return;
+    const ok=await ask('Xác nhận đã thực hiện y lệnh:\n“'+rec.t+'”?',{ok:'Đã thực hiện'});
+    if(!ok)return;
+    await put('sorders',{...rec,done:true,dby:me,dat:Date.now()},'Đã thực hiện y lệnh bổ sung');
+    const rem=myGmOrders();
+    if(rem.length)openGmOrdModal(true);
+    else closeM();
+    if(typeof render==='function')render();
+   };
+  });
+  document.querySelectorAll('[data-gmo-go]').forEach(bt=>{
+   bt.onclick=()=>{
+    closeM();
+    if(typeof sd!=='undefined')sd='all';
+    if(typeof go==='function')go('su');
+   };
+  });
+ }
+
+ window.gmOrdRefresh=()=>{
+  if(typeof render==='function')render();
+ };
+
+ // Check after login & wait cleanly if HSBA or Duty alert modal is currently open
+ let lastUser='';
+ setInterval(()=>{
+  const lk=document.getElementById('lk');
+  const loggedIn=(typeof curId!=='undefined'&&!!curId)||(typeof me!=='undefined'&&!!me&&lk&&lk.hidden);
+  if(!loggedIn||(lk&&!lk.hidden)){
+   lastUser='';
+   shownForUser='';
+   return;
+  }
+  const uKey=String((typeof curId!=='undefined'&&curId)?curId:(me||''));
+  if(!uKey)return;
+  if(uKey!==lastUser){
+   lastUser=uKey;
+   setTimeout(()=>openGmOrdModal(false),2800);
+   setTimeout(()=>openGmOrdModal(false),5600);
+  }else if(shownForUser!==uKey&&myGmOrders().length){
+   const md=document.getElementById('md');
+   if(!md||!md.classList.contains('o'))openGmOrdModal(false);
+  }
+ },1600);
 })();
 </script>
 </body></html>
