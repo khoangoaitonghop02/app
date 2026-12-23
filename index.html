@@ -4464,9 +4464,47 @@ tk(){
   ${kpi('Kết thúc ĐT (RV/CT/CK)',cd.length,`${dl(cd.length,pd.length)} <span>so với ${pd.length}</span>`,'bl')}
   ${kpi('Ca phẫu thuật',cs.length,`${dl(cs.length,ps.length)} <span>hoãn: ${ch.length} (${cancelRate}%)</span>`,'pu')}
   ${kpi('Tổng ngày giường (TT39)',bdCur,`${dl(bdCur,bdPrev)} <span>so với ${bdPrev}</span>`,'cy')}
-  ${kpi('Ngày nằm viện TB (ALOS)',alosCur+' ngày',`${dl(alosCur,alosPrev)} <span>so với ${alosPrev}</span>`,'am')}
+  ${kpi('Ngày ĐT TB (Đã RV / ALOS)',alosCur+' ngày',`${dl(alosCur,alosPrev)} <span>so với ${alosPrev}</span>`,'am')}
   ${kpi('Công suất giường hiện tại',occ+'%',`<span>${ACT.length}/${totBeds} giường · YC: ${ycAct}</span>`,occ>=95?'rd':'')}
  </div>
+ ${(function(){
+  const aDays=ACT.map(p=>days(p));
+  const aAvg=aDays.length?(Math.round(aDays.reduce((s,v)=>s+v,0)/aDays.length*10)/10):0;
+  const aMax=aDays.length?Math.max(...aDays):0;
+  const aB1=aDays.filter(d=>d<=3).length,aB2=aDays.filter(d=>d>3&&d<=7).length,aB3=aDays.filter(d=>d>7&&d<=10).length,aB4=aDays.filter(d=>d>10).length;
+  const dDays=cd.map(p=>Math.max(1,bedDaysTT39(p).n));
+  const dMin=dDays.length?Math.min(...dDays):0,dMax=dDays.length?Math.max(...dDays):0;
+  const dB1=dDays.filter(d=>d<=3).length,dB2=dDays.filter(d=>d>3&&d<=7).length,dB3=dDays.filter(d=>d>7&&d<=10).length,dB4=dDays.filter(d=>d>10).length;
+  const bCell=(lb,n,tot,cl)=>`<div class="tka-bc ${cl||''}"><b>${n}</b><span>${lb}</span><small>${tot?pct(n,tot):0}%</small></div>`;
+  return `<div class="tka-pair">
+   <div class="tka-card act">
+    <div class="tka-hd">
+     <div class="tka-ic act"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></svg></div>
+     <div class="tka-ttl"><b>Ngày ĐT trung bình · BN đang điều trị</b><small>Tính đến hôm nay · ${ACT.length} bệnh nhân hiện diện</small></div>
+     <div class="tka-big">${aAvg}<span>ngày</span></div>
+    </div>
+    <div class="tka-meta">
+     <span>Hiện diện: <b>${ACT.length} BN</b></span>
+     <span>Dài nhất: <b>${aMax} ngày</b></span>
+     <span>Cảnh báo &gt;10 ngày: <b class="bad-t">${aB4} BN</b></span>
+    </div>
+    <div class="tka-grid">${bCell('≤ 3 ngày',aB1,ACT.length,'')}${bCell('4–7 ngày',aB2,ACT.length,'bl')}${bCell('8–10 ngày',aB3,ACT.length,'am')}${bCell('&gt; 10 ngày',aB4,ACT.length,'rd')}</div>
+   </div>
+   <div class="tka-card dc">
+    <div class="tka-hd">
+     <div class="tka-ic dc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></div>
+     <div class="tka-ttl"><b>Ngày ĐT trung bình · BN đã ra viện (ALOS)</b><small>Kỳ ${fd(S)} → ${fd(E)} · ${dl(alosCur,alosPrev)} so với ${alosPrev} ngày</small></div>
+     <div class="tka-big">${alosCur}<span>ngày</span></div>
+    </div>
+    <div class="tka-meta">
+     <span>Kết thúc ĐT: <b>${cd.length} BN</b></span>
+     <span>Tổng ngày giường: <b>${bdCur}</b></span>
+     <span>Khoảng: <b>${dMin}–${dMax} ngày</b></span>
+    </div>
+    <div class="tka-grid">${bCell('≤ 3 ngày',dB1,cd.length,'')}${bCell('4–7 ngày',dB2,cd.length,'bl')}${bCell('8–10 ngày',dB3,cd.length,'am')}${bCell('&gt; 10 ngày',dB4,cd.length,'rd')}</div>
+   </div>
+  </div>`;
+ })()}
 
  ${show('pt')?`<div class="tk-sec-hdr"><b>I. Người bệnh, Công suất giường & Dịch tễ</b><small>Dữ liệu nhập viện kỳ ${S} → ${E} và hiện diện tại khoa</small></div>
  <div class="tk-hgrid">
@@ -9075,6 +9113,106 @@ function showLoginTransition(acc){
 }
 @media(max-width:760px){
   .grid.ov-kpi-8{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+}
+</style>
+
+<style id="tk-alos-pair-css">
+.tka-pair{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:2px 0 14px;
+}
+.tka-card{
+  border-radius:16px;
+  padding:13px 14px 12px;
+  border:1px solid var(--bd,#e2e8f0);
+  box-shadow:0 6px 18px rgba(15,23,42,.05);
+}
+.tka-card.act{
+  background:linear-gradient(145deg,#f0f9ff 0%,#e0f2fe 100%);
+  border-color:#bae6fd;
+}
+.tka-card.dc{
+  background:linear-gradient(145deg,#fffbeb 0%,#fef3c7 100%);
+  border-color:#fde68a;
+}
+.tka-hd{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.tka-ic{
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  flex:0 0 38px;
+}
+.tka-ic.act{background:linear-gradient(135deg,#0284c7,#0369a1);box-shadow:0 6px 14px rgba(2,132,199,.28)}
+.tka-ic.dc{background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 6px 14px rgba(217,119,6,.28)}
+.tka-ttl{flex:1 1 auto;min-width:0}
+.tka-ttl b{display:block;font-size:13.5px;color:#0f172a;line-height:1.25}
+.tka-ttl small{display:block;font-size:11.5px;color:#475569;margin-top:2px;line-height:1.25}
+.tka-big{
+  font-size:26px;
+  font-weight:800;
+  line-height:1;
+  color:#0f172a;
+  text-align:right;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.tka-big span{display:block;font-size:11px;font-weight:700;color:#475569;margin-top:2px;text-align:right}
+.tka-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 14px;
+  font-size:12px;
+  color:#334155;
+  margin:10px 0 9px;
+  padding:6px 10px;
+  border-radius:10px;
+  background:rgba(255,255,255,.65);
+  border:1px solid rgba(148,163,184,.22);
+}
+.tka-meta .bad-t{color:#be123c}
+.tka-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+}
+.tka-bc{
+  background:rgba(255,255,255,.82);
+  border:1px solid rgba(148,163,184,.24);
+  border-radius:10px;
+  padding:6px 6px 5px;
+  text-align:center;
+}
+.tka-bc b{display:block;font-size:16px;font-weight:800;line-height:1.15;color:#0f172a}
+.tka-bc span{display:block;font-size:10.5px;font-weight:600;color:#475569;margin-top:1px}
+.tka-bc small{display:block;font-size:10px;font-weight:700;color:#64748b;margin-top:1px}
+.tka-bc.bl b{color:#0369a1}
+.tka-bc.am b{color:#b45309}
+.tka-bc.rd{background:#fff1f2;border-color:#fecdd3}.tka-bc.rd b{color:#be123c}
+[data-theme="dark"] .tka-card.act{background:linear-gradient(145deg,rgba(2,132,199,.18),rgba(3,105,161,.12));border-color:rgba(56,189,248,.3)}
+[data-theme="dark"] .tka-card.dc{background:linear-gradient(145deg,rgba(245,158,11,.18),rgba(217,119,6,.12));border-color:rgba(251,191,36,.32)}
+[data-theme="dark"] .tka-ttl b,[data-theme="dark"] .tka-big,[data-theme="dark"] .tka-bc b{color:#f1f5f9}
+[data-theme="dark"] .tka-ttl small,[data-theme="dark"] .tka-big span,[data-theme="dark"] .tka-meta,[data-theme="dark"] .tka-bc span,[data-theme="dark"] .tka-bc small{color:#cbd5e1}
+[data-theme="dark"] .tka-meta,[data-theme="dark"] .tka-bc{background:rgba(15,23,42,.52);border-color:rgba(148,163,184,.22)}
+[data-theme="dark"] .tka-bc.rd{background:rgba(225,29,72,.18);border-color:rgba(244,63,94,.38)}
+[data-theme="dark"] .tka-bc.rd b,[data-theme="dark"] .tka-meta .bad-t{color:#fda4af}
+[data-theme="dark"] .tka-bc.bl b{color:#7dd3fc}
+[data-theme="dark"] .tka-bc.am b{color:#fcd34d}
+@media(max-width:900px){
+  .tka-pair{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .tka-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tka-big{font-size:22px}
 }
 </style>
 </body></html>
