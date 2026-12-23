@@ -2528,7 +2528,7 @@ function det(k){const a=act(),P=live('patients');let t='',h='',L=[];
  const pt2=L=>tbl(['STT','Họ tên','Giới / Tuổi','Phòng / Giường','Ngày vào','Số ngày','Chẩn đoán','BS ĐT'],[...L].sort((x,y)=>days(y)-days(x)).map((p,idx)=>`<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><button type="button" class="l" onclick="closeM();ptQuick('${p.id}')"><b>${esc(p.name)}</b></button> ${bdg(p)}</td><td>${esc(p.sex)} / ${esc(p.age)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td><span class="tag ${days(p)>10?'bad blink':days(p)>7?'w':''}">${days(p)}</span></td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td></tr>`).join(''),'Không có bệnh nhân.');
  if(k==='op'){t='Ca mổ hôm nay';h=tbl(['STT','Họ tên','Giường','Chẩn đoán','PP phẫu thuật','Loại PT','PTV chính','Thời lượng','Tình trạng'],live('surgeries').filter(s=>!s.ext&&s.date===TODAY&&!hoan(s)).map((s,idx)=>`<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><b>${esc(s.name)}</b></td><td>${esc(s.bed)}</td><td>${esc(s.dx)}</td><td>${esc(s.method)}</td><td>${s.stype?`<span class="tag ${STC[s.stype]||''}">${esc(s.stype)}</span>`:''}</td><td>${esc(s.lead)||'<span class="mut">Chờ phân</span>'}</td><td>${s.dur?esc(s.dur)+' phút':''}</td><td>${esc(s.status)}</td></tr>`).join(''),'Hôm nay không có ca mổ.')}
  else if(k==='rv'){t='Ra viện hôm nay và ngày mai';h='<h3>Hôm nay ('+TODAY+')</h3>'+pt2(P.filter(p=>dcd(p)===TODAY))+'<h3>Ngày mai ('+TOM+')</h3>'+pt2(P.filter(p=>dcd(p)===TOM))}
- else{if(k==='o10'){t='Bệnh nhân nằm trên 10 ngày';L=a.filter(p=>days(p)>10)}else if(k==='o8'){t='Bệnh nhân nằm 8–10 ngày';L=a.filter(p=>days(p)>7&&days(p)<=10)}
+ else{if(k==='yc'){t='Bệnh nhân nằm giường yêu cầu';L=a.filter(p=>String(shortRoom(p.room||'')).startsWith('YC')||/yêu cầu|\byc\b/i.test(p.room||'')||p.yc)}else if(k==='o10'){t='Bệnh nhân nằm trên 10 ngày';L=a.filter(p=>days(p)>10)}else if(k==='o8'){t='Bệnh nhân nằm 8–10 ngày';L=a.filter(p=>days(p)>7&&days(p)<=10)}
   else if(/^b\d$/.test(k)){const i=+k[1],f=[d=>d<=3,d=>d>3&&d<=7,d=>d>7&&d<=10,d=>d>10][i];t='Ngày điều trị '+['≤ 3 ngày','4 – 7 ngày','8 – 10 ngày','> 10 ngày'][i];L=a.filter(p=>f(days(p)))}
   else if(k.startsWith('d:')){const n=decodeURIComponent(k.slice(2));t='Bệnh nhân của '+n;L=a.filter(p=>(p.doctor||'Chưa gán')===n)}
   else if(k==='adm'){t='Bệnh nhân nhập viện hôm nay';L=P.filter(p=>p.admitDate===TODAY)}else{t='Bệnh nhân đang điều trị';L=a}h=pt2(L)}
@@ -4059,13 +4059,13 @@ function ed(k,id){if(k==='surgeries')return suForm(id);if(k==='handovers')return
 function srch(){return `<input placeholder="Tìm tên / mã HS..." value="${esc(q)}" oninput="q=this.value;render(true)" id="q">`}
 const m=p=>!q||(p.name+' '+p.code+' '+p.dx).toLowerCase().includes(q.toLowerCase());
 const V={
-ov(){const a=act(),al=alerts(),o10=al.filter(x=>x.d>10).length,avg=a.length?(a.reduce((s,p)=>s+days(p),0)/a.length).toFixed(1):0,hd={},B=[0,0,0,0],P=live('patients');
+ov(){const a=act(),al=alerts(),o10=al.filter(x=>x.d>10).length,ycN=a.filter(p=>String(shortRoom(p.room||'')).startsWith('YC')||/yêu cầu|\byc\b/i.test(p.room||'')||p.yc).length,avg=a.length?(a.reduce((s,p)=>s+days(p),0)/a.length).toFixed(1):0,hd={},B=[0,0,0,0],P=live('patients');
  a.forEach(p=>{const k=p.doctor||'Chưa gán';hd[k]=(hd[k]||0)+1;const d=days(p);B[d<=3?0:d<=7?1:d<=10?2:3]++});
  const mx=Math.max(1,...Object.values(hd)),mb=Math.max(1,...B),pct=Math.round(a.length/total*100);
  const sg=live('surgeries').filter(s=>!s.ext&&s.date===TODAY&&!hoan(s)).length,dT=P.filter(p=>dcd(p)===TODAY).length,dM=P.filter(p=>dcd(p)===TOM).length;
  const bl=['≤ 3 ngày','4 – 7 ngày','8 – 10 ngày','> 10 ngày'],col=['#0d9488','#1a5fb4','#d97706','#e11d48'];
  return `${banner()}${!P.length?`<div class="card">Chưa có dữ liệu. <button class="b p" onclick="seed()">Nạp dữ liệu mẫu</button> hoặc vào mục Bệnh nhân để thêm mới.</div>`:''}
- <div class="grid">${sc2('blue','<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',a.length+'/'+total,'Giường đang dùng',"det('all')")}${sc2('teal','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',avg,'Ngày điều trị trung bình',"det('all')")}${sc2('red','<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',`<span class="${o10?'blink':''}" style="padding:0 8px;border-radius:7px">${o10}</span>`,'Bệnh nhân nằm &gt; 10 ngày',"det('o10')")}${sc2('amber','<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',al.length-o10,'Bệnh nhân 8–10 ngày',"det('o8')")}${sc2('violet','<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>',sg,'Ca mổ hôm nay',"det('op')")}${sc2('green','<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',dT+' / '+dM,'Ra viện hôm nay / dự kiến ngày mai',"det('rv')")}${sc2('indigo','<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',P.filter(p=>p.admitDate===TODAY).length,'Nhập viện hôm nay',"det('adm')",can('ptw')?'<button type="button" class="b p" onclick="event.stopPropagation();editP()" title="Thêm bệnh nhân (phím N)" aria-label="Thêm bệnh nhân" style="width:28px;height:28px;padding:0;border-radius:50%;font-size:18px;line-height:1">+</button>':'')}</div>
+ <div class="grid ov-kpi-8">${sc2('blue','<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',a.length+'/'+total,'Giường đang dùng',"det('all')")}${sc2('pink','<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',ycN,'Giường yêu cầu',"det('yc')")}${sc2('teal','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',avg,'Ngày ĐT TB',"det('all')")}${sc2('red','<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',`<span class="${o10?'blink':''}" style="padding:0 6px;border-radius:7px">${o10}</span>`,'Nằm &gt; 10 ngày',"det('o10')")}${sc2('amber','<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',al.length-o10,'Nằm 8–10 ngày',"det('o8')")}${sc2('violet','<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>',sg,'Ca mổ hôm nay',"det('op')")}${sc2('green','<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',dT+' / '+dM,'RV hôm nay / mai',"det('rv')")}${sc2('indigo','<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',P.filter(p=>p.admitDate===TODAY).length,'Nhập viện hôm nay',"det('adm')",can('ptw')?'<button type="button" class="b p ov-add-btn" onclick="event.stopPropagation();editP()" title="Thêm bệnh nhân (phím N)" aria-label="Thêm bệnh nhân">+</button>':'')}</div>
  <div class="cols"><div class="card k" onclick="det('all')"><h2>Công suất giường</h2><div class="donut" style="--p:${pct}"><b>${pct}%</b></div><div class="mut" style="text-align:center;margin-top:8px">${a.length}/${total} đang dùng · ${total-a.length} trống</div></div>
  <div class="card"><h2>Phân bố ngày điều trị</h2>${B.map((n,i)=>`<div class="bar k" onclick="det('b${i}')"><em>${bl[i]}</em><i class="${i==3&&n?'blink':''}" style="width:${Math.max(n/mb*65,n?3:0)}%;background:${col[i]}"></i><b>${n}</b></div>`).join('')}</div>
  <div class="card"><h2>Bệnh nhân theo bác sĩ</h2>${Object.entries(hd).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`<div class="bar k" onclick="det('d:${encodeURIComponent(k).replace(/'/g,'%27')}')"><em>${esc(k)}</em><i style="width:${n/mx*65}%"></i><b>${n}</b></div>`).join('')||'<div class="empty">Chưa có dữ liệu.</div>'}</div></div>
@@ -9005,5 +9005,71 @@ function showLoginTransition(acc){
 [data-theme="dark"] .tkd-sp-l{color:#e2e8f0}
 [data-theme="dark"] .tkd-mc b{color:#5eead4}
 [data-theme="dark"] .tkd-leg{border-color:#263244}
+</style>
+
+<style id="ov-kpi-8-css">
+.grid.ov-kpi-8{
+  display:grid!important;
+  grid-template-columns:repeat(8,minmax(0,1fr))!important;
+  gap:8px!important;
+  margin-bottom:12px!important;
+}
+.grid.ov-kpi-8 > *{
+  min-width:0!important;
+  padding:9px 10px!important;
+  border-radius:14px!important;
+  gap:8px!important;
+  align-items:center!important;
+}
+.grid.ov-kpi-8 .sci,.grid.ov-kpi-8 .si,.grid.ov-kpi-8 [class*="ic"]{
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  border-radius:10px!important;
+  flex:0 0 32px!important;
+}
+.grid.ov-kpi-8 svg{width:17px!important;height:17px!important}
+.grid.ov-kpi-8 .scv,.grid.ov-kpi-8 b,.grid.ov-kpi-8 strong{
+  font-size:17px!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+}
+.grid.ov-kpi-8 .scl,.grid.ov-kpi-8 small,.grid.ov-kpi-8 .mut,.grid.ov-kpi-8 span:not(.blink){
+  font-size:11px!important;
+  line-height:1.2!important;
+}
+.grid.ov-kpi-8 .ov-add-btn{
+  width:24px!important;
+  height:24px!important;
+  min-width:24px!important;
+  min-height:24px!important;
+  padding:0!important;
+  border-radius:50%!important;
+  font-size:16px!important;
+  line-height:1!important;
+  flex:0 0 24px!important;
+}
+.grid.ov-kpi-8 .pink{
+  --c:#c026d3;
+  background:linear-gradient(135deg,#fdf4ff,#fae8ff)!important;
+}
+[data-theme="dark"] .grid.ov-kpi-8 .pink{
+  background:linear-gradient(135deg,rgba(192,38,211,.22),rgba(168,85,247,.14))!important;
+}
+.grid.ov-kpi-8 .pink .sci,.grid.ov-kpi-8 .pink .si{
+  background:linear-gradient(135deg,#d946ef,#9333ea)!important;
+  color:#fff!important;
+  box-shadow:0 6px 14px rgba(192,38,211,.35)!important;
+}
+@media(max-width:1220px) and (min-width:761px){
+  .grid.ov-kpi-8{gap:6px!important}
+  .grid.ov-kpi-8 > *{padding:7px 7px!important;gap:6px!important}
+  .grid.ov-kpi-8 .sci,.grid.ov-kpi-8 .si,.grid.ov-kpi-8 [class*="ic"]{width:28px!important;height:28px!important;min-width:28px!important;flex:0 0 28px!important}
+  .grid.ov-kpi-8 .scv,.grid.ov-kpi-8 b,.grid.ov-kpi-8 strong{font-size:14.5px!important}
+  .grid.ov-kpi-8 .scl,.grid.ov-kpi-8 small,.grid.ov-kpi-8 .mut,.grid.ov-kpi-8 span:not(.blink){font-size:10px!important}
+}
+@media(max-width:760px){
+  .grid.ov-kpi-8{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+}
 </style>
 </body></html>
