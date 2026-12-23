@@ -3775,6 +3775,7 @@ const RTY=[
  {k:'ctc',n:'Cắt chỉ',s:'Cắt chỉ vết mổ',c:'#db2777',i:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>'},
  {k:'mo',n:'Lên lịch mổ',s:'Đề xuất ca mổ',c:'#e11d48',i:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/>'},
  {k:'hc',n:'Hội chẩn',s:'Mời chuyên khoa',c:'#4f46e5',i:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'},
+ {k:'tm',n:'Truyền máu',s:'Phiếu dự trù & xuất Word',c:'#dc2626',i:'<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>'},
  {k:'kh',n:'Y lệnh khác',s:'Nhập tay',c:'#64748b',i:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'}];
 const RTM=Object.fromEntries(RTY.map(t=>[t.k,t]));
 RETD.rorders={n:'Y lệnh đi buồng',def:{n:3,u:'m'},minMs:864e5,units:['d','m'],pre:'Tự xóa y lệnh đi buồng cũ hơn',post:'',desc:'Y lệnh bác sĩ ra khi đi buồng và dấu “đã khám” mỗi ngày.'};
@@ -3787,7 +3788,7 @@ const RDF={
  hc:{g:[['Chuyên khoa mời hội chẩn',['Tim mạch','Nội tiết','Hô hấp','Gây mê hồi sức','Thận - tiết niệu','Tiêu hóa','Nội tổng hợp','Ung bướu']]],o:['Thường','Khẩn'],tl:'Mức độ',txt:'Nội dung hội chẩn'},
  kh:{tl:'',txt:'Nội dung y lệnh (bắt buộc)'}};
 const rdI={chk:'<path d="M20 6 9 17l-5-5"/>',tel:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',usr:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',l:'<path d="m15 18-6-6 6-6"/>',r:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',rx:'<path d="M6 3v6a6 6 0 0 0 12 0V3"/><path d="M12 15v3a3 3 0 0 0 6 0v-1"/><circle cx="18" cy="15" r="2"/>',pr:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',al:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',tr:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'};
-const rdO=()=>live('rorders').filter(x=>x.kind!=='seen');
+const rdO=()=>live('rorders').filter(x=>{if(x.kind==='seen')return false;if(x.kind==='tm'){const p=D.patients.find(z=>z.id===x.pid);if(!p||isDc(p))return false}return true});
 const rdPend=()=>can('rdv')?rdO().filter(x=>x.st==='new'&&x.date<=TODAY).length:0;
 const rdSeenDoc=pid=>D.rorders.find(x=>x.id==='seen-'+pid+'-'+TODAY&&!x.deleted&&!x.gone);
 const rdOrdersOf=pid=>rdO().filter(x=>x.pid===pid&&(x.date>=TODAY||x.st==='new')).sort((a,b)=>(a.at||0)-(b.at||0));
@@ -3849,11 +3850,12 @@ function rdInfo(p){const po=rdPost(p),T=rdOrdersOf(p.id),e=dcd(p),al=alList(p),c
  <div class="rdgrid">${cell('Bệnh nhân',esc(p.name),esc(p.age)+' tuổi · '+esc(p.sex),'',1)}${cell('Giường',esc(p.bed||'—'),esc(p.room))}${cell('Ngày vào viện',bnDF(p.admitDate),p.code?'Mã BA '+esc(p.code):'')}${cell('Điều trị','Ngày thứ '+days(p),'','hi')}${cell('Phẫu thuật',po.label,esc(po.sub),po.cls)}${cell('Chẩn đoán',esc(p.dx||'Chưa ghi chẩn đoán'),'','',1)}${cell('Bác sĩ điều trị',esc(p.doctor||'—'),'')}${cell('Điều dưỡng',esc(p.nurse||'—'),'')}${e?cell('Ra viện',bnDF(e),e<=TODAY?'Đã ra viện':e===TOM?'Dự kiến ngày mai':'Dự kiến','rv',1):''}</div>
  <div class="rdh"><b>Y lệnh còn hiệu lực</b><span>${T.length}</span></div>${T.length?T.map(o=>rdOrderRow(o,1)).join(''):(can('rd')?'<div class="rdempty">Chưa có y lệnh. Bấm nút Y LỆNH bên dưới để ra y lệnh cho bệnh nhân này.</div>':'<div class="rdempty">Chưa có y lệnh.</div>')}`}
 function rdOrderRow(o,inSheet){const t=RTM[o.kind]||RTM.kh,done=o.st==='done',txt=[o.det,o.note].filter(Boolean).join(' · ');
- return `<div class="rdor ${done?'done':''}" style="--tc:${t.c}"><span class="rdti sm">${svi(t.i,16)}</span><div class="rdot"><b>${t.n}</b>${txt?`<span>${esc(txt)}</span>`:''}<small>${esc(o.by||'')} · ${rdTm(o.at)}${o.date>TODAY?' · cho ngày mai':o.due==='Sáng mai'?' · sáng mai':''}</small></div>${done?'<span class="tag ok">Đã làm</span>':'<span class="tag w">Chờ</span>'}${inSheet&&!done&&can('rd')&&(o.by===me||role==='admin'||role==='head')?`<button type="button" class="rdx" onclick="rdCancel('${o.id}')" aria-label="Hủy y lệnh" title="Hủy y lệnh">${svi(rdI.x,16)}</button>`:''}</div>`}
+ return `<div class="rdor ${done?'done':''}" style="--tc:${t.c}"><span class="rdti sm">${svi(t.i,16)}</span><div class="rdot"><b>${t.n}</b>${txt?`<span>${esc(txt)}</span>`:''}<small>${esc(o.by||'')} · ${rdTm(o.at)}${o.date>TODAY?' · cho ngày mai':o.due==='Sáng mai'?' · sáng mai':''}</small></div>${done?'<span class="tag ok">Đã làm</span>':'<span class="tag w">Chờ</span>'}${o.kind==='tm'?`<button type="button" class="tm-row-btn" onclick="event.stopPropagation();tmOpenById('${o.id}')" title="Mở phiếu dự trù máu / Xuất Word">In / Word</button>`:''}${inSheet&&!done&&can('rd')&&(o.by===me||role==='admin'||role==='head')?`<button type="button" class="rdx" onclick="rdCancel('${o.id}')" aria-label="Hủy y lệnh" title="Hủy y lệnh">${svi(rdI.x,16)}</button>`:''}</div>`}
 function rdPick(){if(!can('rd'))return;RD.pane='pick';rdDraw(true)}
 function rdKind(k){const p=D.patients.find(x=>x.id===RD.pid);if(!p)return;
  if(k==='dc'){if(!can('rv'))return alert('Bạn chưa được cấp quyền cập nhật ra viện.');window.rdCtx={pid:p.id,t:Date.now()};rdClose();go('rv');dcForm(p.id);return}
  if(k==='mo'){if(!can('suw'))return alert('Bạn chưa được cấp quyền đề xuất ca mổ.');window.rdCtx={pid:p.id,t:Date.now()};rdClose();go('su');suForm();setTimeout(()=>{const f=$('#f');if(f&&f.pid){f.pid.value=p.id;f.pid.dispatchEvent(new Event('change'))}},60);return}
+ if(k==='tm'){if(!can('rd'))return alert('Chỉ bác sĩ mới được ra y lệnh truyền máu.');tmForm(p.id);return}
  RD.kind=k;RD.pane='form';rdDraw(true)}
 const rdCtxOk=pid=>window.rdCtx&&rdCtx.pid===pid&&Date.now()-rdCtx.t<30*6e4;
 function rdAdd(p,o){return put('rorders',{kind:o.kind,pid:p.id,pn:p.name,age:p.age,bed:p.bed,room:p.room,det:o.det||'',note:o.note||'',due:o.due||'Hôm nay',date:o.due==='Sáng mai'?TOM:TODAY,by:me,doctor:p.doctor||'',at:Date.now(),st:'new'},'Y lệnh đi buồng: '+(RTM[o.kind]||RTM.kh).n+' · '+p.name)}
@@ -3864,11 +3866,11 @@ async function rdSave(ev){ev.preventDefault();if(!can('rd'))return alert('Chỉ 
  const det=[...c,...o].join(k==='ct'?', ':' · ');await rdAdd(p,{kind:k,det,note,due});RD.pane='info';rdDraw(true);rdToast('Đã ghi y lệnh: '+RTM[k].n)}
 function rdCancel(id){const o=D.rorders.find(x=>x.id===id);if(!o)return;ask('Hủy y lệnh “'+(RTM[o.kind]||RTM.kh).n+'” của '+o.pn+'?',{ok:'Hủy y lệnh',danger:true}).then(y=>{if(y){upd('rorders',id,{deleted:true},'Hủy y lệnh đi buồng');o.deleted=true;rdDraw(false)}})}
 function rdProfile(){const id=RD.pid;rdClose();editP(id)}
-function rdDone(id,undo){if(!can('rdv'))return;upd('rorders',id,undo?{st:'new',dby:'',dat:0}:{st:'done',dby:me,dat:Date.now()},undo?'Bỏ đánh dấu thực hiện y lệnh':'Thực hiện y lệnh đi buồng')}
+function rdDone(id,undo){if(!can('rdv'))return;const o=D.rorders.find(x=>x.id===id);if(!undo&&o&&o.kind==='tm'){upd('rorders',id,{deleted:true,st:'done',dby:me,dat:Date.now()},'Thực hiện & tự xóa y lệnh truyền máu');rdToast('Đã thực hiện và tự xóa y lệnh truyền máu');return}upd('rorders',id,undo?{st:'new',dby:'',dat:0}:{st:'done',dby:me,dat:Date.now()},undo?'Bỏ đánh dấu thực hiện y lệnh':'Thực hiện y lệnh đi buồng')}
 function rdSumView(){const d=RD.od||TODAY,all=rdO().filter(x=>x.date===d),L0=all.filter(x=>RD.st==='all'||x.st===RD.st),L=L0.filter(x=>!RD.ty||x.kind===RD.ty);
  const nw=all.filter(x=>x.st==='new').length,dn=all.length-nw,ri=r=>Object.keys(ROOMS).indexOf(r),bd=o=>+o.bed||9999,srt=(a,b)=>ri(a.room)-ri(b.room)||bd(a)-bd(b)||(a.at||0)-(b.at||0);
  let groups;if(RD.grp==='ty'){groups=RTY.map(t=>({g:t.n,c:t.c,a:L.filter(x=>x.kind===t.k).sort(srt)})).filter(x=>x.a.length)}else if(RD.grp==='doc'){const m=new Map();L.slice().sort(srt).forEach(o=>{const g=o.by||'—';if(!m.has(g))m.set(g,[]);m.get(g).push(o)});groups=[...m].map(([g,a])=>({g,a}))}else{const m=new Map();L.slice().sort(srt).forEach(o=>{const g=o.room||'—';if(!m.has(g))m.set(g,[]);m.get(g).push(o)});groups=[...m].map(([g,a])=>({g,a}))}
- const row=o=>{const t=RTM[o.kind]||RTM.kh,done=o.st==='done',txt=[o.det,o.note].filter(Boolean).join(' · ');return `<div class="rdr ${done?'done':''}" style="--tc:${t.c}"><div class="rdrb"><div class="rdbed s">${esc(o.bed||'—')}</div></div><div class="rdrm"><div class="rdrn">${esc(o.pn)} <small>${esc(o.age||'')} tuổi</small></div><div class="rdry"><span class="rdty">${svi(t.i,14)}${t.n}</span>${txt?`<span class="rdtx">${esc(txt)}</span>`:''}</div><div class="rdrs">${esc(o.by||'—')} · ${rdTm(o.at)}${o.due==='Sáng mai'?' · cho sáng mai':''}</div></div><div class="rdra">${done?`<span class="tag ok">Đã thực hiện</span><small>${esc(o.dby||'')} · ${rdTm(o.dat)}</small>${can('rdv')?`<button type="button" class="l" onclick="rdDone('${o.id}',1)">Bỏ đánh dấu</button>`:''}`:can('rdv')?`<button type="button" class="rdgo" onclick="rdDone('${o.id}')">${svi(rdI.chk,20)}<span>Đã thực hiện</span></button>`:'<span class="tag w">Chờ thực hiện</span>'}</div></div>`};
+ const row=o=>{const t=RTM[o.kind]||RTM.kh,done=o.st==='done',txt=[o.det,o.note].filter(Boolean).join(' · ');return `<div class="rdr ${done?'done':''}" style="--tc:${t.c}"><div class="rdrb"><div class="rdbed s">${esc(o.bed||'—')}</div></div><div class="rdrm"><div class="rdrn">${esc(o.pn)} <small>${esc(o.age||'')} tuổi</small></div><div class="rdry"><span class="rdty">${svi(t.i,14)}${t.n}</span>${txt?`<span class="rdtx">${esc(txt)}</span>`:''}</div><div class="rdrs">${esc(o.by||'—')} · ${rdTm(o.at)}${o.due==='Sáng mai'?' · cho sáng mai':''}</div></div><div class="rdra">${o.kind==='tm'?`<button type="button" class="tm-row-btn" onclick="tmOpenById('${o.id}')">${svi(rdI.pr,14)} In / Word</button>`:''}${done?`<span class="tag ok">Đã thực hiện</span><small>${esc(o.dby||'')} · ${rdTm(o.dat)}</small>${can('rdv')?`<button type="button" class="l" onclick="rdDone('${o.id}',1)">Bỏ đánh dấu</button>`:''}`:can('rdv')?`<button type="button" class="rdgo" onclick="rdDone('${o.id}')">${svi(rdI.chk,20)}<span>Đã thực hiện</span></button>`:'<span class="tag w">Chờ thực hiện</span>'}</div></div>`};
  const tyc=RTY.map(t=>[t,all.filter(x=>x.kind===t.k&&x.st==='new').length]).filter(x=>x[1]);
  const seg=(k,l,cur,fn,ex='')=>`<button type="button" class="${cur===k?'on':''}" onclick="${fn}='${k}';${ex}render()">${l}</button>`;
  return `<div class="rdctl card"><div class="rdrow"><span class="rdlb">Ngày</span><div class="rdchips"><button type="button" class="rdc2" onclick="RD.od=addD(RD.od,-1);render()" aria-label="Ngày trước">${svi(rdI.l,16)}</button><button type="button" class="rdc2 ${d===TODAY?'on':''}" onclick="RD.od='${TODAY}';render()">Hôm nay</button><button type="button" class="rdc2 ${d===TOM?'on':''}" onclick="RD.od='${TOM}';render()">Ngày mai</button><input type="date" value="${d}" class="rdsel" onchange="if(this.value){RD.od=this.value;render()}"><button type="button" class="rdc2" onclick="RD.od=addD(RD.od,1);render()" aria-label="Ngày sau">${svi(rdI.r,16)}</button></div></div>
@@ -4806,7 +4808,7 @@ function pqDrawOrd(){
  const RTY_Q=RTY.filter(t=>t.k!=='dc'&&t.k!=='mo');
  const t=RTM[PQ.kind]||RTY_Q[0],c=RDF[t.k]||{};
  const chips=(nm,L,type)=>`<div class="rdchg" style="margin-top:6px">${L.map(v=>`<label class="rdk"><input type="${type}" name="${nm}" value="${esc(v)}"><span>${esc(v)}</span></label>`).join('')}</div>`;
- box.innerHTML=`<div class="pq-rty">${RTY_Q.map(x=>`<button type="button" class="pq-rt ${PQ.kind===x.k?'on':''}" style="--tc:${x.c}" onclick="PQ.kind='${x.k}';pqDrawOrd()">${svi(x.i,16)}<span>${x.n}</span></button>`).join('')}</div>
+ box.innerHTML=`<div class="pq-rty">${RTY_Q.map(x=>`<button type="button" class="pq-rt ${PQ.kind===x.k?'on':''}" style="--tc:${x.c}" onclick="if('${x.k}'==='tm'){tmForm(PQ.pid)}else{PQ.kind='${x.k}';pqDrawOrd()}">${svi(x.i,16)}<span>${x.n}</span></button>`).join('')}</div>
  <form id="pq_of" style="margin-top:10px">
   ${(c.g||[]).map(g=>`<div class="rdfl">${esc(g[0])}</div>${chips('c',g[1],'checkbox')}`).join('')}
   ${c.o?`<div class="rdfl">${esc(c.tl||'Chi tiết')}</div>${chips('o',c.o,'radio')}`:''}
@@ -9215,4 +9217,438 @@ function showLoginTransition(acc){
   .tka-big{font-size:22px}
 }
 </style>
+<style id="tm-blood-css">
+.tm-modal{width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;padding:0!important;overflow:hidden}
+.tm-hd{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;flex-shrink:0}
+.tm-hd-ic{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tm-hd h2{margin:0!important;font-size:16px!important;color:#fff!important;line-height:1.25}
+.tm-hd small{display:block;font-size:12px;opacity:.9;margin-top:2px}
+.tm-hd .tm-x{margin-left:auto;width:32px;height:32px;border-radius:8px;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+.tm-hd .tm-x:hover{background:rgba(255,255,255,.28)}
+.tm-body{padding:14px 16px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+.tm-sec{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:11px 12px}
+.tm-sec-t{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.tm-sec-t::before{content:"";width:6px;height:6px;border-radius:50%;background:#dc2626;flex-shrink:0}
+.tm-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 10px}
+.tm-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tm-f.c1{grid-column:span 1}.tm-f.c2{grid-column:span 2}.tm-f.c3{grid-column:span 3}.tm-f.c4{grid-column:span 4}.tm-f.c6{grid-column:span 6}
+.tm-f label{font-size:11.5px;font-weight:650;color:var(--mut);margin:0}
+.tm-f input,.tm-f select{height:36px;padding:0 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font-size:13.5px;font-family:inherit;width:100%;box-sizing:border-box}
+.tm-f input:focus,.tm-f select:focus{outline:none;border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.14)}
+.tm-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.tm-chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:650;cursor:pointer;transition:.15s}
+.tm-chip:hover{border-color:#dc2626;color:#dc2626}
+.tm-chip.on{background:#dc2626;border-color:#dc2626;color:#fff}
+.tm-prod-row{display:grid;grid-template-columns:22px minmax(0,1.6fr) minmax(0,1fr) auto;gap:7px;align-items:center;margin-bottom:7px}
+.tm-prod-row:last-child{margin-bottom:0}
+.tm-prod-no{font-size:12px;font-weight:800;color:var(--mut);text-align:center}
+.tm-qbtns{display:flex;gap:4px}
+.tm-qbtn{height:32px;padding:0 8px;border-radius:7px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tm-qbtn:hover,.tm-qbtn.on{border-color:#dc2626;background:rgba(220,38,38,.09);color:#dc2626}
+.tm-dt-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.tm-note{font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fcd34d;border-radius:9px;padding:8px 10px;line-height:1.4}
+body.dark .tm-note{background:rgba(217,119,6,.14);border-color:rgba(245,158,11,.35);color:#fcd34d}
+.tm-ft{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 16px;background:var(--card);border-top:1px solid var(--bd);flex-shrink:0}
+.tm-ft .b.tm-pri{background:#dc2626;border-color:#dc2626;color:#fff}
+.tm-ft .b.tm-pri:hover{background:#b91c1c;border-color:#b91c1c}
+.tm-row-btn{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:7px;border:1px solid rgba(220,38,38,.4);background:rgba(220,38,38,.08);color:#dc2626;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.tm-row-btn:hover{background:#dc2626;color:#fff;border-color:#dc2626}
+body.dark .tm-row-btn{background:rgba(220,38,38,.18);color:#fca5a5;border-color:rgba(248,113,113,.45)}
+.tm-pv-wrap{overflow:auto;background:#e5e7eb;padding:12px;border-radius:10px;max-height:70vh}
+body.dark .tm-pv-wrap{background:#111827}
+.tm-pv-sheet{background:#fff;color:#000;width:100%;min-width:860px;box-shadow:0 4px 20px rgba(0,0,0,.18);padding:14px 16px;box-sizing:border-box}
+@media(max-width:640px){
+ .tm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tm-f.c3,.tm-f.c4,.tm-f.c6{grid-column:span 2}
+ .tm-f.c1,.tm-f.c2{grid-column:span 1}
+ .tm-prod-row{grid-template-columns:18px 1fr;gap:6px}
+ .tm-prod-row .tm-qbtns{grid-column:2}
+ .tm-dt-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tm-ft{justify-content:flex-end}
+}
+</style>
+<script id="tm-blood-js">
+const TM_PRODS=[
+ 'Hồng cầu khối',
+ 'Huyết tương tươi đông lạnh',
+ 'Tiểu cầu máu',
+ 'Huyết tương giàu tiểu cầu'
+];
+const TM_QTY_PRESETS=['250ml','350ml','500ml'];
+const TM_ABO=['A','B','AB','O','Chưa xác định'];
+const TM_RH=['Rh(+)','Rh(-)','Chưa xác định'];
+
+function tmDefaultHead(){
+ try{
+  const accs=(typeof FB!=='undefined'&&Array.isArray(FB.dirAccs)&&FB.dirAccs.length)?FB.dirAccs:(Array.isArray(D.accs)?D.accs:[]);
+  const h=accs.find(a=>a&&a.role==='head'&&!a.deleted);
+  return h?(h.name||h.id||''):'';
+ }catch(e){return '';}
+}
+
+function tmNowParts(){
+ const now=new Date();
+ const p=n=>String(n).padStart(2,'0');
+ return{hh:p(now.getHours()),mi:p(now.getMinutes()),dd:p(now.getDate()),mo:p(now.getMonth()+1),yyyy:String(now.getFullYear())};
+}
+
+function tmSummaryText(td){
+ if(!td)return '';
+ const prods=(td.items||[]).filter(x=>x&&x.prod).map(x=>x.prod+(x.qty?' ('+x.qty+')':'')).join(', ');
+ const blood=[td.abo?'ABO: '+td.abo:'',td.rh||''].filter(Boolean).join(' · ');
+ return [blood,prods].filter(Boolean).join(' · ');
+}
+
+function tmOpenById(oid){
+ const o=D.rorders.find(x=>x.id===oid&&!x.deleted);
+ if(!o)return alert('Y lệnh truyền máu này đã được thực hiện hoặc đã bị xóa.');
+ tmForm(o.pid,o.id);
+}
+
+function tmForm(pid,oid){
+ const existing=oid?D.rorders.find(x=>x.id===oid&&!x.deleted):null;
+ const p=D.patients.find(x=>x.id===pid);
+ if(!p&&!existing)return alert('Không tìm thấy thông tin bệnh nhân.');
+ const td=(existing&&existing.tmData)?JSON.parse(JSON.stringify(existing.tmData)):null;
+ const nw=tmNowParts();
+ const d=td||{
+  pid:p.id,
+  name:p.name||'',
+  age:p.age!=null?String(p.age):'',
+  sex:p.sex||'',
+  dx:p.dx||'',
+  dept:'Khoa Ngoại Tổng hợp 02',
+  bed:p.bed!=null?String(p.bed):'',
+  abo:'',
+  rh:'Rh(+)',
+  times:'0',
+  abnormal:'',
+  items:[
+   {prod:'Hồng cầu khối',qty:'250ml'},
+   {prod:'',qty:''},
+   {prod:'',qty:''}
+  ],
+  hh:nw.hh,
+  mi:nw.mi,
+  dd:nw.dd,
+  mo:nw.mo,
+  yyyy:nw.yyyy,
+  headName:tmDefaultHead(),
+  doctorName:(p.doctor||me||'')
+ };
+ while((d.items||[]).length<3)d.items.push({prod:'',qty:''});
+ const canEdit=can('rd')||role==='admin'||role==='head';
+ const prodOpts=sel=>`<option value="">-- Không chọn --</option>`+TM_PRODS.map(v=>`<option value="${esc(v)}" ${sel===v?'selected':''}>${esc(v)}</option>`).join('');
+ modal(`<div class="tm-modal bx" role="dialog" aria-modal="true">
+  <div class="tm-hd">
+   <span class="tm-hd-ic">${svi('<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',20)}</span>
+   <div><h2>Y lệnh Truyền máu · Phiếu dự trù máu</h2><small>${esc(d.name||'')} ${d.bed?'· Giường '+esc(d.bed):''} · Xuất chuẩn mẫu A4 ngang (2 liên giống nhau)</small></div>
+   <button type="button" class="tm-x" onclick="closeM()" aria-label="Đóng">×</button>
+  </div>
+  <form id="tm_form" class="tm-body" onsubmit="return false">
+   <div class="tm-sec">
+    <div class="tm-sec-t">1. Thông tin hành chính & chẩn đoán (tự động lấy từ hồ sơ)</div>
+    <div class="tm-grid">
+     <div class="tm-f c4"><label>Họ tên người bệnh</label><input name="name" value="${esc(d.name)}" required></div>
+     <div class="tm-f c1"><label>Tuổi</label><input name="age" value="${esc(d.age)}"></div>
+     <div class="tm-f c1"><label>Giới</label><select name="sex"><option value="Nam" ${d.sex==='Nam'?'selected':''}>Nam</option><option value="Nữ" ${d.sex==='Nữ'?'selected':''}>Nữ</option><option value="" ${!d.sex?'selected':''}>--</option></select></div>
+     <div class="tm-f c6"><label>Chẩn đoán</label><input name="dx" value="${esc(d.dx)}" placeholder="Nhập chẩn đoán lâm sàng"></div>
+     <div class="tm-f c4"><label>Khoa phòng</label><input name="dept" value="${esc(d.dept)}"></div>
+     <div class="tm-f c2"><label>Số giường</label><input name="bed" value="${esc(d.bed)}"></div>
+    </div>
+   </div>
+
+   <div class="tm-sec">
+    <div class="tm-sec-t">2. Nhóm máu & lưu ý lâm sàng</div>
+    <div class="tm-grid">
+     <div class="tm-f c3">
+      <label>Nhóm máu ABO</label>
+      <input name="abo" value="${esc(d.abo)}" placeholder="Chọn nhanh bên dưới hoặc nhập">
+      <div class="tm-chips" data-target="abo">${TM_ABO.map(v=>`<button type="button" class="tm-chip ${d.abo===v?'on':''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
+     </div>
+     <div class="tm-f c2">
+      <label>Nhóm máu Rh</label>
+      <input name="rh" value="${esc(d.rh)}" placeholder="Rh(+)/Rh(-)">
+      <div class="tm-chips" data-target="rh">${TM_RH.map(v=>`<button type="button" class="tm-chip ${d.rh===v?'on':''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
+     </div>
+     <div class="tm-f c1"><label>Số lần đã truyền</label><input name="times" value="${esc(d.times)}" placeholder="0"></div>
+     <div class="tm-f c6"><label>Lưu ý bất thường (lâm sàng, xét nghiệm)</label><input name="abnormal" value="${esc(d.abnormal)}" placeholder="Để trống nếu không có"></div>
+    </div>
+   </div>
+
+   <div class="tm-sec">
+    <div class="tm-sec-t">3. Loại chế phẩm máu cần truyền & số lượng (tối đa 3 dòng theo mẫu)</div>
+    ${[0,1,2].map(i=>`<div class="tm-prod-row">
+     <span class="tm-prod-no">${i+1}.</span>
+     <select name="prod_${i}" class="tm-sel">${prodOpts((d.items[i]||{}).prod||'')}</select>
+     <input name="qty_${i}" list="tm_qty_list" value="${esc((d.items[i]||{}).qty||'')}" placeholder="VD: 250ml">
+     <div class="tm-qbtns" data-qidx="${i}">${TM_QTY_PRESETS.map(q=>`<button type="button" class="tm-qbtn ${((d.items[i]||{}).qty||'')===q?'on':''}" data-q="${q}">${q}</button>`).join('')}</div>
+    </div>`).join('')}
+    <datalist id="tm_qty_list"><option value="250ml"><option value="350ml"><option value="500ml"></datalist>
+   </div>
+
+   <div class="tm-sec">
+    <div class="tm-sec-t">4. Thời gian dự trù & người ký</div>
+    <div class="tm-dt-row" style="margin-bottom:9px">
+     <div class="tm-f"><label>Giờ</label><input name="hh" value="${esc(d.hh)}" placeholder="HH"></div>
+     <div class="tm-f"><label>Phút</label><input name="mi" value="${esc(d.mi)}" placeholder="MM"></div>
+     <div class="tm-f"><label>Ngày</label><input name="dd" value="${esc(d.dd)}" placeholder="DD"></div>
+     <div class="tm-f"><label>Tháng</label><input name="mo" value="${esc(d.mo)}" placeholder="MM"></div>
+     <div class="tm-f"><label>Năm</label><input name="yyyy" value="${esc(d.yyyy)}" placeholder="2026"></div>
+    </div>
+    <div class="tm-grid">
+     <div class="tm-f c3"><label>Phụ trách khoa phòng điều trị</label><input name="headName" value="${esc(d.headName)}" placeholder="Họ tên trưởng/phụ trách khoa"></div>
+     <div class="tm-f c3"><label>Bác sỹ điều trị</label><input name="doctorName" value="${esc(d.doctorName)}" placeholder="Họ tên bác sĩ điều trị"></div>
+    </div>
+   </div>
+
+   <div class="tm-note">Y lệnh này chỉ cần điền <b>phần trên</b> (hệ thống tự nhân bản giống nhau sang cả 2 cột trái &amp; phải của phiếu Word; phần dưới để trống cho Khoa cung cấp máu và Điều dưỡng ký nhận). <b>Y lệnh truyền máu sẽ tự động xóa sau khi điều dưỡng tích “Đã thực hiện” hoặc sau khi bệnh nhân ra viện.</b></div>
+  </form>
+  <div class="tm-ft">
+   <button type="button" class="b" onclick="closeM()">Đóng</button>
+   <span class="sp"></span>
+   <button type="button" class="b" id="tm_btn_pv">Xem trước &amp; In</button>
+   <button type="button" class="b" id="tm_btn_doc">Xuất Word (.docx)</button>
+   ${canEdit?`<button type="button" class="b tm-pri" id="tm_btn_save">${existing?'Cập nhật y lệnh':'Lưu y lệnh'}</button>`:''}
+  </div>
+ </div>`);
+
+ const f=$('#tm_form');
+ const readData=()=>({
+  pid:d.pid,
+  name:f.name.value.trim(),
+  age:f.age.value.trim(),
+  sex:f.sex.value,
+  dx:f.dx.value.trim(),
+  dept:f.dept.value.trim(),
+  bed:f.bed.value.trim(),
+  abo:f.abo.value.trim(),
+  rh:f.rh.value.trim(),
+  times:f.times.value.trim(),
+  abnormal:f.abnormal.value.trim(),
+  items:[0,1,2].map(i=>({prod:f['prod_'+i].value,qty:f['qty_'+i].value.trim()})),
+  hh:f.hh.value.trim(),
+  mi:f.mi.value.trim(),
+  dd:f.dd.value.trim(),
+  mo:f.mo.value.trim(),
+  yyyy:f.yyyy.value.trim(),
+  headName:f.headName.value.trim(),
+  doctorName:f.doctorName.value.trim()
+ });
+ const validate=td=>{
+  if(!td.name){alert('Vui lòng nhập họ tên người bệnh.');return false;}
+  if(!td.items.some(x=>x.prod)){alert('Vui lòng chọn ít nhất 1 loại chế phẩm máu cần truyền.');return false;}
+  return true;
+ };
+
+ f.querySelectorAll('.tm-chips').forEach(grp=>{
+  const target=grp.dataset.target;
+  grp.addEventListener('click',ev=>{
+   const b=ev.target.closest('.tm-chip');if(!b)return;
+   f[target].value=b.dataset.v;
+   grp.querySelectorAll('.tm-chip').forEach(x=>x.classList.toggle('on',x===b));
+  });
+  f[target].addEventListener('input',()=>{
+   const v=f[target].value.trim();
+   grp.querySelectorAll('.tm-chip').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  });
+ });
+ f.querySelectorAll('.tm-qbtns').forEach(grp=>{
+  const idx=grp.dataset.qidx;
+  grp.addEventListener('click',ev=>{
+   const b=ev.target.closest('.tm-qbtn');if(!b)return;
+   f['qty_'+idx].value=b.dataset.q;
+   grp.querySelectorAll('.tm-qbtn').forEach(x=>x.classList.toggle('on',x===b));
+  });
+  f['qty_'+idx].addEventListener('input',()=>{
+   const v=f['qty_'+idx].value.trim();
+   grp.querySelectorAll('.tm-qbtn').forEach(x=>x.classList.toggle('on',x.dataset.q===v));
+  });
+ });
+
+ $('#tm_btn_pv').onclick=()=>{const td=readData();if(!validate(td))return;tmPreview(td,existing?existing.id:'');};
+ $('#tm_btn_doc').onclick=()=>{const td=readData();if(!validate(td))return;tmWordDownload(td);};
+ const sb=$('#tm_btn_save');
+ if(sb)sb.onclick=async()=>{
+  const td=readData();if(!validate(td))return;
+  const det=tmSummaryText(td);
+  const note=td.abnormal?('Lưu ý: '+td.abnormal):'';
+  if(existing){
+   await upd('rorders',existing.id,{det,note,tmData:td,pn:td.name,age:td.age,bed:td.bed},'Cập nhật y lệnh truyền máu · '+td.name);
+   toast('Đã cập nhật y lệnh truyền máu: '+td.name);
+  }else{
+   const pt=D.patients.find(x=>x.id===td.pid)||{id:td.pid,name:td.name,age:td.age,bed:td.bed,room:'',doctor:td.doctorName};
+   await put('rorders',{kind:'tm',pid:pt.id,pn:td.name,age:td.age,bed:td.bed,room:pt.room||'',det,note,due:'Hôm nay',date:TODAY,by:me,doctor:td.doctorName||pt.doctor||'',at:Date.now(),st:'new',tmData:td,name:td.name+' · Truyền máu'},'Y lệnh truyền máu · '+td.name);
+   toast('Đã lưu y lệnh truyền máu: '+td.name);
+  }
+  closeM();
+  if(RD.open){RD.pane='info';rdDraw(false);}
+  else if(typeof render==='function')render();
+ };
+}
+
+function tmDots(val,len){
+ const s=String(val||'').trim();
+ if(s)return esc(s);
+ return '.'.repeat(len||20);
+}
+
+function tmColHtml(td,subtitle){
+ const timeStr=`Hồi: ${td.hh?esc(td.hh):'......'} giờ ${td.mi?esc(td.mi):'......'} ngày ${td.dd?esc(td.dd):'.....'} tháng ${td.mo?esc(td.mo):'....'} năm ${td.yyyy?esc(td.yyyy):'202...'}`;
+ const it=td.items||[{},{},{}];
+ const row=(i,label)=>{
+  const x=it[i]||{};
+  const prod=x.prod?`<b>${esc(x.prod)}</b>`:'.'.repeat(30);
+  const qty=x.qty?`<b>${esc(x.qty)}</b>`:'.'.repeat(16);
+  return `<div style="display:flex;justify-content:space-between;gap:8px;margin:2px 0;font-size:12.5px"><span>${label}${prod}</span><span style="white-space:nowrap">Số lượng: ${qty}</span></div>`;
+ };
+ return `<div style="width:50%;padding:0 7px;box-sizing:border-box;font-family:'Times New Roman',serif;color:#000;line-height:1.45">
+  <div style="text-align:left;padding-left:8px;font-size:12px;line-height:1.3">
+   <div>SỞ Y TẾ NGHỆ AN</div>
+   <div><b style="border-bottom:1px solid #000;padding-bottom:1px">BỆNH VIỆN ĐK TP VINH</b></div>
+  </div>
+  <div style="text-align:center;font-weight:700;font-size:12.5px;margin:10px 0 12px;line-height:1.35">PHIẾU DỰ TRÙ VÀ CUNG CẤP MÁU CHO CÁC CƠ SỞ<br>KHÁM BỆNH, CHỮA BỆNH</div>
+  <div style="font-size:12px;margin-bottom:3px">${esc(subtitle)}</div>
+  <table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:12.5px">
+   <tr><td style="border:1px solid #000;padding:8px 8px 12px;vertical-align:top">
+    <div style="display:flex;justify-content:space-between;gap:6px;margin:2px 0"><span>Họ tên người bệnh: <b>${tmDots(td.name,26)}</b></span><span>Tuổi: <b>${tmDots(td.age,6)}</b></span><span>Giới: <b>${tmDots(td.sex,5)}</b></span></div>
+    <div style="margin:2px 0">Chẩn đoán: ${td.dx?esc(td.dx):'.'.repeat(48)}</div>
+    <div style="display:flex;justify-content:space-between;gap:6px;margin:2px 0"><span>Khoa phòng: ${tmDots(td.dept,22)}</span><span>Số giường: <b>${tmDots(td.bed,12)}</b></span></div>
+    <div style="display:flex;justify-content:space-between;gap:6px;margin:2px 0"><span>Nhóm máu ABO: <b>${tmDots(td.abo,8)}</b></span><span>Nhóm máu Rh: <b>${tmDots(td.rh,7)}</b></span><span>Số lần đã truyền: <b>${tmDots(td.times,5)}</b></span></div>
+    <div style="margin:2px 0">Lưu ý bất thường (lâm sàng, xét nghiệm): ${td.abnormal?esc(td.abnormal):'.'.repeat(24)}</div>
+    ${row(0,'Loại chế phẩm máu cần truyền: ')}
+    ${row(1,'<span style="display:inline-block;width:162px"></span>')}
+    ${row(2,'<span style="display:inline-block;width:162px"></span>')}
+    <div style="text-align:center;margin:7px 0 8px">${timeStr}</div>
+    <div style="display:flex;justify-content:space-between;text-align:center;font-size:12px">
+     <div style="width:48%">Phụ trách khoa phòng điều trị<br><i>(Họ tên và chữ ký)</i><div style="height:40px"></div><b>${esc(td.headName||'')}</b></div>
+     <div style="width:48%">Bác sỹ điều trị<br><i>(Họ tên và chữ ký)</i><div style="height:40px"></div><b>${esc(td.doctorName||'')}</b></div>
+    </div>
+   </td></tr>
+   <tr><td style="border:1px solid #000;padding:8px 8px 12px;vertical-align:top">
+    <div style="display:flex;justify-content:space-between;gap:6px;margin:2px 0"><span>Loại chế phẩm máu đã cấp:${'.'.repeat(22)}</span><span>Số lượng:${'.'.repeat(12)}đv</span></div>
+    <div style="margin:2px 0">Bao gồm các đơn vị máu và chế phẩm máu có mã hiệu như sau:</div>
+    <div style="margin:2px 0">1${'.'.repeat(30)}Nhóm máu${'.'.repeat(14)}Thể tích${'.'.repeat(12)}</div>
+    <div style="margin:2px 0">2${'.'.repeat(30)}Nhóm máu${'.'.repeat(14)}Thể tích${'.'.repeat(12)}</div>
+    <div style="margin:2px 0">3${'.'.repeat(30)}Nhóm máu${'.'.repeat(14)}Thể tích${'.'.repeat(12)}</div>
+    <div style="text-align:center;margin:7px 0 8px">Hồi:.........giờ.........ngày.....tháng....năm 202...</div>
+    <div style="display:flex;justify-content:space-between;text-align:center;font-size:12px">
+     <div style="width:48%">Điều dưỡng<br><i>(Họ tên và chữ ký)</i><div style="height:40px"></div></div>
+     <div style="width:48%">Người phát máu<br><i>(Họ tên và chữ ký)</i><div style="height:40px"></div></div>
+    </div>
+   </td></tr>
+  </table>
+ </div>`;
+}
+
+function tmDocHtml(td){
+ return `<div style="display:flex;width:100%;background:#fff;color:#000;box-sizing:border-box">${tmColHtml(td,'PHẦN LƯU TẠI CÁC KHOA LÂM SÀNG')}${tmColHtml(td,'PHẦN LƯU LẠI KHOA CUNG CẤP MÁU')}</div>`;
+}
+
+function tmPreview(td,oid){
+ window._tmLast=td;
+ modal(`<div class="bx" style="width:min(1080px,100%)">
+  <h2 style="margin-bottom:6px">Xem trước Phiếu dự trù máu — ${esc(td.name)}</h2>
+  <div class="mut" style="font-size:12.5px;margin-bottom:10px">Khổ giấy A4 nằm ngang (2 liên giống nhau trên cùng 1 trang). Kiểm tra thông tin trước khi in hoặc tải file Word.</div>
+  <div class="tm-pv-wrap"><div class="tm-pv-sheet">${tmDocHtml(td)}</div></div>
+  <div class="tools" style="margin-top:12px">
+   <button type="button" class="b" id="tm_pv_back">← Sửa lại</button>
+   <span class="sp"></span>
+   <button type="button" class="b" onclick="closeM()">Đóng</button>
+   <button type="button" class="b" id="tm_pv_pr">In ngay</button>
+   <button type="button" class="b p" id="tm_pv_doc">Tải file Word (.docx)</button>
+  </div>
+ </div>`);
+ $('#tm_pv_back').onclick=()=>tmForm(td.pid,oid);
+ $('#tm_pv_pr').onclick=()=>tmPrint(td);
+ $('#tm_pv_doc').onclick=()=>tmWordDownload(td);
+}
+
+function tmPrint(td){
+ let el=$('#pdoc');if(!el){el=document.createElement('div');el.id='pdoc';document.body.append(el);}
+ el.innerHTML=tmDocHtml(td);
+ const o=$('#pst');if(o)o.remove();
+ const st=document.createElement('style');st.id='pst';
+ st.textContent='@page{size:A4 landscape;margin:7mm}@media print{body>*:not(#pdoc){display:none!important}#pdoc{display:block!important}}';
+ document.head.append(st);
+ const done=()=>{st.remove();el.innerHTML='';};
+ window.addEventListener('afterprint',done,{once:true});
+ log('In','Phiếu dự trù máu · '+(td.name||''));
+ try{window.print();}catch(e){done();alert('Trình duyệt không cho in trực tiếp từ trang này.');}
+}
+
+async function tmWordDownload(td){
+ if(!window.JSZip)return alert('Chưa tải được thư viện tạo Word (cần kết nối Internet).');
+ const FONT='Times New Roman';
+ const R=(t,o)=>{o=o||{};return `<w:r><w:rPr><w:rFonts w:ascii="${FONT}" w:hAnsi="${FONT}" w:cs="${FONT}"/>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.u?'<w:u w:val="single"/>':''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr><w:t xml:space="preserve">${dxX(t)}</w:t></w:r>`;};
+ const P=(x,o)=>{o=o||{};const sp=o.sp||[0,40];return `<w:p><w:pPr><w:spacing w:before="${sp[0]}" w:after="${sp[1]}" w:line="260" w:lineRule="auto"/>${o.ind?`<w:ind w:left="${o.ind}"/>`:''}<w:jc w:val="${o.jc||'left'}"/></w:pPr>${x}</w:p>`;};
+ const dot=(v,n)=>String(v||'').trim()?String(v).trim():'.'.repeat(n);
+ const pair=(v,n,b)=>R(dot(v,n),{sz:21,b:!!(b&&String(v||'').trim())});
+ const it=td.items||[{},{},{}];
+ const timeLine=`Hồi: ${td.hh||'......'} giờ ${td.mi||'......'} ngày ${td.dd||'.....'} tháng ${td.mo||'....'} năm ${td.yyyy||'202...'}`;
+ const borderAll='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="6" w:space="0" w:color="000000"/>`).join('')+'</w:tblBorders>';
+ const borderNone='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="none" w:sz="0" w:space="0" w:color="auto"/>`).join('')+'</w:tblBorders>';
+ const mar=(t,l,b,r)=>`<w:tblCellMar><w:top w:w="${t}" w:type="dxa"/><w:left w:w="${l}" w:type="dxa"/><w:bottom w:w="${b}" w:type="dxa"/><w:right w:w="${r}" w:type="dxa"/></w:tblCellMar>`;
+
+ const sigTable=(l1,l2,n1,n2)=>`<w:tbl><w:tblPr><w:tblW w:w="7300" w:type="dxa"/>${borderNone}${mar(0,0,0,0)}</w:tblPr><w:tblGrid><w:gridCol w:w="3650"/><w:gridCol w:w="3650"/></w:tblGrid><w:tr>`+
+  `<w:tc><w:tcPr><w:tcW w:w="3650" w:type="dxa"/></w:tcPr>${P(R(l1,{sz:21}),{jc:'center',sp:[20,0]})}${P(R('(Họ tên và chữ ký)',{i:1,sz:20}),{jc:'center',sp:[0,640]})}${P(R(n1||'',{b:1,sz:21}),{jc:'center',sp:[0,20]})}</w:tc>`+
+  `<w:tc><w:tcPr><w:tcW w:w="3650" w:type="dxa"/></w:tcPr>${P(R(l2,{sz:21}),{jc:'center',sp:[20,0]})}${P(R('(Họ tên và chữ ký)',{i:1,sz:20}),{jc:'center',sp:[0,640]})}${P(R(n2||'',{b:1,sz:21}),{jc:'center',sp:[0,20]})}</w:tc>`+
+  `</w:tr></w:tbl>`;
+
+ const prodLine=(idx,first)=>{
+  const x=it[idx]||{};
+  const label=first?'Loại chế phẩm máu cần truyền: ':'                              ';
+  const pv=String(x.prod||'').trim();
+  const qv=String(x.qty||'').trim();
+  return P(R(label,{sz:21})+R(pv||'.'.repeat(24),{sz:21,b:!!pv})+R('   Số lượng: ',{sz:21})+R(qv||'.'.repeat(14),{sz:21,b:!!qv}),{sp:[0,45]});
+ };
+
+ const makeColumn=(subtitle)=>{
+  const topBox=`<w:tc><w:tcPr><w:tcW w:w="7600" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>`+
+   P(R('Họ tên người bệnh: ',{sz:21})+pair(td.name,26,1)+R('   Tuổi: ',{sz:21})+pair(td.age,6,1)+R('   Giới: ',{sz:21})+pair(td.sex,5,1),{sp:[20,45]})+
+   P(R('Chẩn đoán: ',{sz:21})+pair(td.dx,54,0),{sp:[0,45]})+
+   P(R('Khoa phòng: ',{sz:21})+pair(td.dept,28,0)+R('   Số giường: ',{sz:21})+pair(td.bed,12,1),{sp:[0,45]})+
+   P(R('Nhóm máu ABO: ',{sz:21})+pair(td.abo,8,1)+R('   Nhóm máu Rh: ',{sz:21})+pair(td.rh,7,1)+R('   Số lần đã truyền: ',{sz:21})+pair(td.times,6,1),{sp:[0,45]})+
+   P(R('Lưu ý bất thường (lâm sàng, xét nghiệm): ',{sz:21})+pair(td.abnormal,28,0),{sp:[0,45]})+
+   prodLine(0,true)+
+   prodLine(1,false)+
+   prodLine(2,false)+
+   P(R(timeLine,{sz:21}),{jc:'center',sp:[80,100]})+
+   sigTable('Phụ trách khoa phòng điều trị','Bác sỹ điều trị',td.headName,td.doctorName)+
+   `</w:tc>`;
+
+  const botBox=`<w:tc><w:tcPr><w:tcW w:w="7600" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>`+
+   P(R('Loại chế phẩm máu đã cấp: ',{sz:21})+R('.'.repeat(24),{sz:21})+R('   Số lượng: ',{sz:21})+R('.'.repeat(12)+' đv',{sz:21}),{sp:[20,45]})+
+   P(R('Bao gồm các đơn vị máu và chế phẩm máu có mã hiệu như sau:',{sz:21}),{sp:[0,45]})+
+   P(R('1. '+'.'.repeat(28)+'  Nhóm máu '+'.'.repeat(14)+'  Thể tích '+'.'.repeat(12),{sz:21}),{sp:[0,45]})+
+   P(R('2. '+'.'.repeat(28)+'  Nhóm máu '+'.'.repeat(14)+'  Thể tích '+'.'.repeat(12),{sz:21}),{sp:[0,45]})+
+   P(R('3. '+'.'.repeat(28)+'  Nhóm máu '+'.'.repeat(14)+'  Thể tích '+'.'.repeat(12),{sz:21}),{sp:[0,45]})+
+   P(R('Hồi: ............ giờ ............ ngày ..... tháng .... năm 202...', {sz:21}),{jc:'center',sp:[80,100]})+
+   sigTable('Điều dưỡng','Người phát máu','','')+
+   `</w:tc>`;
+
+  return P(R('SỞ Y TẾ NGHỆ AN',{sz:21}),{ind:280,sp:[0,10]})+
+   P(R('BỆNH VIỆN ĐK TP VINH',{b:1,u:1,sz:21}),{ind:280,sp:[0,120]})+
+   P(R('PHIẾU DỰ TRÙ VÀ CUNG CẤP MÁU CHO CÁC CƠ SỞ',{b:1,sz:21}),{jc:'center',sp:[0,0]})+
+   P(R('KHÁM BỆNH, CHỮA BỆNH',{b:1,sz:21}),{jc:'center',sp:[0,180]})+
+   P(R(subtitle,{sz:21}),{sp:[0,40]})+
+   `<w:tbl><w:tblPr><w:tblW w:w="7600" w:type="dxa"/>${borderAll}<w:tblLayout w:type="fixed"/>${mar(100,130,100,130)}</w:tblPr><w:tblGrid><w:gridCol w:w="7600"/></w:tblGrid><w:tr>${topBox}</w:tr><w:tr>${botBox}</w:tr></w:tbl>`;
+ };
+
+ const outer=`<w:tbl><w:tblPr><w:tblW w:w="15600" w:type="dxa"/>${borderNone}<w:tblLayout w:type="fixed"/>${mar(0,0,0,0)}</w:tblPr>`+
+  `<w:tblGrid><w:gridCol w:w="7650"/><w:gridCol w:w="300"/><w:gridCol w:w="7650"/></w:tblGrid>`+
+  `<w:tr>`+
+  `<w:tc><w:tcPr><w:tcW w:w="7650" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>${makeColumn('PHẦN LƯU TẠI CÁC KHOA LÂM SÀNG')}</w:tc>`+
+  `<w:tc><w:tcPr><w:tcW w:w="300" w:type="dxa"/></w:tcPr>${P('')}</w:tc>`+
+  `<w:tc><w:tcPr><w:tcW w:w="7650" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>${makeColumn('PHẦN LƯU LẠI KHOA CUNG CẤP MÁU')}</w:tc>`+
+  `</w:tr></w:tbl>`;
+
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${outer}<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="520" w:right="580" w:bottom="420" w:left="580"/></w:sectPr></w:body></w:document>`;
+ const z=new JSZip();Object.entries(dxParts(doc)).forEach(([k,v])=>z.file(k,v));
+ const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ const safeName=(td.name||'Benh_Nhan').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_|_$/g,'');
+ await saveBlob('Phieu_Du_Tru_Mau_'+safeName+'.docx',blob);
+ log('Xuất Word','Phiếu dự trù máu · '+(td.name||''));
+}
+</script>
 </body></html>
