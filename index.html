@@ -2668,7 +2668,7 @@ function permForm(id){const a=ACCS().find(x=>x.id===id),u0=urec(id),cur=u0&&u0.p
   await put('users',{...u,perm:pm},'Phân quyền: '+a.name);closeM()}}
 const accOf=(r2,n)=>ACCS().find(a=>a.role===r2&&a.name===n&&!a.off&&a.prov);
 const H7=7*864e5,msgLive=()=>live('msgs').filter(m=>m.at&&retAlive('msgs',m.at));
-function purgeMsgs(){(D.msgs||[]).forEach(m=>{if(m.at&&Date.now()-m.at>=H7&&!purged.has(m.id)){purged.add(m.id);rmDoc('msgs',m.id)}})}
+function purgeMsgs(){(D.msgs||[]).forEach(m=>{const exp=m.delAt?Date.now()>=m.delAt:(m.at&&Date.now()-m.at>=H7);if(exp&&!purged.has(m.id)){purged.add(m.id);rmDoc('msgs',m.id)}})}
 const mineMsg=()=>msgLive().filter(m=>m.fid===curId||m.tid===curId).sort((a,b)=>b.at-a.at);
 const unreadMsg=()=>can('ms')?msgLive().filter(m=>m.tid===curId&&!m.ack).length:0;
 async function notifyHo(h){const r2=h.kind==='yl'?'nurse':'doctor',f=accOf(r2,h.from),t=accOf(r2,h.to);if(!t)return;const title=(h.kind==='yl'?'Bàn giao y lệnh: ':'Bàn giao bệnh nhân: ')+h.name;
@@ -3857,8 +3857,8 @@ function rdCard(p){const po=rdPost(p),seen=!!rdSeenDoc(p.id),T=rdOrdersOf(p.id),
 function rdView(){if(!can('rd')&&!can('rdv'))return '<div class="card empty">Bạn chưa được cấp quyền xem mục Đi buồng.</div>';
  if(!RD.init){RD.init=1;RD.od=TODAY;if(role==='doctor'&&DOCS.includes(me))RD.doc='me'}
  if(!RD.od)RD.od=TODAY;const canBoth=can('rd')||can('rdv');if(!RD.tab||(RD.tab==='list'&&!canBoth)||(RD.tab==='sum'&&!canBoth))RD.tab=can('rd')?'list':'sum';
- const pendN=rdPend(),tab=(k,l,ic,n)=>`<button type="button" class="${RD.tab===k?'on':''}" onclick="RD.tab='${k}';render()">${svi(ic,17)}<span>${l}</span>${n?`<i>${n}</i>`:''}</button>`;
- return `<div class="rdw"><div class="rdhd"><div class="rdtt"><h2>${can('rd')?'Đi buồng':'Đi buồng & Y lệnh'}</h2><span class="rdd">${dtFmt(TODAY)}</span></div>${canBoth?`<div class="rdtabs">${tab('list','Đi buồng',rdI.rx,0)}${tab('sum','Tổng hợp y lệnh',rdI.pen,pendN)}</div>`:''}</div>${RD.tab==='list'?rdListView():rdSumView()}</div>`}
+ const pendN=rdPend(),mcN=typeof window.mcMissCount==='function'?window.mcMissCount():0,mcIc='<path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><path d="m8.5 8.5 7 7"/>',tab=(k,l,ic,n)=>`<button type="button" class="${RD.tab===k?'on':''}" onclick="RD.tab='${k}';render()">${svi(ic,17)}<span>${l}</span>${n?`<i>${n}</i>`:''}</button>`;
+ return `<div class="rdw"><div class="rdhd"><div class="rdtt"><h2>${can('rd')?'Đi buồng':'Đi buồng & Y lệnh'}</h2><span class="rdd">${dtFmt(TODAY)}</span></div>${canBoth?`<div class="rdtabs">${tab('list','Đi buồng',rdI.rx,0)}${tab('sum','Tổng hợp y lệnh',rdI.pen,pendN)}${tab('med','Kiểm tra thuốc',mcIc,mcN)}</div>`:''}</div>${RD.tab==='med'?(typeof window.mcView==='function'?window.mcView():''):RD.tab==='list'?rdListView():rdSumView()}</div>`}
 function rdListView(){const all=act(),L=rdList(),seenN=L.filter(p=>rdSeenDoc(p.id)).length,docs=[...new Set(all.map(p=>p.doctor).filter(Boolean))].sort(),cnt=d=>all.filter(p=>p.doctor===d).length,mine=all.filter(p=>p.doctor===me).length;
  const SRT=[['bed','Giường'],['room','Phòng'],['doc','Bác sĩ'],['day','Ngày ĐT']],CH=[['','Tất cả'],['unseen','Chưa khám'],['pend','Có y lệnh chờ'],['post','Hậu phẫu'],['wait','Chờ mổ'],['soon','Sắp ra viện'],['al','Dị ứng']];
  const dchip=(k,l,n)=>`<button type="button" class="rdc2 ${RD.doc===k?'on':''}" data-d="${esc(k)}" onclick="RD.doc=this.dataset.d;render()">${esc(l)}<i>${n}</i></button>`;
@@ -11107,4 +11107,404 @@ body.dark #md .md-x:hover{
 [data-theme="dark"] .dtm-pill.bs,body.dark .dtm-pill.bs{background:rgba(37,99,235,.28);color:#93c5fd}
 [data-theme="dark"] .dtm-pill.dd,body.dark .dtm-pill.dd{background:rgba(20,184,166,.25);color:#5eead4}
 </style>
+<style id="med-check-css">
+.mc-wrap{display:flex;flex-direction:column;gap:10px}
+.mc-top{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.mc-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mc-hd h3{margin:0;font-size:15.5px;color:var(--tx,#0f172a)}
+.mc-period{
+  font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;
+  background:#e0f2fe;color:#0369a1;white-space:nowrap;
+}
+.mc-period.fri{background:#fef3c7;color:#b45309;border:1px solid #fcd34d}
+.mc-prog{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px}
+.mc-pbar{flex:1;min-width:140px;height:9px;border-radius:999px;background:var(--bg,#e2e8f0);overflow:hidden}
+.mc-pbar i{display:block;height:100%;background:linear-gradient(90deg,#0f766e,#10b981);transition:width .25s ease}
+.mc-stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mc-kpi{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg,#f1f5f9);color:var(--tx,#334155)}
+.mc-kpi.ok{background:#d1fae5;color:#065f46}
+.mc-kpi.bad{background:#fee2e2;color:#b91c1c}
+.mc-acts{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.mc-acts .b.mc-send{background:#d97706;border-color:#d97706;color:#fff}
+.mc-acts .b.mc-send:hover{background:#b45309;border-color:#b45309}
+.mc-flt{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mc-chip{
+  border:1px solid var(--bd,#cbd5e1);background:var(--card,#fff);color:var(--tx,#334155);
+  border-radius:999px;padding:4px 10px;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;
+}
+.mc-chip.on{background:#0f766e;border-color:#0f766e;color:#fff}
+.mc-chip.bad.on{background:#dc2626;border-color:#dc2626;color:#fff}
+.mc-sel{height:32px;padding:0 8px;border:1px solid var(--bd,#cbd5e1);border-radius:8px;background:var(--card,#fff);color:var(--tx,#0f172a);font-size:12px;width:auto!important}
+.mc-last{font-size:11.5px;color:var(--mut,#64748b);font-style:italic}
+.mc-list{display:flex;flex-direction:column;gap:8px}
+.mc-card{
+  background:var(--card,#fff);border:1px solid var(--bd,#e2e8f0);border-radius:12px;
+  padding:10px 12px;display:flex;flex-direction:column;gap:7px;
+  transition:border-color .15s,background .15s;
+}
+.mc-card.st-ok{border-left:4px solid #10b981;background:rgba(16,185,129,.03)}
+.mc-card.st-miss{border-left:4px solid #dc2626;background:rgba(220,38,38,.04)}
+.mc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mc-bed{
+  min-width:44px;height:44px;border-radius:10px;background:var(--bg,#f1f5f9);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:800;font-size:15px;color:var(--tx,#0f172a);flex-shrink:0;
+}
+.mc-bed small{font-size:8.5px;font-weight:700;color:var(--mut,#64748b);letter-spacing:.03em}
+.mc-info{flex:1;min-width:170px}
+.mc-nm{font-size:14.5px;font-weight:800;color:var(--tx,#0f172a)}
+.mc-sub{font-size:12px;color:var(--mut,#64748b);margin-top:1px}
+.mc-dx{font-size:12px;color:var(--tx,#334155);margin-top:2px}
+.mc-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mc-tbtn{
+  height:34px;padding:0 12px;border-radius:9px;border:1.5px solid var(--bd,#cbd5e1);
+  background:var(--card,#fff);color:var(--tx,#334155);font-size:12.5px;font-weight:700;
+  cursor:pointer;white-space:nowrap;transition:all .15s;
+}
+.mc-tbtn.ok.on{background:#0f766e;border-color:#0f766e;color:#fff}
+.mc-tbtn.miss.on{background:#dc2626;border-color:#dc2626;color:#fff}
+.mc-tbtn.both{font-size:11.5px;padding:0 9px;height:30px;border-color:#fca5a5;color:#b91c1c}
+.mc-fri-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:var(--bg,#f8fafc);padding:4px 7px;border-radius:9px;border:1px solid var(--bd,#e2e8f0)}
+.mc-fri-lb{font-size:11px;font-weight:800;color:var(--mut,#475569);margin-right:2px}
+.mc-note-in{
+  width:100%;height:33px;padding:0 10px;border-radius:8px;border:1px solid #fca5a5;
+  background:#fff;color:#0f172a;font-size:12.5px;box-sizing:border-box;
+}
+[data-theme="dark"] .mc-card,body.dark .mc-card{background:#1f2937;border-color:#334155}
+[data-theme="dark"] .mc-card.st-ok,body.dark .mc-card.st-ok{background:rgba(16,185,129,.09);border-left-color:#10b981}
+[data-theme="dark"] .mc-card.st-miss,body.dark .mc-card.st-miss{background:rgba(220,38,38,.12);border-left-color:#ef4444}
+[data-theme="dark"] .mc-fri-grp,body.dark .mc-fri-grp{background:#111827;border-color:#334155}
+[data-theme="dark"] .mc-note-in,body.dark .mc-note-in{background:#111827;border-color:#ef4444;color:#f8fafc}
+[data-theme="dark"] .mc-period,body.dark .mc-period{background:rgba(14,165,233,.2);color:#7dd3fc}
+[data-theme="dark"] .mc-period.fri,body.dark .mc-period.fri{background:rgba(245,158,11,.2);color:#fde68a;border-color:rgba(245,158,11,.4)}
+[data-theme="dark"] .mc-kpi.ok,body.dark .mc-kpi.ok{background:rgba(16,185,129,.22);color:#a7f3d0}
+[data-theme="dark"] .mc-kpi.bad,body.dark .mc-kpi.bad{background:rgba(220,38,38,.25);color:#fca5a5}
+@media(max-width:640px){
+ .mc-btns{width:100%}
+ .mc-tbtn{flex:1;text-align:center}
+ .mc-fri-grp{flex:1;justify-content:center}
+ .mc-acts .b{flex:1;justify-content:center}
+}
+</style>
+<script id="med-check-js">
+(function(){
+ const MC={flt:'all',doc:'',room:''};
+
+ function normN(s){
+  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim();
+ }
+
+ function mcIsFri(){
+  return new Date(TODAY+'T00:00:00').getDay()===5;
+ }
+
+ function mcLabels(){
+  if(mcIsFri()){
+   const sat=addD(TODAY,1),sun=addD(TODAY,2);
+   return{isFri:true,sat,sun,title:'Cuối tuần (T7 '+bnDF(sat)+' & CN '+bnDF(sun)+')',short:'T7 & CN ('+bnDF(sat)+' - '+bnDF(sun)+')'};
+  }
+  return{isFri:false,tom:TOM,title:'Ngày mai ('+bnDF(TOM)+')',short:'ngày mai ('+bnDF(TOM)+')'};
+ }
+
+ function mcDocId(){return 'medchk_'+TODAY;}
+ function mcGetRec(){
+  const x=(D.cfg||[]).find(z=>z&&z.id===mcDocId());
+  return x||{id:mcDocId(),date:TODAY,isFri:mcIsFri(),items:{},lastSentAt:0,lastSentBy:''};
+ }
+ async function mcSaveRec(rec){
+  // Opportunistically clean old medchk_* entries > 7 days
+  const lim=addD(TODAY,-7);
+  (D.cfg||[]).forEach(z=>{
+   if(z&&z.id&&z.id.indexOf('medchk_')===0&&z.date&&z.date<lim&&!purged.has(z.id)){
+    purged.add(z.id);rmDoc('cfg',z.id);
+   }
+  });
+  await put('cfg',rec,'Kiểm tra thuốc buổi chiều',true);
+ }
+
+ function mcStatusOf(item,isFri){
+  if(!item)return 'none';
+  if(isFri){
+   const s=item.sat||'',n=item.sun||'';
+   if(s==='miss'||n==='miss')return 'miss';
+   if(s==='ok'&&n==='ok')return 'ok';
+   return 'none';
+  }
+  return item.st||'none';
+ }
+
+ function mcMissDaysText(item,lb){
+  if(!item)return '';
+  if(lb.isFri){
+   const d=[];
+   if(item.sat==='miss')d.push('Thứ 7 ('+bnDF(lb.sat)+')');
+   if(item.sun==='miss')d.push('Chủ nhật ('+bnDF(lb.sun)+')');
+   return d.join(', ');
+  }
+  return 'Ngày mai ('+bnDF(lb.tom)+')';
+ }
+
+ function mcMissingList(){
+  const rec=mcGetRec(),lb=mcLabels(),items=rec.items||{};
+  return act().map(p=>{
+   const it=items[p.id];
+   if(mcStatusOf(it,lb.isFri)!=='miss')return null;
+   return{p,it,daysTxt:mcMissDaysText(it,lb)};
+  }).filter(Boolean).sort((a,b)=>(Object.keys(ROOMS).indexOf(a.p.room)-Object.keys(ROOMS).indexOf(b.p.room))||((+a.p.bed||9999)-(+b.p.bed||9999)));
+ }
+
+ window.mcMissCount=()=>mcMissingList().length;
+
+ window.mcSet=async(pid,field,val)=>{
+  if(!can('rdv')&&role!=='admin'&&role!=='head')return alert('Chỉ điều dưỡng, Trưởng khoa hoặc Admin mới có quyền tích kiểm tra thuốc.');
+  const rec=JSON.parse(JSON.stringify(mcGetRec()));
+  rec.isFri=mcIsFri();
+  rec.items=rec.items||{};
+  const cur=rec.items[pid]||{st:'',sat:'',sun:'',note:'',by:me,at:Date.now()};
+  if(field==='both_miss'){cur.sat='miss';cur.sun='miss';}
+  else if(field==='both_ok'){cur.sat='ok';cur.sun='ok';cur.note='';}
+  else{
+   cur[field]=cur[field]===val?'':val;
+   if(field==='st'&&cur.st==='ok')cur.note='';
+   if(rec.isFri&&cur.sat!=='miss'&&cur.sun!=='miss')cur.note='';
+  }
+  cur.by=me;cur.at=Date.now();
+  rec.items[pid]=cur;
+  await mcSaveRec(rec);
+  render();
+ };
+
+ window.mcSetNote=async(pid,val)=>{
+  const rec=JSON.parse(JSON.stringify(mcGetRec()));
+  rec.items=rec.items||{};
+  const cur=rec.items[pid]||{st:'miss',sat:'',sun:'',note:'',by:me,at:Date.now()};
+  cur.note=String(val||'').trim();
+  cur.by=me;cur.at=Date.now();
+  rec.items[pid]=cur;
+  await mcSaveRec(rec);
+ };
+
+ window.mcMarkAllOk=async()=>{
+  if(!can('rdv')&&role!=='admin'&&role!=='head')return alert('Chỉ điều dưỡng, Trưởng khoa hoặc Admin mới có quyền thao tác.');
+  const all=act(),lb=mcLabels(),rec=JSON.parse(JSON.stringify(mcGetRec()));
+  rec.isFri=lb.isFri;rec.items=rec.items||{};
+  let cnt=0;
+  all.forEach(p=>{
+   const cur=rec.items[p.id];
+   if(mcStatusOf(cur,lb.isFri)==='none'){
+    rec.items[p.id]=lb.isFri
+     ?{...(cur||{}),sat:'ok',sun:'ok',note:'',by:me,at:Date.now()}
+     :{...(cur||{}),st:'ok',note:'',by:me,at:Date.now()};
+    cnt++;
+   }
+  });
+  if(!cnt)return rdToast('Tất cả bệnh nhân đều đã được kiểm tra.');
+  await mcSaveRec(rec);
+  rdToast('Đã tích “Đã có thuốc” cho '+cnt+' BN chưa kiểm tra');
+  render();
+ };
+
+ window.mcSetFlt=(k,v)=>{MC[k]=v;render();};
+
+ function mcDocHtml(L,lb){
+  const byDoc={};
+  L.forEach(x=>{const d=x.p.doctor||'Chưa phân BS';byDoc[d]=(byDoc[d]||0)+1;});
+  const th='border:1px solid #000;padding:5px 6px;font-size:12px;background:#f8fafc;text-align:center';
+  const td='border:1px solid #000;padding:5px 6px;font-size:12px;vertical-align:top';
+  return `<div style="font-family:'Times New Roman',Arial,sans-serif;color:#000;background:#fff;padding:8px">
+   <div style="text-align:center">
+    <div style="font-size:12px">BỆNH VIỆN ĐA KHOA TP VINH · <b>KHOA NGOẠI TỔNG HỢP 02</b></div>
+    <h2 style="margin:6px 0 2px;font-size:16.5px">DANH SÁCH BỆNH NHÂN CHƯA CÓ THUỐC ${lb.isFri?'THỨ 7 & CHỦ NHẬT':'NGÀY MAI'}</h2>
+    <div style="font-size:12.5px">Kiểm tra ngày ${bnDF(TODAY)} · Áp dụng: <b>${lb.title}</b> · Tổng số: <b>${L.length} bệnh nhân</b></div>
+   </div>
+   <table style="width:100%;border-collapse:collapse;margin-top:10px">
+    <tr><th style="${th};width:34px">STT</th><th style="${th}">Họ tên</th><th style="${th};width:90px">Phòng / Giường</th><th style="${th}">Chẩn đoán</th><th style="${th};width:110px">BS điều trị</th><th style="${th};width:115px">Ngày thiếu thuốc</th><th style="${th};width:120px">Ghi chú</th></tr>
+    ${L.map((x,i)=>`<tr><td style="${td};text-align:center">${i+1}</td><td style="${td}"><b>${esc(x.p.name)}</b></td><td style="${td};text-align:center">${esc(shortRoom(x.p.room))} - G${esc(x.p.bed||'')}</td><td style="${td}">${esc(x.p.dx||'')}</td><td style="${td}">${esc(x.p.doctor||'—')}</td><td style="${td}">${esc(x.daysTxt)}</td><td style="${td}">${esc(x.it.note||'')}</td></tr>`).join('')}
+   </table>
+   <div style="margin-top:12px;font-size:12.5px"><b>Tổng hợp theo bác sĩ:</b> ${Object.entries(byDoc).map(([d,n])=>esc(d)+' ('+n+')').join(' · ')}</div>
+   <div style="display:flex;justify-content:flex-end;margin-top:20px;font-size:13px"><div style="text-align:center;width:220px"><b>Điều dưỡng kiểm tra</b><br><i>(Ký, ghi rõ họ tên)</i><div style="height:46px"></div><b>${esc(me||'')}</b></div></div>
+  </div>`;
+ }
+
+ window.mcPreview=()=>{
+  const L=mcMissingList(),lb=mcLabels();
+  if(!L.length)return alert('Hiện không có bệnh nhân nào bị đánh dấu Chưa có thuốc.');
+  modal(`<div class="bx" style="width:min(1040px,100%)"><h2>Xem trước — Danh sách thiếu thuốc (${lb.short})</h2><div class="mut" style="margin-bottom:8px;font-size:12.5px">Kiểm tra danh sách trước khi in hoặc tải file Word (.docx).</div><div class="pv">${mcDocHtml(L,lb)}</div><div class="tools" style="margin-top:12px"><span class="sp"></span><button type="button" class="b" onclick="closeM()">Đóng</button><button type="button" class="b" onclick="mcPrint()">In ngay</button><button type="button" class="b p" onclick="mcWordDownload()">Tải file Word (.docx)</button></div></div>`);
+ };
+
+ window.mcPrint=()=>{
+  const L=mcMissingList(),lb=mcLabels();
+  if(!L.length)return alert('Không có bệnh nhân thiếu thuốc để in.');
+  let el=$('#pdoc');if(!el){el=document.createElement('div');el.id='pdoc';document.body.append(el);}
+  el.innerHTML=mcDocHtml(L,lb);
+  const o=$('#pst');if(o)o.remove();
+  const st=document.createElement('style');st.id='pst';
+  st.textContent='@page{size:A4 landscape;margin:10mm}@media print{body>*:not(#pdoc){display:none!important}#pdoc{display:block!important}}';
+  document.head.append(st);
+  const done=()=>{st.remove();el.innerHTML='';};
+  window.addEventListener('afterprint',done,{once:true});
+  log('In','Danh sách thiếu thuốc '+lb.short);
+  try{window.print();}catch(e){done();alert('Trình duyệt không cho in trực tiếp.');}
+ };
+
+ window.mcWordDownload=async()=>{
+  const L=mcMissingList(),lb=mcLabels();
+  if(!L.length)return alert('Không có bệnh nhân thiếu thuốc để xuất Word.');
+  if(!window.JSZip)return alert('Chưa tải được thư viện tạo Word (cần Internet).');
+  const cols=[600,2600,1500,3200,1900,2200,2200],TW=14200;
+  const R=(t,o)=>{o=o||{};return `<w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr><w:t xml:space="preserve">${dxX(t)}</w:t></w:r>`;};
+  const P=(x,o)=>{o=o||{};return `<w:p><w:pPr>${o.sp?`<w:spacing w:before="${o.sp[0]}" w:after="${o.sp[1]}"/>`:''}<w:jc w:val="${o.jc||'left'}"/></w:pPr>${x}</w:p>`;};
+  const BB='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="6" w:space="0" w:color="000000"/>`).join('')+'</w:tblBorders>';
+  const tc=(x,w)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${x}</w:tc>`;
+  const H=['STT','Họ tên','Phòng / Giường','Chẩn đoán','BS điều trị','Ngày thiếu thuốc','Ghi chú'];
+  const hr=`<w:tr><w:trPr><w:tblHeader/></w:trPr>${H.map((h,i)=>tc(P(R(h,{b:1,sz:20}),{jc:'center',sp:[20,20]}),cols[i])).join('')}</w:tr>`;
+  const rows=L.map((x,i)=>{
+   const vals=[String(i+1),x.p.name||'',shortRoom(x.p.room)+' - G'+(x.p.bed||''),x.p.dx||'',x.p.doctor||'—',x.daysTxt,x.it.note||''];
+   return `<w:tr>${vals.map((v,c)=>tc(P(R(v,{sz:20,b:c===1}),{jc:[0,2].includes(c)?'center':'left',sp:[20,20]}),cols[c])).join('')}</w:tr>`;
+  }).join('');
+  const byDoc={};L.forEach(x=>{const d=x.p.doctor||'Chưa phân BS';byDoc[d]=(byDoc[d]||0)+1;});
+  const sumTxt='Tổng hợp theo bác sĩ: '+Object.entries(byDoc).map(([d,n])=>d+' ('+n+')').join(' · ');
+  const tblW=`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/>${BB}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="50" w:type="dxa"/><w:left w:w="70" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(g=>`<w:gridCol w:w="${g}"/>`).join('')}</w:tblGrid>${hr}${rows}</w:tbl>`;
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${P(R('BỆNH VIỆN ĐA KHOA TP VINH · KHOA NGOẠI TỔNG HỢP 02',{b:1,sz:22}),{jc:'center'})}${P(R('DANH SÁCH BỆNH NHÂN CHƯA CÓ THUỐC '+(lb.isFri?'THỨ 7 & CHỦ NHẬT':'NGÀY MAI'),{b:1,sz:28}),{jc:'center',sp:[120,60]})}${P(R('Kiểm tra ngày '+bnDF(TODAY)+' · Áp dụng: '+lb.title+' · Tổng số: '+L.length+' bệnh nhân',{i:1,sz:21}),{jc:'center',sp:[0,160]})}${tblW}${P(R(sumTxt,{b:1,sz:20}),{sp:[140,80]})}${P(R('Điều dưỡng kiểm tra: '+(me||''),{i:1,sz:21}),{jc:'right',sp:[240,0]})}<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="650" w:right="650" w:bottom="650" w:left="650"/></w:sectPr></w:body></w:document>`;
+  const z=new JSZip();Object.entries(dxParts(doc)).forEach(([k,v])=>z.file(k,v));
+  const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  await saveBlob('Danh_Sach_Thieu_Thuoc_'+TODAY.replace(/-/g,'_')+'.docx',blob);
+  log('Xuất Word','Danh sách thiếu thuốc '+lb.short);
+ };
+
+ window.mcSendReport=async()=>{
+  if(!can('rdv')&&role!=='admin'&&role!=='head')return alert('Chỉ điều dưỡng, Trưởng khoa hoặc Admin mới được gửi báo cáo.');
+  const L=mcMissingList(),lb=mcLabels(),rec=mcGetRec();
+  if(!L.length)return alert('Hiện không có bệnh nhân nào Chưa có thuốc để gửi báo cáo.');
+
+  const byDoc={};
+  L.forEach(x=>{const d=x.p.doctor||'Chưa phân BS';(byDoc[d]=byDoc[d]||[]).push(x);});
+  const docEntries=Object.entries(byDoc);
+  const alreadyMsg=rec.lastSentAt?('\n\n(Đã gửi lần gần nhất lúc '+rdTm(rec.lastSentAt)+' bởi '+(rec.lastSentBy||'—')+')'):'';
+  const ok=await ask(
+   'Gửi báo cáo '+L.length+' bệnh nhân chưa có thuốc '+lb.short+'?\n\n'
+   +'• Đăng 1 Thông báo chung (mức độ Trung bình / Quan trọng, tự xóa sau 24 giờ)\n'
+   +'• Gửi tin nhắn riêng tới '+docEntries.filter(([d])=>d!=='Chưa phân BS').length+' bác sĩ điều trị (tự xóa sau 24 giờ)'
+   +alreadyMsg,
+   {ok:'Gửi ngay',cancel:'Xem lại'}
+  );
+  if(!ok)return;
+
+  const now=Date.now(),delAt=now+24*36e5;
+  // 1. Common announcement (middle priority 'Quan trọng', auto-delete after 24h)
+  const sumLines=docEntries.map(([d,arr])=>d+' ('+arr.length+' BN)').join(', ');
+  const noteTxt=`Kiểm tra thuốc buổi chiều (${bnDF(TODAY)}): Hiện có ${L.length} bệnh nhân chưa có thuốc ${lb.short}.\nPhân theo bác sĩ: ${sumLines}.\nĐề nghị các bác sĩ kiểm tra và bổ sung thuốc sớm.`;
+  await put('notes',{
+   t:noteTxt.slice(0,1000),
+   name:('Thiếu thuốc '+lb.short).slice(0,40),
+   pr:'Quan trọng',
+   by:me,
+   role:GR[role]||'Điều dưỡng',
+   at:now,
+   ttlH:24,
+   delAt
+  },'Thông báo chung: Thiếu thuốc '+lb.short);
+
+  // 2. Grouped private message per treating doctor (auto-delete after 24h)
+  const accs=(typeof ACCS==='function'?ACCS():[]);
+  let dmCnt=0;
+  for(const [docName,arr] of docEntries){
+   if(docName==='Chưa phân BS')continue;
+   const target=accs.find(a=>a&&!a.off&&normN(a.name)===normN(docName));
+   if(!target)continue;
+   const lines=arr.map((x,i)=>`${i+1}. ${x.p.name} (G${x.p.bed||'—'} · ${shortRoom(x.p.room)}) — ${x.daysTxt}${x.it.note?' · '+x.it.note:''}`).join('\n');
+   const body=`Chào ${docName}, kiểm tra thuốc buổi chiều (${bnDF(TODAY)}) còn ${arr.length} bệnh nhân chưa có thuốc ${lb.short}:\n${lines}\nNhờ anh/chị kiểm tra và bổ sung thuốc giúp khoa.`;
+   await put('msgs',{
+    kind:'msg',
+    fid:curId,
+    fname:me,
+    tid:target.id,
+    tname:target.name,
+    title:'Nhắc bổ sung thuốc '+lb.short,
+    name:('Thiếu thuốc: '+arr.length+' BN').slice(0,50),
+    body,
+    at:now,
+    delAt,
+    ack:false
+   },'Nhắc thiếu thuốc → '+target.name,true);
+   dmCnt++;
+  }
+
+  const r2=JSON.parse(JSON.stringify(rec));
+  r2.lastSentAt=now;r2.lastSentBy=me;
+  await mcSaveRec(r2);
+  if(typeof rdToast==='function')rdToast('Đã đăng thông báo chung & gửi tin nhắn cho '+dmCnt+' bác sĩ');
+  render();
+ };
+
+ window.mcView=()=>{
+  const all=act(),lb=mcLabels(),rec=mcGetRec(),items=rec.items||{};
+  let okN=0,missN=0,noneN=0;
+  all.forEach(p=>{const st=mcStatusOf(items[p.id],lb.isFri);if(st==='ok')okN++;else if(st==='miss')missN++;else noneN++;});
+  const doneN=okN+missN,pct=all.length?Math.round(doneN/all.length*100):0;
+
+  const docs=[...new Set(all.map(p=>p.doctor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
+  const rooms=[...new Set(all.map(p=>p.room).filter(Boolean))];
+  const filtered=all.filter(p=>{
+   if(MC.doc&&(p.doctor||'')!==MC.doc)return false;
+   if(MC.room&&(p.room||'')!==MC.room)return false;
+   const st=mcStatusOf(items[p.id],lb.isFri);
+   if(MC.flt!=='all'&&st!==MC.flt)return false;
+   return true;
+  }).sort((a,b)=>(Object.keys(ROOMS).indexOf(a.room)-Object.keys(ROOMS).indexOf(b.room))||((+a.bed||9999)-(+b.bed||9999)));
+
+  const canAct=can('rdv')||role==='admin'||role==='head';
+  const cards=filtered.length?filtered.map(p=>{
+   const it=items[p.id]||{};
+   const st=mcStatusOf(it,lb.isFri);
+   const ctrl=lb.isFri
+    ?`<div class="mc-fri-grp"><span class="mc-fri-lb">T7</span><button type="button" class="mc-tbtn ok ${it.sat==='ok'?'on':''}" onclick="mcSet('${p.id}','sat','ok')">Có</button><button type="button" class="mc-tbtn miss ${it.sat==='miss'?'on':''}" onclick="mcSet('${p.id}','sat','miss')">Thiếu</button></div>`
+     +`<div class="mc-fri-grp"><span class="mc-fri-lb">CN</span><button type="button" class="mc-tbtn ok ${it.sun==='ok'?'on':''}" onclick="mcSet('${p.id}','sun','ok')">Có</button><button type="button" class="mc-tbtn miss ${it.sun==='miss'?'on':''}" onclick="mcSet('${p.id}','sun','miss')">Thiếu</button></div>`
+     +`<button type="button" class="mc-tbtn both" onclick="mcSet('${p.id}','both_miss','')">Thiếu cả 2</button>`
+    :`<button type="button" class="mc-tbtn ok ${it.st==='ok'?'on':''}" onclick="mcSet('${p.id}','st','ok')">✓ Đã có thuốc</button><button type="button" class="mc-tbtn miss ${it.st==='miss'?'on':''}" onclick="mcSet('${p.id}','st','miss')">! Chưa có thuốc</button>`;
+   return `<div class="mc-card st-${st}">
+    <div class="mc-row">
+     <div class="mc-bed"><small>GIƯỜNG</small>${esc(p.bed||'—')}</div>
+     <div class="mc-info">
+      <div class="mc-nm">${esc(p.name)}</div>
+      <div class="mc-sub">${esc(p.age)} tuổi · ${esc(p.sex)} · ${esc(p.room)} · BS: <b>${esc(p.doctor||'—')}</b></div>
+      <div class="mc-dx">${esc(p.dx||'Chưa ghi chẩn đoán')}</div>
+     </div>
+     ${canAct?`<div class="mc-btns">${ctrl}</div>`:`<span class="tag ${st==='ok'?'ok':st==='miss'?'bad':''}">${st==='ok'?'Đã có thuốc':st==='miss'?'Chưa có thuốc':'Chưa kiểm tra'}</span>`}
+    </div>
+    ${st==='miss'?`<input class="mc-note-in" placeholder="Ghi chú ngắn (VD: thiếu kháng sinh, chưa ký tờ ĐT...)" value="${esc(it.note||'')}" onchange="mcSetNote('${p.id}',this.value)" ${canAct?'':'readonly'}>`:''}
+   </div>`;
+  }).join(''):`<div class="card empty">Không có bệnh nhân nào khớp bộ lọc.</div>`;
+
+  return `<div class="mc-wrap">
+   <div class="card mc-top">
+    <div class="mc-hd">
+     <h3>Kiểm tra thuốc buổi chiều</h3>
+     <span class="mc-period ${lb.isFri?'fri':''}">${lb.isFri?'★ Thứ 6 — Kiểm tra T7 & CN':'Kiểm tra '+lb.title}</span>
+    </div>
+    <div class="mc-prog">
+     <div class="mc-pbar"><i style="width:${pct}%"></i></div>
+     <div class="mc-stats">
+      <span class="mc-kpi">Đã KT: ${doneN}/${all.length}</span>
+      <span class="mc-kpi ok">Đã có: ${okN}</span>
+      <span class="mc-kpi bad">Chưa có: ${missN}</span>
+     </div>
+    </div>
+    <div class="mc-acts">
+     ${canAct?`<button type="button" class="b" onclick="mcMarkAllOk()">✓ Tất cả chưa KT = Đã có</button>`:''}
+     <button type="button" class="b" onclick="mcPreview()">Xem trước &amp; Xuất Word</button>
+     ${canAct?`<button type="button" class="b mc-send" onclick="mcSendReport()">Gửi báo thiếu thuốc (${missN})</button>`:''}
+    </div>
+    ${rec.lastSentAt?`<div class="mc-last">Đã gửi báo cáo gần nhất lúc ${rdTm(rec.lastSentAt)} bởi ${esc(rec.lastSentBy||'—')} (Thông báo chung &amp; tin nhắn riêng tự xóa sau 24 giờ).</div>`:''}
+    <div class="mc-flt">
+     ${[['all','Tất cả ('+all.length+')',''],['none','Chưa KT ('+noneN+')',''],['miss','Chưa có thuốc ('+missN+')','bad'],['ok','Đã có ('+okN+')','']].map(([k,l,c])=>`<button type="button" class="mc-chip ${c} ${MC.flt===k?'on':''}" onclick="mcSetFlt('flt','${k}')">${l}</button>`).join('')}
+     <select class="mc-sel" onchange="mcSetFlt('room',this.value)"><option value="">Tất cả phòng</option>${rooms.map(r=>`<option value="${esc(r)}" ${MC.room===r?'selected':''}>${esc(r)}</option>`).join('')}</select>
+     <select class="mc-sel" onchange="mcSetFlt('doc',this.value)"><option value="">Tất cả BS</option>${docs.map(d=>`<option value="${esc(d)}" ${MC.doc===d?'selected':''}>${esc(d)}</option>`).join('')}</select>
+    </div>
+   </div>
+   <div class="mc-list">${cards}</div>
+  </div>`;
+ };
+})();
+</script>
 </body></html>
