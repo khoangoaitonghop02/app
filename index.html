@@ -1353,6 +1353,7 @@ const btns=`<div class="tools" style="margin-top:14px"><span class="sp"></span><
 
 // ===== KÉO DI CHUYỂN KHUNG MODAL (CHỈ DESKTOP >760px) =====
 function enableModalDrag(form){
+ return; // Handled uniformly by #md-drag-all-js to prevent pointer-capture conflict
  if(!form||window.innerWidth<=760)return;
  const hdr=form.querySelector('.md-drag-hdr');
  if(!hdr)return;
@@ -6718,6 +6719,7 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
   };
   const onMove=e=>{
    if(!dragging||e.pointerId!==pid)return;
+   if(e.pointerType==='mouse'&&e.buttons===0){onUp(e);return;}
    const dx=e.clientX-sx,dy=e.clientY-sy;
    if(!moved&&Math.abs(dx)+Math.abs(dy)<3)return;
    moved=true;
@@ -6740,6 +6742,10 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
   box.addEventListener('pointermove',onMove);
   box.addEventListener('pointerup',onUp);
   box.addEventListener('pointercancel',onUp);
+  box.addEventListener('lostpointercapture',onUp);
+  window.addEventListener('pointerup',onUp);
+  window.addEventListener('mouseup',onUp);
+  window.addEventListener('blur',onUp);
   if(hdr)hdr.addEventListener('dblclick',resetPos);
  }
  function scanContainer(el){
