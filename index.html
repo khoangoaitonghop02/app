@@ -3839,9 +3839,9 @@ const rdSeenDoc=pid=>D.rorders.find(x=>x.id==='seen-'+pid+'-'+TODAY&&!x.deleted&
 const rdOrdersOf=pid=>rdO().filter(x=>x.pid===pid&&(x.date>=TODAY||x.st==='new')).sort((a,b)=>(a.at||0)-(b.at||0));
 const rdTm=t=>t?new Date(t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'';
 const rdToast=m=>{const d=$('#ts');d.textContent=m;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},2600)};
-function rdPost(p){const L=live('surgeries').filter(s=>(s.pid?s.pid===p.id:nz(s.name)===nz(p.name))&&!hoan(s)&&s.date),dn=L.filter(s=>s.status==='Đã mổ').sort((a,b)=>a.date<b.date?1:-1)[0];
+function rdPost(p){const isDone=s=>['Đã mổ','Đã mổ xong','Đã về khoa'].includes(s.status||''),L=live('surgeries').filter(s=>(s.pid?s.pid===p.id:nz(s.name)===nz(p.name))&&!hoan(s)&&s.date),dn=L.filter(isDone).sort((a,b)=>a.date<b.date?1:-1)[0];
  if(dn){const n=Math.round((new Date(TODAY)-new Date(dn.date))/864e5);return{t:'post',n,label:n<=0?'Ngày mổ':'Hậu phẫu ngày '+n,sub:'Mổ '+bnDF(dn.date)+(dn.method?' · '+dn.method:''),cls:'po'}}
- const w=L.filter(s=>s.status!=='Đã mổ').sort((a,b)=>a.date<b.date?-1:1)[0];
+ const w=L.filter(s=>!isDone(s)).sort((a,b)=>a.date<b.date?-1:1)[0];
  if(w){const n=Math.round((new Date(w.date)-new Date(TODAY))/864e5);if(n<0)return{t:'late',label:'Quá lịch mổ',sub:'Lịch '+bnDF(w.date)+' chưa cập nhật tình trạng',cls:'lt'};return{t:'wait',n,label:n===0?'Mổ hôm nay':'Chờ mổ '+(n===1?'ngày mai':'sau '+n+' ngày'),sub:bnDF(w.date)+(w.method?' · '+w.method:''),cls:'wt'}}
  return{t:'none',label:'Chưa có chỉ định mổ',sub:'',cls:''}}
 function rdList(){let L=act();const k=nz(RD.q);
