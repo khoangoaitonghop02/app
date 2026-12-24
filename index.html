@@ -3810,7 +3810,7 @@ const ovDuty=()=>{if(!can('dt'))return '';
   return `<div class="dtday ${d===TODAY?'tod':''}"><div class="dtdh"><span class="dtbadge">${l}</span><b>${dtFmt(d)}</b><span class="sp"></span>${can('dtw')?`<button type="button" class="l" onclick="dtEdit('${d}')">Phân lịch</button>`:''}</div>${has?`<div class="dtiles">${lead}${tiles}</div>`:`<div class="dtnone2">Chưa có lịch trực ngày này</div>`}</div>`};
  return `<div class="card dtov"><div class="tools"><h2 style="margin:0;display:flex;gap:8px;align-items:center;text-transform:none;font-size:15px">${dtCal} Lịch trực Khoa &amp; PK</h2><span class="sp"></span><button type="button" class="b" onclick="go('dt')">Xem cả tuần, cả tháng ›</button></div><div class="dtboard">${day(TODAY,'Hôm nay')}${day(TOM,'Ngày mai')}</div></div>`};
 // ===== Đi buồng: theo dõi bệnh nhân, ra y lệnh, bảng tổng hợp y lệnh =====
-const RD={tab:'',sort:'bed',doc:'',room:'',q:'',chip:'',pid:'',pane:'info',kind:'',od:'',st:'all',grp:'room',ty:'',open:false,init:false};
+const RD={tab:'',sort:'bed',doc:'',room:'',q:'',chip:'',pid:'',pane:'info',kind:'',od:'',st:'all',grp:'room',ty:'',open:false,init:false,fltOpen:false};
 const RTY=[
  {k:'dc',n:'Cho ra viện',s:'Đặt ngày ra viện',c:'#16a34a',i:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'},
  {k:'ct',n:'Bổ sung cận lâm sàng',s:'Xét nghiệm, chẩn đoán hình ảnh',c:'#2563eb',i:'<path d="M9 3h6M10 3v6.5L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9.5V3"/><path d="M7.5 15h9"/>'},
@@ -3864,10 +3864,28 @@ function rdListView(){const all=act(),L=rdList(),seenN=L.filter(p=>rdSeenDoc(p.i
  const dchip=(k,l,n)=>`<button type="button" class="rdc2 ${RD.doc===k?'on':''}" data-d="${esc(k)}" onclick="RD.doc=this.dataset.d;render()">${esc(l)}<i>${n}</i></button>`;
  let groups;if(RD.sort==='room'||RD.sort==='doc'){const m=new Map();L.forEach(p=>{const g=RD.sort==='room'?p.room:(p.doctor||'Chưa phân bác sĩ');if(!m.has(g))m.set(g,[]);m.get(g).push(p)});groups=[...m].map(([g,a])=>({g,a}))}else groups=[{g:'',a:L}];
  const body=L.length?groups.map(G=>`${G.g?`<div class="rdgh"><b>${esc(G.g)}</b><span>${G.a.filter(p=>rdSeenDoc(p.id)).length}/${G.a.length} đã khám</span></div>`:''}<div class="rdl">${G.a.map(rdCard).join('')}</div>`).join(''):`<div class="card empty">${all.length?'Không có bệnh nhân nào khớp bộ lọc.':'Chưa có bệnh nhân đang điều trị.'}${RD.doc==='me'&&all.length?' <button type="button" class="b" onclick="RD.doc=\'\';render()">Xem tất cả bác sĩ</button>':''}</div>`;
- return `<div class="rdctl card"><div class="rdsrch"><input id="rdq" class="oin" type="search" placeholder="Tìm tên, giường, phòng, chẩn đoán..." value="${esc(RD.q)}" oninput="RD.q=this.value;render(true)" autocomplete="off"></div>
- <div class="rdrow"><span class="rdlb">Sắp xếp</span><div class="rdseg">${SRT.map(s=>`<button type="button" class="${RD.sort===s[0]?'on':''}" onclick="RD.sort='${s[0]}';render()">${s[1]}</button>`).join('')}</div></div>
- <div class="rdrow"><span class="rdlb">Bác sĩ</span><div class="rdchips">${dchip('','Tất cả',all.length)}${mine?dchip('me','Của tôi',mine):''}${docs.map(d=>dchip(d,d,cnt(d))).join('')}</div></div>
- <div class="rdrow"><span class="rdlb">Lọc</span><div class="rdchips"><select class="rdsel" onchange="RD.room=this.value;render()"><option value="">Tất cả phòng</option>${Object.keys(ROOMS).map(r=>`<option value="${esc(r)}" ${RD.room===r?'selected':''}>${esc(r)}</option>`).join('')}</select>${CH.map(c=>`<button type="button" class="rdc2 ${RD.chip===c[0]?'on':''}" onclick="RD.chip='${c[0]}';render()">${c[1]}</button>`).join('')}</div></div>
+ const fltTags=[];
+ if(RD.sort!=='bed'){const so=SRT.find(s=>s[0]===RD.sort);if(so)fltTags.push('Xếp: '+so[1]);}
+ if(RD.doc)fltTags.push(RD.doc==='me'?'Của tôi':RD.doc);
+ if(RD.room)fltTags.push(RD.room);
+ if(RD.chip){const co=CH.find(c=>c[0]===RD.chip);if(co)fltTags.push(co[1]);}
+ const fltN=fltTags.length;
+ const fltIc='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>';
+ return `<div class="rdctl card ${RD.fltOpen?'flt-open':''}">
+ <div class="rdtop-bar">
+  <div class="rdsrch"><input id="rdq" class="oin" type="search" placeholder="Tìm tên, giường, phòng, chẩn đoán..." value="${esc(RD.q)}" oninput="RD.q=this.value;render(true)" autocomplete="off"></div>
+  <button type="button" class="rdflt-btn ${RD.fltOpen?'on':''} ${fltN?'has':''}" onclick="RD.fltOpen=!RD.fltOpen;render()" aria-expanded="${RD.fltOpen?'true':'false'}">${fltIc}<span>Lọc</span>${fltN?`<i>${fltN}</i>`:''}</button>
+ </div>
+ ${(!RD.fltOpen&&fltN)?`<div class="rdflt-sum"><div class="rdflt-tags">${fltTags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><button type="button" class="rdflt-clr" onclick="RD.sort='bed';RD.doc='';RD.room='';RD.chip='';render()">Xóa lọc</button></div>`:''}
+ <div class="rdflt-body">
+  <div class="rdrow"><span class="rdlb">Sắp xếp</span><div class="rdseg">${SRT.map(s=>`<button type="button" class="${RD.sort===s[0]?'on':''}" onclick="RD.sort='${s[0]}';render()">${s[1]}</button>`).join('')}</div></div>
+  <div class="rdrow"><span class="rdlb">Bác sĩ</span><div class="rdchips">${dchip('','Tất cả',all.length)}${mine?dchip('me','Của tôi',mine):''}${docs.map(d=>dchip(d,d,cnt(d))).join('')}</div></div>
+  <div class="rdrow"><span class="rdlb">Lọc</span><div class="rdchips"><select class="rdsel" onchange="RD.room=this.value;render()"><option value="">Tất cả phòng</option>${Object.keys(ROOMS).map(r=>`<option value="${esc(r)}" ${RD.room===r?'selected':''}>${esc(r)}</option>`).join('')}</select>${CH.map(c=>`<button type="button" class="rdc2 ${RD.chip===c[0]?'on':''}" onclick="RD.chip='${c[0]}';render()">${c[1]}</button>`).join('')}</div></div>
+  <div class="rdflt-foot">
+   <button type="button" class="b" onclick="RD.sort='bed';RD.doc='';RD.room='';RD.chip='';render()">Đặt lại</button>
+   <button type="button" class="b p" onclick="RD.fltOpen=false;render()">Áp dụng (${L.length} BN)</button>
+  </div>
+ </div>
  <div class="rdprog"><div class="rdpbar"><i style="width:${L.length?Math.round(seenN/L.length*100):0}%"></i></div><span><b>${seenN}/${L.length}</b> bệnh nhân đã khám hôm nay</span></div></div>${body}`}
 function rdToggleSeen(pid){const p=D.patients.find(x=>x.id===pid);if(!p||!can('rd'))return;const id='seen-'+pid+'-'+TODAY,d=D.rorders.find(x=>x.id===id),on=!(d&&!d.deleted);
  put('rorders',{...(d||{}),id,kind:'seen',pid,date:TODAY,by:me,at:Date.now(),deleted:!on},null,true);if(on)rdToast('Đã khám: '+p.name)}
@@ -7126,7 +7144,7 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
   display:flex!important;
   flex-wrap:wrap!important;
   align-items:center!important;
-  gap:4px 8px!important;
+  gap:5px 8px!important;
   padding:11px 12px!important;
   border:1px solid var(--bd)!important;
   border-radius:12px!important;
@@ -7153,69 +7171,74 @@ html[data-theme="dark"] #md .md-drag-on,html[data-theme="dark"] #dg .md-drag-on{
   justify-content:center!important;
   padding:18px 8px!important;
  }
- /* 1: Họ tên + badge Sáng/Chiều/YC (chiếm cả hàng đầu) */
+ /* 1: STT (gọn bên trái đầu thẻ) */
  .rv-mob-wrap .tw > table td:nth-child(1){
-  width:100%!important;
+  flex:0 0 auto!important;
+  margin-right:2px!important;
+ }
+ /* 2: Họ tên + badge Sáng/Chiều/YC (chiếm hết phần còn lại của hàng đầu) */
+ .rv-mob-wrap .tw > table td:nth-child(2){
+  flex:1 1 calc(100% - 42px)!important;
   font-size:14.5px!important;
   margin-bottom:2px!important;
  }
- /* 2: Mã BA · 3: Phòng/Giường · 4: Ngày vào · 5: Số ngày */
- .rv-mob-wrap .tw > table td:nth-child(2)::before{content:"BA: ";color:var(--mut);font-weight:600}
- .rv-mob-wrap .tw > table td:nth-child(3){color:var(--pri);font-weight:700}
- .rv-mob-wrap .tw > table td:nth-child(3)::before{content:"🛏 ";font-weight:400}
- .rv-mob-wrap .tw > table td:nth-child(4)::before{content:"Vào: ";color:var(--mut);font-weight:600}
- .rv-mob-wrap .tw > table td:nth-child(5){
-  padding:1px 7px!important;
+ /* 3: Mã BA · 4: Phòng/Giường · 5: Ngày vào · 6: Số ngày */
+ .rv-mob-wrap .tw > table td:nth-child(3)::before{content:"BA: ";color:var(--mut);font-weight:600}
+ .rv-mob-wrap .tw > table td:nth-child(4){color:var(--pri);font-weight:700}
+ .rv-mob-wrap .tw > table td:nth-child(4)::before{content:"🛏 ";font-weight:400}
+ .rv-mob-wrap .tw > table td:nth-child(5)::before{content:"Vào: ";color:var(--mut);font-weight:600}
+ .rv-mob-wrap .tw > table td:nth-child(6){
+  padding:1px 8px!important;
   border-radius:99px!important;
   background:color-mix(in srgb,var(--pri) 12%,transparent)!important;
   color:var(--pri)!important;
   font-weight:700!important;
  }
- .rv-mob-wrap .tw > table td:nth-child(5)::after{content:" ngày"}
- /* 6: Chẩn đoán (chiếm cả dòng rộng 100%, đọc thoải mái không bị bó cột) */
- .rv-mob-wrap .tw > table td:nth-child(6){
+ .rv-mob-wrap .tw > table td:nth-child(6)::after{content:" ngày"}
+ /* 7: Chẩn đoán (chiếm cả dòng rộng 100%, đọc thoải mái không bị bó cột) */
+ .rv-mob-wrap .tw > table td:nth-child(7){
   width:100%!important;
   display:block!important;
   margin-top:4px!important;
-  padding:6px 8px!important;
+  padding:6px 9px!important;
   border-radius:8px!important;
   background:color-mix(in srgb,var(--bd) 26%,transparent)!important;
   font-size:13px!important;
   line-height:1.45!important;
   color:var(--tx)!important;
  }
- .rv-mob-wrap .tw > table td:nth-child(6)::before{content:"Chẩn đoán: ";font-weight:700;color:var(--mut)}
- /* 7: BS ĐT */
- .rv-mob-wrap .tw > table td:nth-child(7){
+ .rv-mob-wrap .tw > table td:nth-child(7)::before{content:"Chẩn đoán: ";font-weight:700;color:var(--mut)}
+ /* 8: BS ĐT */
+ .rv-mob-wrap .tw > table td:nth-child(8){
   width:100%!important;
   margin-top:2px!important;
   font-size:12.5px!important;
   color:var(--tx)!important;
  }
- .rv-mob-wrap .tw > table td:nth-child(7)::before{content:"BS ĐT: ";color:var(--mut);font-weight:600}
- /* 8: Hồ sơ + Kiểm tra */
- .rv-mob-wrap .tw > table td:nth-child(8){
+ .rv-mob-wrap .tw > table td:nth-child(8)::before{content:"BS ĐT: ";color:var(--mut);font-weight:600}
+ /* 9: Hồ sơ + Kiểm tra */
+ .rv-mob-wrap .tw > table td:nth-child(9){
   margin-top:4px!important;
   padding-top:6px!important;
   border-top:1px dashed var(--bd)!important;
   flex:1 1 auto!important;
  }
- .rv-mob-wrap .tw > table td:nth-child(8) br{display:none!important}
- .rv-mob-wrap .tw > table td:nth-child(8) .b{
+ .rv-mob-wrap .tw > table td:nth-child(9) br{display:none!important}
+ .rv-mob-wrap .tw > table td:nth-child(9) .b{
   margin-top:0!important;
   min-height:30px!important;
   padding:3px 10px!important;
   font-size:12px!important;
  }
- /* 9: Nút Sửa ngày / Hủy ra viện */
- .rv-mob-wrap .tw > table td:nth-child(9){
+ /* 10: Nút Sửa ngày / Hủy ra viện */
+ .rv-mob-wrap .tw > table td:nth-child(10){
   margin-top:4px!important;
   padding-top:6px!important;
   border-top:1px dashed var(--bd)!important;
   justify-content:flex-end!important;
   gap:8px!important;
  }
- .rv-mob-wrap .tw > table td:nth-child(9) .l{
+ .rv-mob-wrap .tw > table td:nth-child(10) .l{
   padding:4px 8px!important;
   border-radius:7px!important;
   background:color-mix(in srgb,var(--bd) 30%,transparent)!important;
@@ -11637,6 +11660,146 @@ body.dark #md .md-x:hover{
   position:fixed;left:8px;right:8px;bottom:calc(56px + env(safe-area-inset-bottom));
   width:auto;z-index:460;
  }
+}
+</style>
+<style id="rd-mob-aesthetic-css">
+.rdflt-btn,.rdflt-sum,.rdflt-foot{display:none}
+.rdtop-bar{display:flex;align-items:center;gap:8px}
+.rdtop-bar .rdsrch{flex:1;min-width:0}
+@media(max-width:760px){
+ /* Compact, aesthetic header & 3-column icon-on-top tab bar */
+ .rdhd{gap:10px!important;margin-bottom:10px!important}
+ .rdtt{display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%}
+ .rdtt h2{font-size:21px!important;letter-spacing:-.02em}
+ .rdtt .rdd{font-size:12.5px!important;opacity:.75}
+ .rdtabs{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:4px!important;padding:4px!important;width:100%!important;
+  border-radius:14px!important;
+  background:color-mix(in srgb,var(--bd) 42%,var(--card))!important;
+  border:1px solid color-mix(in srgb,var(--bd) 65%,transparent)!important;
+ }
+ .rdtabs button{
+  position:relative;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;padding:8px 4px!important;border-radius:10px!important;
+  font-size:11.5px!important;font-weight:700!important;line-height:1.15!important;
+  white-space:nowrap!important;text-align:center!important;
+  transition:all .18s ease!important;
+ }
+ .rdtabs button svg{width:18px;height:18px;flex:0 0 18px}
+ .rdtabs button span{display:block;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .rdtabs button i{
+  position:absolute;top:4px;right:6px;
+  min-width:17px;height:17px;padding:0 5px!important;
+  font-size:10px!important;font-style:normal;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:99px!important;background:#ef4444!important;color:#fff!important;
+  box-shadow:0 1px 4px rgba(239,68,68,.38);
+ }
+ .rdtabs button.on{
+  background:var(--card)!important;color:var(--pri)!important;
+  box-shadow:0 2px 8px rgba(15,23,42,.08)!important;
+ }
+ /* Sleek collapsed filter card */
+ .rdctl.card{
+  padding:10px 11px!important;border-radius:16px!important;
+  margin-bottom:10px!important;gap:8px!important;
+  box-shadow:0 4px 16px rgba(15,23,42,.05)!important;
+  border:1px solid color-mix(in srgb,var(--bd) 75%,transparent)!important;
+ }
+ .rdtop-bar .rdsrch .oin{
+  height:40px!important;border-radius:12px!important;font-size:13.5px!important;
+  padding:0 12px!important;
+  background:color-mix(in srgb,var(--bd) 22%,var(--card))!important;
+  border:1px solid color-mix(in srgb,var(--bd) 70%,transparent)!important;
+ }
+ .rdtop-bar .rdsrch .oin:focus{
+  background:var(--card)!important;border-color:var(--pri)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 14%,transparent)!important;
+ }
+ .rdflt-btn{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:5px;
+  height:40px;padding:0 12px;border-radius:12px;flex:0 0 auto;
+  border:1px solid color-mix(in srgb,var(--bd) 85%,transparent);
+  background:color-mix(in srgb,var(--bd) 20%,var(--card));
+  color:var(--tx);font-size:13px;font-weight:700;cursor:pointer;
+  transition:all .16s ease;white-space:nowrap;
+ }
+ .rdflt-btn i{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:18px;height:18px;padding:0 5px;border-radius:99px;
+  background:var(--pri);color:#fff;font-size:10.5px;font-style:normal;font-weight:800;
+ }
+ .rdflt-btn.has{
+  border-color:color-mix(in srgb,var(--pri) 45%,transparent);
+  background:color-mix(in srgb,var(--pri) 10%,var(--card));
+  color:var(--pri);
+ }
+ .rdflt-btn.on{
+  background:linear-gradient(135deg,#059669,#0d9488)!important;
+  border-color:transparent!important;color:#fff!important;
+  box-shadow:0 4px 12px rgba(5,150,105,.28);
+ }
+ .rdflt-btn.on i{background:#fff!important;color:#059669!important}
+ /* Active filter pills strip when collapsed */
+ .rdflt-sum{
+  display:flex!important;align-items:center;justify-content:space-between;gap:8px;
+  padding-top:2px;
+ }
+ .rdflt-tags{display:flex;flex-wrap:wrap;gap:5px;min-width:0;flex:1}
+ .rdflt-tags span{
+  display:inline-flex;align-items:center;
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;
+  background:color-mix(in srgb,var(--pri) 12%,var(--card));
+  color:var(--pri);border:1px solid color-mix(in srgb,var(--pri) 25%,transparent);
+  white-space:nowrap;
+ }
+ .rdflt-clr{
+  border:0;background:transparent;color:#e11d48;
+  font-size:11.5px;font-weight:700;padding:3px 4px;cursor:pointer;white-space:nowrap;flex:0 0 auto;
+ }
+ /* Collapsible filter body */
+ .rdflt-body{display:none}
+ .rdctl.flt-open .rdflt-body{
+  display:flex!important;flex-direction:column;gap:10px;
+  margin-top:4px;padding:12px 10px 10px;border-radius:12px;
+  background:color-mix(in srgb,var(--bd) 22%,var(--card));
+  border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);
+  animation:rdFltIn .18s ease-out;
+ }
+ @keyframes rdFltIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+ .rdctl.flt-open .rdrow{
+  flex-direction:column!important;align-items:stretch!important;gap:6px!important;
+ }
+ .rdctl.flt-open .rdlb{
+  font-size:10.5px!important;font-weight:800!important;letter-spacing:.04em!important;
+  text-transform:uppercase!important;color:var(--mut)!important;width:auto!important;
+ }
+ .rdctl.flt-open .rdseg{
+  display:grid!important;grid-template-columns:repeat(4,1fr)!important;width:100%!important;
+  border-radius:10px!important;padding:3px!important;
+ }
+ .rdctl.flt-open .rdseg button{
+  font-size:12px!important;padding:6px 4px!important;border-radius:8px!important;text-align:center;
+ }
+ .rdctl.flt-open .rdchips{gap:6px!important}
+ .rdctl.flt-open .rdc2{
+  padding:5px 10px!important;font-size:12px!important;border-radius:99px!important;
+ }
+ .rdctl.flt-open .rdsel{
+  width:100%!important;height:36px!important;border-radius:10px!important;font-size:12.5px!important;
+ }
+ .rdflt-foot{
+  display:grid!important;grid-template-columns:1fr 1.6fr;gap:8px;
+  padding-top:8px;margin-top:2px;
+  border-top:1px dashed color-mix(in srgb,var(--bd) 90%,transparent);
+ }
+ .rdflt-foot .b{height:38px;border-radius:10px!important;font-size:13px!important;font-weight:700!important}
+ /* Tighter progress bar */
+ .rdctl .rdprog{
+  margin-top:2px!important;padding-top:2px!important;gap:8px!important;font-size:11.5px!important;
+ }
+ .rdctl .rdpbar{height:6px!important;border-radius:99px!important}
 }
 </style>
 </body></html>
