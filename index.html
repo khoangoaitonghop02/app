@@ -11808,4 +11808,375 @@ body.dark #md .md-x:hover{
  .rdctl .rdpbar{height:6px!important;border-radius:99px!important}
 }
 </style>
+<style id="bed-split-css">
+#bed-split-bar{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ margin:0 0 12px;padding:10px 14px;border-radius:12px;
+ border:1px solid color-mix(in srgb,#0d9488 38%,var(--bd));
+ background:linear-gradient(135deg,color-mix(in srgb,#0d9488 10%,var(--card)),color-mix(in srgb,#f59e0b 6%,var(--card)));
+ box-shadow:0 3px 12px rgba(13,148,136,.08);
+ font-size:13px;line-height:1.4;
+}
+#bed-split-bar .bs-left{display:flex;align-items:center;gap:10px;flex:1;min-width:220px}
+#bed-split-bar .bs-ic{
+ width:34px;height:34px;border-radius:10px;flex:0 0 34px;
+ display:grid;place-items:center;font-size:17px;
+ background:color-mix(in srgb,#0d9488 16%,var(--card));
+}
+#bed-split-bar .bs-txt b{color:#0f766e}
+:root[data-theme="dark"] #bed-split-bar .bs-txt b{color:#5eead4}
+#bed-split-bar .bs-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#bed-split-bar .bs-tag{
+ display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;margin-left:4px;
+ background:color-mix(in srgb,#f59e0b 18%,transparent);color:#b45309;
+}
+:root[data-theme="dark"] #bed-split-bar .bs-tag{color:#fcd34d}
+.bs-list{display:flex;flex-direction:column;gap:8px;max-height:54vh;overflow:auto;padding-right:2px}
+.bs-item{
+ display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;
+ border:1px solid var(--bd);background:color-mix(in srgb,var(--bd) 16%,var(--card));
+}
+.bs-item input[type="checkbox"]{width:18px;height:18px;accent-color:#059669;flex:0 0 18px;cursor:pointer}
+.bs-info{flex:1;min-width:0}
+.bs-info .bs-nm{font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bs-info .bs-sub{font-size:12px;color:var(--mut);margin-top:2px;line-height:1.35}
+.bs-badge{
+ display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;
+ background:color-mix(in srgb,var(--pri) 12%,transparent);color:var(--pri);
+}
+.bs-badge.warn{background:color-mix(in srgb,#f59e0b 18%,transparent);color:#b45309}
+.bs-badge.hot{background:color-mix(in srgb,#e11d48 14%,transparent);color:#e11d48}
+:root[data-theme="dark"] .bs-badge.warn{color:#fcd34d}
+:root[data-theme="dark"] .bs-badge.hot{color:#fda4af}
+.bs-to{display:flex;align-items:center;gap:6px;flex:0 0 auto;flex-wrap:wrap}
+.bs-to select{height:34px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:0 8px;font-size:12.5px;font-weight:600}
+.bs-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.bs-kpi{padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:color-mix(in srgb,var(--bd) 16%,var(--card));text-align:center}
+.bs-kpi b{display:block;font-size:18px;color:var(--pri)}
+.bs-kpi span{font-size:11px;color:var(--mut)}
+.bs-undo{
+ position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:260;
+ display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:99px;
+ background:#0f172a;color:#fff;font-size:13px;font-weight:600;
+ box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+.bs-undo button{
+ border:0;background:#10b981;color:#fff;font-weight:800;font-size:12px;
+ padding:5px 12px;border-radius:99px;cursor:pointer;
+}
+@media(max-width:760px){
+ #bed-split-bar{padding:10px 12px}
+ .bs-item{flex-direction:column;align-items:stretch;gap:7px}
+ .bs-to{justify-content:space-between;width:100%}
+ .bs-to select{flex:1}
+ .bs-kpis{grid-template-columns:repeat(3,1fr);gap:5px}
+ .bs-kpi{padding:6px 4px}
+ .bs-kpi b{font-size:15.5px}
+}
+</style>
+<script id="bed-split-js">
+(function(){
+ const ACK_KEY='kn_bedsplit_ack_v1';
+ let _lastUndo=null,_undoTimer=null;
+
+ function bsIsAck(){
+  try{return localStorage.getItem(ACK_KEY)===TODAY;}catch(e){return false;}
+ }
+ function bsSetAck(){
+  try{localStorage.setItem(ACK_KEY,TODAY);}catch(e){}
+ }
+ function bsCompat(sex,room){
+  const k=kindOf(room);
+  if(k==='yc'||isYcRoom(room))return false;
+  if(k==='chung')return true;
+  if(sex==='Nam'&&k==='nam')return true;
+  if(sex==='Nữ'&&k==='nu')return true;
+  return false;
+ }
+ function bsIsLeavingMorning(p){
+  const d=dcd(p);
+  return d===TODAY&&(p.dcSession||'sang')==='sang';
+ }
+ function bsIsLeavingSoon(p){
+  const d=dcd(p);
+  return d===TODAY||d===TOM;
+ }
+ function bsNextBh(p,toRoom,toBed){
+  const bh=Array.isArray(p.bh)?p.bh.map(x=>({...x})):(p.bed?[{bed:String(p.bed),room:p.room||'',from:p.admitDate||TODAY,est:1}]:[]);
+  const nb=String(toBed),nr=toRoom;
+  if(!bh.length)return[{bed:nb,room:nr,from:TODAY}];
+  const l=bh[bh.length-1];
+  if(String(l.bed)!==nb||l.room!==nr){
+   if(l.from>=TODAY){l.bed=nb;l.room=nr;}
+   else bh.push({bed:nb,room:nr,from:TODAY});
+  }
+  return bh;
+ }
+
+ function bsAnalyze(){
+  const beds=[];
+  Object.keys(ROOMS||{}).forEach(r=>{
+   if(isYcRoom(r))return;
+   (ROOMS[r]||[]).forEach(b=>{
+    const bn=+b;
+    if(bn>=1&&bn<=49)beds.push({room:r,bed:bn});
+   });
+  });
+  beds.sort((a,b)=>a.bed-b.bed);
+  const allAct=act();
+  const occMap=new Map();
+  beds.forEach(x=>occMap.set(x.room+'|'+x.bed,[]));
+  allAct.forEach(p=>{
+   const bn=+p.bed;
+   if(bn>=1&&bn<=49&&!isYcRoom(p.room)){
+    const k=p.room+'|'+bn;
+    if(!occMap.has(k))occMap.set(k,[]);
+    occMap.get(k).push(p);
+   }
+  });
+
+  const empties=[];
+  const shared=[];
+  let realEmptyN=0,amEmptyN=0;
+
+  beds.forEach(x=>{
+   const k=x.room+'|'+x.bed;
+   const occ=occMap.get(k)||[];
+   const stay=occ.filter(p=>!bsIsLeavingMorning(p));
+   if(occ.length===0){
+    realEmptyN++;
+    empties.push({...x,type:'now',note:'Đang trống'});
+   }else if(stay.length===0){
+    amEmptyN++;
+    empties.push({...x,type:'am',note:'Dự kiến trống sáng ('+occ.map(p=>p.name).join(', ')+')'});
+   }else if(stay.length>=2){
+    shared.push({...x,occ:stay,rawCount:occ.length});
+   }
+  });
+
+  if(!empties.length||!shared.length){
+   return{realEmptyN,amEmptyN,sharedN:shared.length,empties,suggestions:[]};
+  }
+
+  // Sort shared beds: 3+ first, then 2
+  shared.sort((a,b)=>b.occ.length-a.occ.length||a.bed-b.bed);
+
+  // Build candidate patients (do not move patients leaving today/tomorrow)
+  const cands=[];
+  shared.forEach(sh=>{
+   sh.occ.forEach(p=>{
+    if(bsIsLeavingSoon(p))return;
+    const post=typeof rdPost==='function'?rdPost(p):{t:'none'};
+    const isPostEarly=post.t==='post'&&(post.n==null||post.n<=3);
+    const age=+p.age||0;
+    const days=p.admitDate?Math.max(1,Math.round((new Date(TODAY)-new Date(p.admitDate))/864e5)+1):1;
+    let score=0;
+    const reasons=[];
+    if(sh.occ.length>=3){score+=1000;reasons.push({t:'Ghép '+sh.occ.length,cls:'hot'});}
+    else{score+=200;reasons.push({t:'Ghép '+sh.occ.length,cls:'warn'});}
+    if(isPostEarly){score+=120;reasons.push({t:post.label||'Hậu phẫu',cls:''});}
+    if(age>=70){score+=80;reasons.push({t:age+' tuổi',cls:''});}
+    else if(age>=60){score+=35;}
+    score+=Math.min(50,days*4);
+    cands.push({p,fromRoom:sh.room,fromBed:sh.bed,groupSize:sh.occ.length,score,reasons,days,age});
+   });
+  });
+
+  cands.sort((a,b)=>b.score-a.score);
+
+  const usedBeds=new Set();
+  const bedLoad=new Map();
+  shared.forEach(sh=>bedLoad.set(sh.room+'|'+sh.bed,sh.occ.length));
+  const suggestions=[];
+
+  for(const c of cands){
+   const sk=c.fromRoom+'|'+c.fromBed;
+   if((bedLoad.get(sk)||0)<2)continue; // Already split down to 1!
+   // Find best compatible unused empty bed (prefer same room, then closest bed number, prefer real empty over AM)
+   const avail=empties.filter(e=>!usedBeds.has(e.room+'|'+e.bed)&&bsCompat(c.p.sex,e.room));
+   if(!avail.length)continue;
+   avail.sort((a,b)=>{
+    const sameA=a.room===c.fromRoom?0:1,sameB=b.room===c.fromRoom?0:1;
+    if(sameA!==sameB)return sameA-sameB;
+    const nowA=a.type==='now'?0:1,nowB=b.type==='now'?0:1;
+    if(nowA!==nowB)return nowA-nowB;
+    return Math.abs(a.bed-c.fromBed)-Math.abs(b.bed-c.fromBed);
+   });
+   const target=avail[0];
+   usedBeds.add(target.room+'|'+target.bed);
+   bedLoad.set(sk,(bedLoad.get(sk)||2)-1);
+   if(target.room===c.fromRoom)c.reasons.push({t:'Cùng khu',cls:''});
+   suggestions.push({
+    p:c.p,
+    fromRoom:c.fromRoom,
+    fromBed:c.fromBed,
+    toRoom:target.room,
+    toBed:target.bed,
+    toType:target.type,
+    toNote:target.note,
+    reasons:c.reasons,
+    days:c.days
+   });
+   if(usedBeds.size>=empties.length)break;
+  }
+
+  return{realEmptyN,amEmptyN,sharedN:shared.length,empties,suggestions};
+ }
+
+ window.bsDismissToday=()=>{
+  bsSetAck();
+  const el=document.getElementById('bed-split-bar');
+  if(el)el.remove();
+ };
+
+ function bsShowUndo(prevList){
+  const old=document.getElementById('bs-undo-toast');
+  if(old)old.remove();
+  clearTimeout(_undoTimer);
+  _lastUndo=prevList;
+  const el=document.createElement('div');
+  el.id='bs-undo-toast';
+  el.className='bs-undo';
+  el.innerHTML=`<span>Đã chuyển ${prevList.length} bệnh nhân</span><button type="button" onclick="bsUndoLast()">Hoàn tác</button>`;
+  document.body.appendChild(el);
+  _undoTimer=setTimeout(()=>{el.remove();_lastUndo=null;},9000);
+ }
+
+ window.bsUndoLast=async()=>{
+  if(!_lastUndo||!_lastUndo.length)return;
+  const list=_lastUndo;_lastUndo=null;
+  const el=document.getElementById('bs-undo-toast');if(el)el.remove();
+  for(const item of list){
+   const cur=D.patients.find(z=>z.id===item.id);
+   if(!cur)continue;
+   await put('patients',{...cur,room:item.room,bed:item.bed,yc:isYcRoom(item.room),bh:item.bh},'Hoàn tác chuyển giường tách ghép');
+  }
+  rdToast('Đã hoàn tác chuyển giường cho '+list.length+' BN');
+  render();
+ };
+
+ window.bsOpenModal=()=>{
+  if(!can('ptw'))return alert('Chỉ tài khoản có quyền xếp giường mới được thao tác.');
+  const info=bsAnalyze();
+  if(!info.suggestions.length)return alert('Hiện không còn cặp giường ghép phù hợp để tách.');
+  const emptyOpts=(selKey,sex)=>info.empties.filter(e=>bsCompat(sex,e.room)).map(e=>{
+   const k=e.room+'|'+e.bed;
+   return `<option value="${esc(k)}" ${k===selKey?'selected':''}>G${e.bed} · ${esc(shortRoom(e.room))}${e.type==='am'?' (trống sáng)':''}</option>`;
+  }).join('');
+
+  modal(`<div class="bx" style="width:min(760px,100%)">
+   <h2>Gợi ý tách nằm ghép (Giường 1–49)</h2>
+   <div class="mut" style="font-size:12.5px;margin-bottom:10px">Chỉ áp dụng giường thường 1–49 (không đụng Phòng YC), đúng giới tính/khu phòng. Bỏ chọn những ca chưa muốn chuyển.</div>
+   <div class="bs-kpis">
+    <div class="bs-kpi"><b>${info.realEmptyN}</b><span>Giường trống ngay</span></div>
+    <div class="bs-kpi"><b style="color:#d97706">${info.amEmptyN}</b><span>Dự kiến trống sáng</span></div>
+    <div class="bs-kpi"><b style="color:#e11d48">${info.sharedN}</b><span>Giường đang ghép</span></div>
+   </div>
+   <div class="bs-list" id="bsList">
+    ${info.suggestions.map((s,i)=>`<div class="bs-item" data-idx="${i}">
+     <input type="checkbox" checked data-pid="${esc(s.p.id)}" id="bs_chk_${i}">
+     <div class="bs-info">
+      <div class="bs-nm">${esc(s.p.name)} ${s.reasons.map(r=>`<span class="bs-badge ${r.cls}">${esc(r.t)}</span>`).join('')}</div>
+      <div class="bs-sub">${esc(s.p.sex||'')} · ${s.p.age?s.p.age+' tuổi · ':''}Đang ở <b>G${s.fromBed}</b> (${esc(shortRoom(s.fromRoom))}) · BS: ${esc(s.p.doctor||'—')}</div>
+     </div>
+     <div class="bs-to">
+      <span style="font-size:12px;color:var(--mut);font-weight:700">→</span>
+      <select id="bs_to_${i}">${emptyOpts(s.toRoom+'|'+s.toBed,s.p.sex)}</select>
+     </div>
+    </div>`).join('')}
+   </div>
+   <div class="tools" style="margin-top:14px">
+    <button type="button" class="b" onclick="bsDismissToday();closeM()">Bỏ qua hôm nay</button>
+    <span class="sp"></span>
+    <button type="button" class="b" onclick="closeM()">Để sau</button>
+    <button type="button" class="b p" id="bsApplyBtn">Đồng ý chuyển giường</button>
+   </div>
+  </div>`);
+
+  const btn=document.getElementById('bsApplyBtn');
+  if(btn)btn.onclick=async()=>{
+   const chosen=[];
+   const usedTargets=new Set();
+   for(let i=0;i<info.suggestions.length;i++){
+    const chk=document.getElementById('bs_chk_'+i);
+    if(!chk||!chk.checked)continue;
+    const sel=document.getElementById('bs_to_'+i);
+    const val=sel?sel.value:'';
+    if(!val)continue;
+    if(usedTargets.has(val))return alert('Không thể chuyển 2 bệnh nhân vào cùng 1 giường đích. Hãy chọn giường khác.');
+    usedTargets.add(val);
+    const [toRoom,toBedStr]=val.split('|');
+    chosen.push({p:info.suggestions[i].p,fromRoom:info.suggestions[i].fromRoom,fromBed:info.suggestions[i].fromBed,toRoom,toBed:+toBedStr});
+   }
+   if(!chosen.length)return alert('Hãy tích chọn ít nhất 1 bệnh nhân để chuyển giường.');
+   btn.disabled=true;btn.textContent='Đang chuyển...';
+   const undoList=[];
+   try{
+    for(const c of chosen){
+     const cur=D.patients.find(z=>z.id===c.p.id);
+     if(!cur)continue;
+     undoList.push({id:cur.id,room:cur.room,bed:cur.bed,bh:Array.isArray(cur.bh)?cur.bh.map(x=>({...x})):[]});
+     const newBh=bsNextBh(cur,c.toRoom,c.toBed);
+     await put('patients',{...cur,room:c.toRoom,bed:c.toBed,yc:isYcRoom(c.toRoom),bh:newBh},'Chuyển giường tự động (tách nằm ghép): G'+c.fromBed+' → G'+c.toBed);
+    }
+    closeM();
+    bsShowUndo(undoList);
+    render();
+   }catch(e){
+    btn.disabled=false;btn.textContent='Đồng ý chuyển giường';
+    alert('Không chuyển được giường: '+(e.message||e));
+   }
+  };
+ };
+
+ function bsSyncBar(){
+  const main=document.getElementById('main');
+  const existing=document.getElementById('bed-split-bar');
+  if(!main||!curId||!can('ptw')||(view!=='ov'&&view!=='bd')||bsIsAck()){
+   if(existing)existing.remove();
+   return;
+  }
+  const info=bsAnalyze();
+  if(!info.suggestions.length){
+   if(existing)existing.remove();
+   return;
+  }
+  const parts=[];
+  if(info.realEmptyN)parts.push(`<b>${info.realEmptyN}</b> giường trống`);
+  if(info.amEmptyN)parts.push(`<b>${info.amEmptyN}</b> dự kiến trống sáng nay`);
+  const html=`<div class="bs-left">
+   <div class="bs-ic">🛏</div>
+   <div class="bs-txt">Khu giường 1–49 có ${parts.join(' và ')}, còn <b>${info.sharedN}</b> giường đang nằm ghép → Gợi ý tách <b>${info.suggestions.length}</b> ca.${info.amEmptyN?'<span class="bs-tag">Có dự kiến sáng</span>':''}</div>
+  </div>
+  <div class="bs-acts">
+   <button type="button" class="b p" style="padding:6px 12px;font-size:12.5px" onclick="bsOpenModal()">Xem gợi ý</button>
+   <button type="button" class="b" style="padding:6px 10px;font-size:12px" onclick="bsDismissToday()">Bỏ qua hôm nay</button>
+  </div>`;
+  if(existing){
+   if(existing.innerHTML!==html)existing.innerHTML=html;
+  }else{
+   const bar=document.createElement('div');
+   bar.id='bed-split-bar';
+   bar.innerHTML=html;
+   main.prepend(bar);
+  }
+ }
+
+ function init(){
+  const _origRender=window.render;
+  if(typeof _origRender==='function'&&!_origRender._bsWrapped){
+   const w=function(){
+    const r=_origRender.apply(this,arguments);
+    try{bsSyncBar();}catch(e){}
+    return r;
+   };
+   w._bsWrapped=true;
+   window.render=w;
+  }
+  setTimeout(bsSyncBar,400);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+ else init();
+})();
+</script>
 </body></html>
