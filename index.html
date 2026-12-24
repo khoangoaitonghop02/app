@@ -833,7 +833,7 @@ main.vt .tk-hgrid>*:nth-child(2){animation-delay:.08s}
 .zl-row.ot{align-self:flex-start}
 .zl-bub{
  padding:9px 13px;border-radius:18px;font-size:13.5px;line-height:1.45;
- word-break:break-word;white-space:pre-wrap;cursor:pointer;
+ word-break:break-word;white-space:normal;cursor:pointer;
  box-shadow:0 2px 6px rgba(15,23,42,.06);transition:transform .12s ease;
 }
 .zl-bub:hover{filter:brightness(.98)}
@@ -4701,7 +4701,7 @@ ms(){
      :`<div class="zl-bub ${m.kind==='handover'?'ho':''}" onclick="msgOpen('${m.id}')" title="Bấm xem chi tiết">
       ${m.kind==='handover'?`<div class="zl-bho">📋 ${m.hk==='yl'?'Bàn giao y lệnh':'Bàn giao bệnh nhân'}</div>`:''}
       ${showTit?`<div class="zl-btit">${esc(m.title)}</div>`:''}
-      <div>${esc(txt)}</div>
+      <div class="zl-btxt">${esc(txt)}</div>
      </div>`}
      ${!isMe&&!m.ack?`<div style="padding-left:4px"><button type="button" class="zl-ack-btn" onclick="event.stopPropagation();ackMsg('${m.id}')">✓ Xác nhận đã xem</button></div>`:''}
      <div class="zl-meta"><span>${zlShortTm(m.at)}</span>${ackLbl}</div>
@@ -4712,11 +4712,11 @@ ms(){
    <button type="button" class="zl-back" onclick="zlBack()" title="Quay lại">←</button>
    <div class="zl-av sm ${zlCol(active.pid)}">${esc(zlIni(active.name))}</div>
    <div class="zl-mtitle"><b>${esc(active.name)}</b><small>Tin nhắn riêng bảo mật${retMs('msgs')==null?'':' · Tự xóa sau '+retLbl('msgs')}</small></div>
-   <button type="button" class="b" style="padding:5px 10px;font-size:12px" onclick="msgForm('${active.pid}')">Soạn có tiêu đề</button>
+   <button type="button" class="b zl-tit-btn" style="padding:5px 10px;font-size:12px" onclick="msgForm('${active.pid}')">Soạn có tiêu đề</button>
   </div>
   <div class="zl-notice">🕒 <span>Tin nhắn, ảnh, file và sticker trong hội thoại này sẽ <b>tự động xóa ${zlRetTxt()}</b> theo cài đặt mặc định.</span></div>
   <div class="zl-stream" id="zlStream">${bubs}</div>
-  <div class="zl-tools">
+  <div class="zl-foot"><div class="zl-tools">
    ${_zlStkOpen?`<div class="zl-stk-pop">${ZL_STK.map(([em,lb])=>`<button type="button" class="zl-stk-it" onclick="zlSendSticker('${active.pid}','${em}','${lb}')"><span class="em">${em}</span><span class="lb">${lb}</span></button>`).join('')}</div>`:''}
    <button type="button" class="zl-tbtn" onclick="zlToggleStk()" title="Chọn sticker">😊 <span>Sticker</span></button>
    <button type="button" class="zl-tbtn" onclick="$('#zlImgPick').click()" title="Gửi ảnh">🖼 <span>Ảnh</span></button>
@@ -4729,7 +4729,7 @@ ms(){
   <div class="zl-comp">
    <textarea id="zlInp" rows="1" placeholder="Nhập tin nhắn hoặc Ctrl+V dán ảnh... (Enter để gửi)" onkeydown="zlKey(event,'${active.pid}')" onpaste="zlPasteMsg(event,'${active.pid}')"></textarea>
    <button type="button" class="zl-send" onclick="zlSendQuick('${active.pid}')" title="Gửi tin nhắn">➤</button>
-  </div>`;
+  </div></div>`;
  }else{
   mainHtml=`<div class="zl-empty">
    <div style="font-size:38px">💬</div>
@@ -11511,4 +11511,132 @@ body.dark #md .md-x:hover{
  };
 })();
 </script>
+<style id="zl-mobile-zalo-css">
+.zl-btxt{white-space:pre-wrap;word-break:break-word;line-height:1.42}
+.zl-foot{display:flex;flex-direction:column;flex:0 0 auto;position:relative}
+@media(max-width:760px){
+ .zl-shell{display:block;height:calc(100dvh - 138px);min-height:420px;border-radius:14px;overflow:hidden}
+ .zl-shell:not(.chat-open) .zl-side{display:flex;flex-direction:column;height:100%;background:var(--card)}
+ .zl-shell.chat-open .zl-side{display:none}
+ .zl-shell.chat-open .zl-main{
+  position:fixed;inset:0;z-index:450;width:100vw;height:100dvh;
+  display:flex;flex-direction:column;border-radius:0;
+  background:#E2E9F1;
+ }
+ :root[data-theme="dark"] .zl-shell.chat-open .zl-main{background:#0b1220}
+ /* Zalo blue top header */
+ .zl-shell.chat-open .zl-mh{
+  background:linear-gradient(135deg,#0068FF 0%,#008EFF 100%);
+  border-bottom:0;color:#fff;
+  padding:max(10px,env(safe-area-inset-top)) 10px 10px 6px;
+  gap:8px;box-shadow:0 2px 10px rgba(0,104,255,.22);
+ }
+ :root[data-theme="dark"] .zl-shell.chat-open .zl-mh{
+  background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);
+  box-shadow:0 2px 10px rgba(0,0,0,.45);
+ }
+ .zl-shell.chat-open .zl-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;font-size:22px;width:36px;height:36px;padding:0;border-radius:50%;
+ }
+ .zl-shell.chat-open .zl-back:active{background:rgba(255,255,255,.2)}
+ .zl-shell.chat-open .zl-mh .zl-av.sm{
+  width:34px;height:34px;font-size:12.5px;border:1.5px solid rgba(255,255,255,.55);
+ }
+ .zl-shell.chat-open .zl-mtitle b{color:#fff;font-size:15.5px;font-weight:700}
+ .zl-shell.chat-open .zl-mtitle small{color:rgba(255,255,255,.86);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .zl-shell.chat-open .zl-tit-btn{
+  background:rgba(255,255,255,.18)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.32)!important;border-radius:99px!important;
+  padding:5px 10px!important;font-size:11.5px!important;font-weight:600!important;white-space:nowrap;flex:0 0 auto;
+ }
+ /* Pinned auto-delete notice bar */
+ .zl-shell.chat-open .zl-notice{
+  background:#fff;border-bottom:1px solid #e5e7eb;
+  padding:7px 12px;font-size:11px;line-height:1.32;color:#475569;
+  box-shadow:0 2px 6px rgba(15,23,42,.06);
+ }
+ :root[data-theme="dark"] .zl-shell.chat-open .zl-notice{
+  background:#111827;border-bottom-color:#1f2937;color:#94a3b8;
+ }
+ /* Chat stream */
+ .zl-shell.chat-open .zl-stream{
+  flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:10px 10px 12px;gap:6px;background:transparent;
+ }
+ .zl-shell.chat-open .zl-day{
+  background:rgba(15,23,42,.26);color:#fff;border:0;
+  font-size:10.5px;font-weight:600;padding:3px 10px;border-radius:99px;margin:6px 0;
+ }
+ :root[data-theme="dark"] .zl-shell.chat-open .zl-day{background:rgba(255,255,255,.14)}
+ .zl-shell.chat-open .zl-row{max-width:82%;gap:6px;align-items:flex-start}
+ .zl-shell.chat-open .zl-row.ot .zl-av.sm{width:28px;height:28px;font-size:10.5px;margin-top:2px;flex:0 0 28px}
+ .zl-shell.chat-open .zl-bub{
+  padding:8px 12px;border-radius:14px;font-size:14.5px;line-height:1.38;
+  box-shadow:0 1px 2px rgba(15,23,42,.08);
+ }
+ .zl-shell.chat-open .zl-row.ot .zl-bub{
+  background:#fff;color:#111827;border:1px solid rgba(15,23,42,.06);border-top-left-radius:4px;
+ }
+ :root[data-theme="dark"] .zl-shell.chat-open .zl-row.ot .zl-bub{
+  background:#1e293b;color:#f1f5f9;border-color:#334155;
+ }
+ .zl-shell.chat-open .zl-row.me .zl-bub{
+  background:#D5F1FF;color:#0f172a;border:1px solid #BCE6FA;border-top-right-radius:4px;
+ }
+ :root[data-theme="dark"] .zl-shell.chat-open .zl-row.me .zl-bub{
+  background:#1d4ed8;color:#fff;border-color:#2563eb;
+ }
+ .zl-shell.chat-open .zl-row.me .zl-bho{background:rgba(0,104,255,.12);color:#0052cc}
+ :root[data-theme="dark"] .zl-shell.chat-open .zl-row.me .zl-bho{background:rgba(255,255,255,.18);color:#fff}
+ .zl-shell.chat-open .zl-row.me .zl-bub.ho{border-right:3.5px solid #0068FF;border-left:0}
+ .zl-shell.chat-open .zl-bub.img{padding:0;background:transparent!important;border:0!important;box-shadow:0 2px 8px rgba(0,0,0,.14);border-radius:12px;overflow:hidden}
+ .zl-shell.chat-open .zl-bub.img img{display:block;max-width:68vw;max-height:52vh;border-radius:12px}
+ .zl-shell.chat-open .zl-bub.stk{background:transparent!important;border:0!important;box-shadow:none!important}
+ .zl-shell.chat-open .zl-meta{font-size:10px;color:#64748b;margin-top:2px;padding:0 3px;gap:5px}
+ :root[data-theme="dark"] .zl-shell.chat-open .zl-meta{color:#94a3b8}
+ .zl-shell.chat-open .zl-ack{color:#0068FF}
+ :root[data-theme="dark"] .zl-shell.chat-open .zl-ack{color:#60a5fa}
+ /* Single-row Zalo bottom composer bar */
+ .zl-shell.chat-open .zl-foot{
+  display:flex;flex-direction:row;align-items:center;gap:2px;
+  padding:6px 8px max(8px,env(safe-area-inset-bottom));
+  background:#fff;border-top:1px solid #e2e8f0;
+  box-shadow:0 -1px 6px rgba(15,23,42,.05);
+ }
+ :root[data-theme="dark"] .zl-shell.chat-open .zl-foot{
+  background:#111827;border-top-color:#1f2937;
+ }
+ .zl-shell.chat-open .zl-tools,
+ .zl-shell.chat-open .zl-comp{display:contents!important}
+ .zl-shell.chat-open .zl-tbtn{
+  padding:6px;width:34px;height:36px;justify-content:center;
+  font-size:19px;border-radius:50%;flex:0 0 34px;color:#475569;
+ }
+ .zl-shell.chat-open .zl-tbtn span{display:none}
+ .zl-shell.chat-open .zl-tbtn[title="Chọn sticker"]{order:1}
+ .zl-shell.chat-open #zlInp{
+  order:2;flex:1;min-width:0;
+  border-radius:20px!important;padding:8px 12px!important;
+  font-size:14.5px!important;line-height:1.3!important;
+  min-height:36px!important;max-height:92px!important;
+  background:#f1f5f9!important;border:1px solid #e2e8f0!important;color:#0f172a!important;
+ }
+ :root[data-theme="dark"] .zl-shell.chat-open #zlInp{
+  background:#1e293b!important;border-color:#334155!important;color:#f8fafc!important;
+ }
+ .zl-shell.chat-open .zl-tbtn[title="Gửi file (≤550KB)"]{order:3}
+ .zl-shell.chat-open .zl-tbtn[title="Chụp ảnh gửi"]{order:4}
+ .zl-shell.chat-open .zl-tbtn[title="Gửi ảnh"]{order:5}
+ .zl-shell.chat-open .zl-send{
+  order:6;width:36px;height:36px;flex:0 0 36px;margin-left:2px;
+  font-size:16px;background:linear-gradient(135deg,#0068FF,#008EFF);
+  box-shadow:0 2px 8px rgba(0,104,255,.32);
+ }
+ .zl-shell.chat-open .zl-stk-pop{
+  position:fixed;left:8px;right:8px;bottom:calc(56px + env(safe-area-inset-bottom));
+  width:auto;z-index:460;
+ }
+}
+</style>
 </body></html>
