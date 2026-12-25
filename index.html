@@ -4239,7 +4239,7 @@ ho(){const yl=hk==='yl',L=live('handovers').filter(h=>(h.kind||'bs')===hk&&h.dat
  ${tbl(['Ngày','Họ tên','Tuổi / Giới','Mã HS','Chẩn đoán',yl?'Nội dung bàn giao y lệnh':'Nội dung bàn giao',yl?'ĐD giao':'BS giao',yl?'ĐD nhận':'BS nhận','Xác nhận',''],L.map(h=>`<tr><td>${esc(h.date)}</td><td><b>${esc(h.name)}</b></td><td>${esc(h.age)} / ${esc(h.sex)}</td><td>${esc(h.code)}</td><td>${esc(h.dx)}</td><td style="white-space:pre-wrap;min-width:220px">${esc(h.content)}</td><td>${esc(h.from)}</td><td>${esc(h.to)}</td><td>${h.ack?`<span class="tag ok">Đã xem · ${esc(h.ack)}${h.ackAt?' '+tm(h.ackAt):''}</span>`:h.to===me?`<button class="b p" onclick="ackHo('${h.id}')">Xác nhận</button>`:'<span class="tag w">Chưa xem</span>'}</td><td>${A('handovers',h.id)}</td></tr>`).join(''),'Không có bàn giao ngày này.')}</div>`},
 
 rv(){const P=live('patients'),tm=P.filter(p=>dcd(p)===TOM),ls=P.filter(p=>dcd(p)===rd),H=['STT','Họ tên','Mã BA','Phòng / Giường','Ngày vào','Số ngày','Chẩn đoán','BS ĐT','Hồ sơ',''];
- const row=(p,idx)=>{const h=hs(p),sb=(!p.outType||p.outType==='ra_vien')?(p.dcSession==='chieu'?'<span class="sess-bdg c">🌇 Chiều</span>':'<span class="sess-bdg s">🌅 Sáng</span>'):'';return `<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><b>${esc(p.name)}</b> ${sb} ${bdg(p)}</td><td>${esc(p.code)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td>${days(p)}</td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td><td><span class="tag ${h.c}">${h.t}</span><br>${can('hs')?`<button class="b" style="margin-top:4px" onclick="hsForm('${p.id}')">Kiểm tra</button>`:''}</td><td>${dcd(p)>=TODAY?`<button class="l" onclick="dcForm('${p.id}')">Sửa ngày</button><button class="l d" onclick="dcCancel('${p.id}')">Hủy ra viện</button>`:'<span class="tag">Đã khóa</span>'}</td></tr>`};
+ const row=(p,idx)=>{const h=hs(p),sb=(!p.outType||p.outType==='ra_vien')?(p.dcSession==='chieu'?'<span class="sess-bdg c">🌇 Chiều</span>':'<span class="sess-bdg s">🌅 Sáng</span>'):'';return `<tr><td class="pt-stt-td"><span class="pt-stt">${idx+1}</span></td><td><b>${esc(p.name)}</b> ${sb} ${bdg(p)}</td><td>${esc(p.code)}</td><td>${esc(p.room)} - ${esc(p.bed)}</td><td>${esc(p.admitDate)}</td><td>${days(p)}</td><td>${esc(p.dx)}</td><td>${esc(p.doctor)}</td><td class="rv-hs-cell"><div class="rv-hs-box st-${h.c||'none'}"><span class="rv-hs-pill">${h.t}</span>${can('hs')?`<button type="button" class="rv-hs-btn" onclick="hsForm('${p.id}')">${(h.c==='bad'||h.c==='w')?'Sửa / KT':'Kiểm tra'}</button>`:''}</div></td><td>${dcd(p)>=TODAY?`<button class="l" onclick="dcForm('${p.id}')">Sửa ngày</button><button class="l d" onclick="dcCancel('${p.id}')">Hủy ra viện</button>`:'<span class="tag">Đã khóa</span>'}</td></tr>`};
  return `<div class="card rv-mob-wrap"><div class="tools"><h2 style="margin:0">Dự kiến ra viện ngày mai</h2><span class="tag w">${TOM}</span><span class="sp"></span><button class="b" onclick="rvPrint('${TOM}')">In DS</button><button class="b" onclick="rvPreview('${TOM}')">Xuất Word</button><button class="b p" onclick="dcForm()">+ Thêm bệnh nhân ra viện</button></div>${tbl(H,tm.map(row).join(''),'Chưa có bệnh nhân dự kiến ra viện ngày mai.')}</div>
  <div class="card rv-mob-wrap"><div class="tools"><h2 style="margin:0">Danh sách ra viện theo ngày</h2><span class="sp"></span><input type="date" value="${esc(rd)}" onchange="rd=this.value||TODAY;render()"><button class="b" onclick="rd=TODAY;render()">Hôm nay</button><button class="b" onclick="rd=TOM;render()">Ngày mai</button><button class="b" onclick="rvPrint('${esc(rd)}')">In DS</button><button class="b" onclick="rvPreview('${esc(rd)}')">Xuất Word</button></div>${tbl(H,ls.map(row).join(''),'Không có bệnh nhân ra viện ngày '+esc(rd)+'.')}<div class="mut" style="margin-top:8px">Mỗi bệnh nhân chỉ có một ngày ra viện. Xuất Word và In chỉ áp dụng cho riêng ngày được chọn.</div></div>`},
 us(){if(role!=='admin')return '<div class="card empty">Chỉ Admin được xem mục này.</div>';
@@ -12179,4 +12179,86 @@ body.dark #md .md-x:hover{
  else init();
 })();
 </script>
+<style id="rv-hs-status-css">
+.rv-hs-cell{min-width:138px;white-space:nowrap}
+.rv-hs-box{
+ display:inline-flex;flex-direction:column;align-items:stretch;gap:5px;
+ min-width:126px;padding:6px 8px;border-radius:11px;
+ border:1px solid var(--bd);background:var(--card);
+ transition:box-shadow .16s ease,transform .12s ease;
+}
+.rv-hs-box:hover{box-shadow:0 3px 10px rgba(15,23,42,.09)}
+.rv-hs-pill{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:800;
+ line-height:1.25;white-space:nowrap;letter-spacing:-.01em;
+}
+.rv-hs-pill::before{content:"";width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+.rv-hs-btn{
+ display:inline-flex;align-items:center;justify-content:center;
+ height:26px;padding:0 10px;border-radius:8px;cursor:pointer;
+ font-size:11.5px;font-weight:700;white-space:nowrap;
+ border:1px solid var(--bd);background:var(--card);color:var(--tx);
+ transition:all .15s ease;
+}
+.rv-hs-btn:hover{filter:brightness(.96);transform:translateY(-1px)}
+
+/* Chưa kiểm tra — Vàng hổ phách nổi bật dễ nhận biết */
+.rv-hs-box.st-none{background:#fffbeb;border-color:#fcd34d;border-left:4px solid #f59e0b}
+.rv-hs-box.st-none .rv-hs-pill{background:#fef3c7;color:#92400e}
+.rv-hs-box.st-none .rv-hs-pill::before{background:#f59e0b}
+.rv-hs-box.st-none .rv-hs-btn{border-color:#fbbf24;color:#b45309;background:#fff}
+
+/* Hồ sơ đạt — Xanh ngọc lục bảo tươi sáng */
+.rv-hs-box.st-ok{background:#ecfdf5;border-color:#6ee7b7;border-left:4px solid #10b981}
+.rv-hs-box.st-ok .rv-hs-pill{background:#d1fae5;color:#065f46}
+.rv-hs-box.st-ok .rv-hs-pill::before{background:#10b981}
+.rv-hs-box.st-ok .rv-hs-btn{border-color:#6ee7b7;color:#047857;background:#fff}
+
+/* Đã sửa hết — Xanh dương hài hòa */
+.rv-hs-box.st-fx{background:#eff6ff;border-color:#93c5fd;border-left:4px solid #2563eb}
+.rv-hs-box.st-fx .rv-hs-pill{background:#dbeafe;color:#1e40af}
+.rv-hs-box.st-fx .rv-hs-pill::before{background:#2563eb}
+.rv-hs-box.st-fx .rv-hs-btn{border-color:#93c5fd;color:#1d4ed8;background:#fff}
+
+/* Còn lỗi nhưng đã sửa một phần — Cam */
+.rv-hs-box.st-w{background:#fff7ed;border-color:#fdba74;border-left:4px solid #ea580c}
+.rv-hs-box.st-w .rv-hs-pill{background:#ffedd5;color:#9a3412}
+.rv-hs-box.st-w .rv-hs-pill::before{background:#ea580c}
+.rv-hs-box.st-w .rv-hs-btn{border-color:#fb923c;color:#c2410c;background:#fff}
+
+/* Còn lỗi chưa sửa — Đỏ đậm dễ phát hiện ngay */
+.rv-hs-box.st-bad{background:#fef2f2;border-color:#fda4af;border-left:4px solid #e11d48}
+.rv-hs-box.st-bad .rv-hs-pill{background:#ffe4e6;color:#9f1239}
+.rv-hs-box.st-bad .rv-hs-pill::before{background:#e11d48;box-shadow:0 0 0 3px rgba(225,29,72,.18)}
+.rv-hs-box.st-bad .rv-hs-btn{border-color:#fb7185;color:#be123c;background:#fff}
+
+/* Dark mode harmony */
+:root[data-theme="dark"] .rv-hs-box.st-none{background:rgba(245,158,11,.13);border-color:rgba(251,191,36,.42);border-left-color:#f59e0b}
+:root[data-theme="dark"] .rv-hs-box.st-none .rv-hs-pill{background:rgba(245,158,11,.22);color:#fde68a}
+:root[data-theme="dark"] .rv-hs-box.st-none .rv-hs-btn{background:rgba(15,23,42,.55);border-color:rgba(251,191,36,.45);color:#fde68a}
+
+:root[data-theme="dark"] .rv-hs-box.st-ok{background:rgba(16,185,129,.13);border-color:rgba(52,211,153,.4);border-left-color:#10b981}
+:root[data-theme="dark"] .rv-hs-box.st-ok .rv-hs-pill{background:rgba(16,185,129,.22);color:#a7f3d0}
+:root[data-theme="dark"] .rv-hs-box.st-ok .rv-hs-btn{background:rgba(15,23,42,.55);border-color:rgba(52,211,153,.42);color:#a7f3d0}
+
+:root[data-theme="dark"] .rv-hs-box.st-fx{background:rgba(59,130,246,.14);border-color:rgba(96,165,250,.42);border-left-color:#3b82f6}
+:root[data-theme="dark"] .rv-hs-box.st-fx .rv-hs-pill{background:rgba(59,130,246,.24);color:#bfdbfe}
+:root[data-theme="dark"] .rv-hs-box.st-fx .rv-hs-btn{background:rgba(15,23,42,.55);border-color:rgba(96,165,250,.45);color:#bfdbfe}
+
+:root[data-theme="dark"] .rv-hs-box.st-w{background:rgba(234,88,12,.14);border-color:rgba(251,146,60,.44);border-left-color:#f97316}
+:root[data-theme="dark"] .rv-hs-box.st-w .rv-hs-pill{background:rgba(234,88,12,.25);color:#fed7aa}
+:root[data-theme="dark"] .rv-hs-box.st-w .rv-hs-btn{background:rgba(15,23,42,.55);border-color:rgba(251,146,60,.45);color:#fed7aa}
+
+:root[data-theme="dark"] .rv-hs-box.st-bad{background:rgba(225,29,72,.15);border-color:rgba(251,113,133,.48);border-left-color:#f43f5e}
+:root[data-theme="dark"] .rv-hs-box.st-bad .rv-hs-pill{background:rgba(225,29,72,.28);color:#fecdd3}
+:root[data-theme="dark"] .rv-hs-box.st-bad .rv-hs-btn{background:rgba(15,23,42,.55);border-color:rgba(251,113,133,.48);color:#fecdd3}
+
+@media(max-width:760px){
+ .rv-mob-wrap .tw > table td:nth-child(9) .rv-hs-box{
+  flex-direction:row;align-items:center;justify-content:space-between;
+  min-width:0;width:100%;padding:6px 8px;
+ }
+}
+</style>
 </body></html>
