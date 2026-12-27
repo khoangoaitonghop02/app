@@ -2029,6 +2029,51 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
   if(o.zalo!==v.zalo&&o.zalo!==ZS[0]){o.zaloBy=me||'Ẩn danh';o.zaloAt=Date.now()}
   if(id&&(v.bed!=o.bed||v.room!==o.room))log('Chuyển giường',o.name+': '+v.room+' g'+v.bed+' → '+o.room+' g'+o.bed);
   if(o.bhyt)o.bhyt=String(o.bhyt).replace(/\s+/g,'').toUpperCase();
+  if(!id){
+   const nNm=nz(o.name||'');
+   const nAd=String(o.admitDate||'').trim();
+   const nCd=String(o.code||'').trim();
+   const nBh=String(o.bhyt||'').trim();
+   const nPh=String(o.phone||'').trim();
+   const nAg=String(o.age||'').trim();
+   const nSx=String(o.sex||'').trim();
+   const dups=(D.patients||[]).filter(p=>{
+    if(!p||p.gone)return false;
+    if(String(p.admitDate||'').trim()!==nAd)return false;
+    const reasons=[];
+    if(nCd&&String(p.code||'').trim()===nCd)reasons.push('Mã BA');
+    if(nBh&&String(p.bhyt||'').replace(/\s+/g,'').toUpperCase()===nBh)reasons.push('Thẻ BHYT');
+    if(nNm&&nz(p.name||'')===nNm){
+     const samePh=nPh&&ph(p.phone||'')===nPh;
+     const sameAg=nAg&&String(p.age||'').trim()===nAg;
+     const sameSx=nSx&&String(p.sex||'').trim()===nSx;
+     if(samePh)reasons.push('Họ tên + SĐT');
+     else if(sameAg)reasons.push('Họ tên + Tuổi');
+     else if(sameSx)reasons.push('Họ tên + Giới tính');
+     else reasons.push('Họ tên');
+    }else if(nPh&&ph(p.phone||'')===nPh){
+     reasons.push('SĐT');
+    }
+    if(reasons.length){p._dupReasons=reasons.join(', ');return true;}
+    return false;
+   });
+   if(dups.length){
+    const lines=dups.slice(0,4).map(p=>{
+     const rsn=p._dupReasons||'Trùng thông tin';
+     delete p._dupReasons;
+     const st=isDc(p)?'Đã ra viện/chuyển':'Đang điều trị';
+     const byTxt=p.updatedBy||p.doctor||'';
+     return `• ${p.name||''} (${p.age?p.age+'t · ':''}${p.sex||''}) — Mã BA: ${p.code||'—'} · ${shortRoom(p.room||'')} G${p.bed||'—'} · ${st}${byTxt?' · '+byTxt:''}\n   Khớp: ${rsn}`;
+    }).join('\n');
+    dups.slice(4).forEach(p=>{delete p._dupReasons;});
+    const more=dups.length>4?`\n... và ${dups.length-4} hồ sơ trùng khác.`:'';
+    const okDup=await ask(
+     `CẢNH BÁO TRÙNG BỆNH NHÂN (cùng ngày vào viện ${bnDF(nAd)})\n\nHệ thống phát hiện ${dups.length} hồ sơ đã có thông tin trùng với bệnh nhân bạn đang nhập:\n${lines}${more}\n\nVui lòng kiểm tra để tránh nhập trùng. Bạn có chắc vẫn muốn thêm mới?`,
+     {ok:'Vẫn thêm mới',cancel:'Kiểm tra lại',danger:true}
+    );
+    if(!okDup)return;
+   }
+  }
   if(!o.id)o.id=uid();
   if(prev)o.prevId=prev;
   put('patients',o,id?'Sửa':'Thêm');
