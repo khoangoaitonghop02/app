@@ -1958,7 +1958,7 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
  <div><label>Phòng</label><select name="room">${Object.keys(ROOMS).map(o=>`<option ${v.room===o?'selected':''}>${o}</option>`).join('')}</select></div>
  <div><label>Giường</label><input name="bed" type="number" min="1" value="${g('bed')}"><div class="chips" id="fb"></div></div>
  <div><label>BS điều trị</label>${sel('doctor',DOCS,v.doctor)}</div><div><label>ĐD chăm sóc</label>${sel('nurse',NURSES,v.nurse)}</div>
- <div class="w">${alEdHtml(AL0)}</div><div class="w"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="yc" style="width:auto" ${v.yc||kindOf(v.room)==='yc'?'checked':''}> Bệnh nhân yêu cầu (YC)</label></div><div class="w"><label>Chẩn đoán</label><textarea name="dx" rows="3">${g('dx')}</textarea></div>
+ <div class="w">${alEdHtml(AL0)}</div><div class="w"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="yc" style="width:auto" ${v.yc||kindOf(v.room)==='yc'?'checked':''}> Bệnh nhân yêu cầu (YC)</label></div><div class="w"><label>Chẩn đoán${id?'':' <span style="color:#e11d48">*</span>'}</label><textarea name="dx" rows="3" placeholder="Nhập chẩn đoán bệnh nhân...">${g('dx')}</textarea></div>
  <div class="w" style="margin-top:4px;padding:8px 10px;border-radius:9px;border:1px solid color-mix(in srgb,#0891b2 40%,var(--bd));background:color-mix(in srgb,#0891b2 7%,var(--card))">
   <label style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer;font-weight:700;color:#0e7490"><input type="checkbox" name="sameDay" id="sameDayChk" style="width:auto" ${v.sameDay?'checked':''}> ⚡ Bệnh nhân ra viện trong ngày (VD: rút JJ niệu quản)</label>
   <div class="mut" style="font-size:11.5px;margin-top:3px">Vẫn có trong danh sách khoa phòng hôm nay, tự động thêm lịch Ra viện hôm nay (tính 1 ngày điều trị cho thống kê) và chuyển vào Lưu trữ khi sang ngày mới.</div>
@@ -2189,6 +2189,8 @@ function editP(id,pre){if(!can('ptw'))return alert('Bạn chưa được cấp q
   const ao=alOut(AL0);if(ao.err)return alert(ao.err);if(!id&&!ao.alst){const _alBox=f.querySelector('.aled,[data-al],input[name="alst"]');if(_alBox){_alBox.scrollIntoView({behavior:'smooth',block:'center'});_alBox.style.outline='2px solid #e11d48';setTimeout(()=>{_alBox.style.outline='';},2400);}return alert('Bệnh nhân chưa khai thác tiền sử dị ứng thuốc');}o.alst=ao.alst;o.alg=ao.alg;o.bh=bhNext(v,o,!!id);
   o.name=String(o.name||'').normalize('NFC').toUpperCase().replace(/\s+/g,' ').trim();o.phone=ph(o.phone);o.code=String(o.code).trim();
   if(!/^\d{8}$/.test(o.code))return alert('Mã bệnh án phải đủ 8 chữ số.');
+  o.dx=String(o.dx||'').trim();
+  if(!id&&!o.dx){const _dxEl=F('dx');if(_dxEl){_dxEl.scrollIntoView({behavior:'smooth',block:'center'});_dxEl.style.outline='2px solid #e11d48';setTimeout(()=>{_dxEl.style.outline='';},2400);_dxEl.focus();}return alert('Vui lòng nhập chẩn đoán trước khi lưu bệnh nhân mới.');}
   if(o.phone&&!phOk(o.phone))return alert('Số điện thoại phải đủ 10 số (đầu 03/05/07/08/09).');
   if(o.admitDate>TODAY)return alert('Ngày vào viện không được sau ngày hôm nay.');
   const d=dcd(v);if(d&&o.admitDate>d)return alert('Ngày vào viện không được sau ngày ra viện ('+d+').');
@@ -4199,7 +4201,7 @@ function rdPrint(){const d=RD.od||TODAY,L=rdListDay(d);
  try{window.print()}catch(e){done();alert('Trình duyệt không cho in trực tiếp từ trang này.')}}
 // ===== Firebase (bản GitHub Pages): đăng nhập thật, đồng bộ Firestore =====
 const FB={auth:null,sec:null,map:null,me:null,fuid:'',un:[],dirAccs:[],noDir:false,out:null,mp:{fid:[],tid:[]}};
-const AUDIT_LIM=400;
+const AUDIT_LIM=150;
 const emailOf=(a,v)=>{const id=String(a.id).toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'')||'tk',n=v!=null?v:(a.ver||0);return id+(n?'.v'+n:'')+'@'+String((window.FIREBASE_CONFIG||{}).projectId||'khoa-ngoai-02')+'.web.app'};
 const fbErr=e=>{const c=(e&&e.code)||'';return({'auth/email-already-in-use':'Email đăng nhập đã tồn tại.','auth/weak-password':'Mật khẩu quá yếu.','auth/network-request-failed':'Không có kết nối mạng.','auth/too-many-requests':'Thao tác quá nhiều lần, thử lại sau ít phút.','permission-denied':'Không đủ quyền (hãy kiểm tra file quy tắc Firestore).'})[c]||('Lỗi: '+(c||(e&&e.message)||'không rõ'))};
 function fbLive(){const l=$('#lv');if(!l)return;const on=navigator.onLine&&!!FB.map;l.textContent=!FB.map?'Chưa đăng nhập':navigator.onLine?'Đồng bộ trực tiếp':'Mất mạng, dữ liệu đang lưu tạm trên máy';l.classList.toggle('on',on)}
@@ -4243,6 +4245,7 @@ function fbStart(){fbUnsub();FB.mp={fid:[],tid:[]};const adm=FB.map&&FB.map.role
  Object.keys(D).forEach(k=>{
   if(k==='audit'){if(adm)FB.un.push(db.collection('audit').orderBy('ts','desc').limit(AUDIT_LIM).onSnapshot(s=>{D.audit=mk(s);render()},fbLsErr))}
   else if(k==='msgs'){['fid','tid'].forEach(f=>FB.un.push(db.collection('msgs').where(f,'==',acc).onSnapshot(s=>{FB.mp[f]=mk(s);const m=new Map();[...FB.mp.fid,...FB.mp.tid].forEach(x=>m.set(x.id,x));D.msgs=[...m.values()];render()},fbLsErr)))}
+  else if(k==='surgeries'){const cut=addD(TODAY,-30);FB.suCut=cut;FB.un.push(db.collection('surgeries').where('date','>=',cut).onSnapshot(s=>{const lv=mk(s),ids=new Set(lv.map(x=>x.id)),old=(FB.histSu||[]).filter(x=>!ids.has(x.id));D.surgeries=[...lv,...old];render()},fbLsErr))}
   else FB.un.push(db.collection(k).onSnapshot(s=>{D[k]=mk(s);if(k==='users'){ready=true;syncStaff();lkFill();if(role==='admin')fbDirHeal()}if(k==='cfg'){applyBeds();cfgOk=true}render()},fbLsErr))});
  fbLive()}
 function fbStop(){fbUnsub();const p=Promise.race([db.waitForPendingWrites().catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
@@ -12561,4 +12564,253 @@ body.dark #md .md-x:hover{
  border-color:rgba(251,191,36,.45)!important;
 }
 </style>
+<style id="stats-archive-css">
+#sa-top-bar{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ margin:0 0 12px;padding:10px 14px;border-radius:12px;
+ border:1px solid color-mix(in srgb,#2563eb 32%,var(--bd));
+ background:linear-gradient(135deg,color-mix(in srgb,#2563eb 8%,var(--card)),color-mix(in srgb,#0d9488 6%,var(--card)));
+ font-size:13px;
+}
+#sa-top-bar .sa-l{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;line-height:1.4}
+#sa-top-bar .sa-l b{color:#1d4ed8}
+:root[data-theme="dark"] #sa-top-bar .sa-l b{color:#93c5fd}
+#sa-top-bar .sa-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sa-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.sa-tbl th,.sa-tbl td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left}
+.sa-tbl th{background:color-mix(in srgb,var(--bd) 28%,transparent);font-weight:800;font-size:11.5px;white-space:nowrap}
+.sa-tbl td.num,.sa-tbl th.num{text-align:center}
+.sa-note{
+ padding:9px 11px;border-radius:10px;font-size:12px;line-height:1.45;margin-bottom:10px;
+ background:color-mix(in srgb,#f59e0b 10%,var(--card));border:1px solid color-mix(in srgb,#f59e0b 35%,var(--bd));
+ color:var(--tx);
+}
+.sa-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sa-row input[type="month"]{height:36px;border-radius:9px;border:1px solid var(--bd);padding:0 10px;background:var(--card);color:var(--tx);font-weight:700}
+</style>
+<script id="stats-archive-js">
+(function(){
+ function saSavedMonths(){
+  return (D.cfg||[]).filter(z=>z&&z.id&&z.id.indexOf('stats_')===0&&z.ym).sort((a,b)=>a.ym<b.ym?1:-1);
+ }
+
+ window.fbLoadFullSurgeries=async()=>{
+  if(!db){rdToast('Đang chạy chế độ dữ liệu trên máy (đã có đủ).');return;}
+  if(FB.histSuLoaded){rdToast('Đã tải toàn bộ lịch sử ca mổ rồi.');return;}
+  const cut=FB.suCut||addD(TODAY,-30);
+  try{
+   const snap=await db.collection('surgeries').where('date','<',cut).get();
+   FB.histSu=snap.docs.map(d=>({id:d.id,...d.data()}));
+   FB.histSuLoaded=true;
+   const ids=new Set((D.surgeries||[]).map(x=>x.id));
+   D.surgeries=[...(D.surgeries||[]),...FB.histSu.filter(x=>!ids.has(x.id))];
+   rdToast('Đã tải thêm '+FB.histSu.length+' ca mổ cũ (chỉ đọc 1 lần).');
+   render();
+  }catch(e){
+   alert('Không tải được lịch sử ca mổ: '+(e.message||e));
+  }
+ };
+
+ function saComputeMonth(ym){
+  const isYm=d=>String(d||'').slice(0,7)===ym;
+  const pts=(D.patients||[]).filter(p=>p&&!p.gone);
+  const sus=(D.surgeries||[]).filter(s=>s&&!s.gone);
+
+  const admitPts=pts.filter(p=>isYm(p.admitDate));
+  const dcPts=pts.filter(p=>isYm(dcd(p)));
+  let totalLos=0;
+  dcPts.forEach(p=>{
+   const a=p.admitDate,d=dcd(p);
+   if(a&&d)totalLos+=Math.max(1,Math.round((new Date(d)-new Date(a))/864e5));
+  });
+
+  const byDoc={};
+  const addDoc=(name,k,v)=>{const n=name||'Chưa phân BS';if(!byDoc[n])byDoc[n]={admit:0,dc:0,los:0,lead:0,a1:0,a2:0};byDoc[n][k]+=v;};
+  admitPts.forEach(p=>addDoc(p.doctor,'admit',1));
+  dcPts.forEach(p=>{
+   addDoc(p.doctor,'dc',1);
+   const a=p.admitDate,d=dcd(p);
+   if(a&&d)addDoc(p.doctor,'los',Math.max(1,Math.round((new Date(d)-new Date(a))/864e5)));
+  });
+
+  const moSus=sus.filter(s=>isYm(s.date));
+  const isDone=s=>['Đã mổ','Đã mổ xong','Đã về khoa'].includes(s.status||'');
+  const isPostpone=s=>/^Hoãn/.test(s.status||'');
+  let suTotal=moSus.length,suDone=0,suElect=0,suEmer=0,suHoan=0;
+  moSus.forEach(s=>{
+   if(isPostpone(s)){suHoan++;return;}
+   if(isDone(s))suDone++;
+   if(s.stype==='Mổ cấp cứu')suEmer++;else suElect++;
+   if(s.lead)addDoc(s.lead,'lead',1);
+   if(s.assist1)addDoc(s.assist1,'a1',1);
+   if(s.assist2)addDoc(s.assist2,'a2',1);
+  });
+
+  // HSBA errors on discharged patients in this month
+  let hsErr=0,hsOk=0;
+  dcPts.forEach(p=>{
+   if(p.hsba){
+    const vals=Object.values(p.hsba.m||{});
+    if(vals.some(x=>x==='e'))hsErr++;else hsOk++;
+   }
+  });
+
+  return{
+   id:'stats_'+ym,
+   ym,
+   admitN:admitPts.length,
+   dcN:dcPts.length,
+   totalLos,
+   avgLos:dcPts.length?+(totalLos/dcPts.length).toFixed(1):0,
+   suTotal,
+   suDone,
+   suElect,
+   suEmer,
+   suHoan,
+   hsOk,
+   hsErr,
+   byDoc,
+   savedAt:Date.now(),
+   savedBy:me||'Admin',
+   _dcIds:dcPts.map(p=>p.id),
+   _suIds:moSus.map(s=>s.id)
+  };
+ }
+
+ window.saOpenModal=async()=>{
+  if(db&&!FB.histSuLoaded){
+   try{
+    const cut=FB.suCut||addD(TODAY,-30);
+    const snap=await db.collection('surgeries').where('date','<',cut).get();
+    FB.histSu=snap.docs.map(d=>({id:d.id,...d.data()}));
+    FB.histSuLoaded=true;
+    const ids=new Set((D.surgeries||[]).map(x=>x.id));
+    D.surgeries=[...(D.surgeries||[]),...FB.histSu.filter(x=>!ids.has(x.id))];
+   }catch(e){}
+  }
+  const saved=saSavedMonths();
+  const prevD=new Date(TODAY+'T00:00:00');
+  prevD.setMonth(prevD.getMonth()-1);
+  const defYm=prevD.toISOString().slice(0,7);
+
+  modal(`<div class="bx" style="width:min(820px,100%)">
+   <h2>Chốt sổ thống kê tháng &amp; Tiết kiệm dữ liệu</h2>
+   <div class="sa-note">Lưu lại toàn bộ số liệu tổng hợp của tháng vào <b>1 bản ghi duy nhất</b> (<code>stats_YYYY-MM</code>, ~1 KB). Sau khi chốt sổ, Admin có thể xóa an toàn các ca mổ cũ và hồ sơ <b>đã ra viện</b> của tháng đó mà <b>vẫn giữ nguyên số liệu thống kê</b>.</div>
+   ${role==='admin'?`<div class="sa-row">
+    <label style="margin:0;font-weight:700">Chọn tháng chốt sổ:</label>
+    <input type="month" id="saYm" value="${defYm}">
+    <button type="button" class="b p" id="saSaveOnly">Chốt sổ (Giữ chi tiết)</button>
+    <button type="button" class="b" id="saSaveClean" style="border-color:#e11d48;color:#e11d48">Chốt sổ &amp; Xóa chi tiết tháng này</button>
+   </div><div id="saPrev" class="mut" style="font-size:12.5px;margin-bottom:10px"></div>`:'<div class="mut" style="font-size:12.5px;margin-bottom:10px">Chỉ tài khoản Admin mới được chốt sổ hoặc dọn chi tiết tháng cũ.</div>'}
+   <h3 style="margin:10px 0 4px;font-size:14px">Các tháng đã chốt sổ (${saved.length})</h3>
+   <div class="tw">${saved.length?`<table class="sa-tbl"><thead><tr><th>Tháng</th><th class="num">BN vào</th><th class="num">BN ra</th><th class="num">TB ngày ĐT</th><th class="num">Ca mổ</th><th class="num">Phiên / CC</th><th class="num">Hoãn</th><th>Cập nhật</th></tr></thead><tbody>${saved.map(z=>`<tr><td><b>${esc(z.ym)}</b></td><td class="num">${z.admitN||0}</td><td class="num">${z.dcN||0}</td><td class="num">${z.avgLos||0}</td><td class="num"><b>${z.suDone||0}</b>/${z.suTotal||0}</td><td class="num">${z.suElect||0} / ${z.suEmer||0}</td><td class="num">${z.suHoan||0}</td><td style="font-size:11.5px;color:var(--mut)">${esc(z.savedBy||'')} · ${z.savedAt?new Date(z.savedAt).toLocaleDateString('vi-VN'):''}</td></tr>`).join('')}</tbody></table>`:'<div class="mut" style="padding:12px 0">Chưa có tháng nào được chốt sổ.</div>'}</div>
+   <div class="tools" style="margin-top:12px">
+    ${typeof stoBackup==='function'?'<button type="button" class="b" onclick="stoBackup(false)">Sao lưu JSON trước khi xóa</button>':''}
+    <span class="sp"></span>
+    <button type="button" class="b" onclick="closeM()">Đóng</button>
+   </div>
+  </div>`);
+
+  const ymEl=document.getElementById('saYm');
+  const pvEl=document.getElementById('saPrev');
+  const updPrev=()=>{
+   if(!ymEl||!pvEl)return;
+   const ym=ymEl.value;if(!ym)return;
+   const st=saComputeMonth(ym);
+   pvEl.innerHTML=`Dự kiến tháng <b>${esc(ym)}</b>: <b>${st.admitN}</b> BN vào · <b>${st.dcN}</b> BN đã ra viện · <b>${st.suTotal}</b> ca mổ (<b>${st.suDone}</b> đã mổ, <b>${st.suHoan}</b> hoãn).`;
+  };
+  if(ymEl){ymEl.onchange=updPrev;updPrev();}
+
+  const saveBtn=document.getElementById('saSaveOnly');
+  if(saveBtn)saveBtn.onclick=async()=>{
+   const ym=ymEl.value;if(!ym)return alert('Hãy chọn tháng.');
+   const st=saComputeMonth(ym);
+   const rec={...st};delete rec._dcIds;delete rec._suIds;
+   await put('cfg',rec,'Chốt sổ thống kê tháng '+ym);
+   rdToast('Đã chốt sổ thống kê tháng '+ym);
+   saOpenModal();
+  };
+
+  const clnBtn=document.getElementById('saSaveClean');
+  if(clnBtn)clnBtn.onclick=async()=>{
+   const ym=ymEl.value;if(!ym)return alert('Hãy chọn tháng.');
+   if(ym>=TODAY.slice(0,7))return alert('Chỉ được xóa chi tiết của các tháng đã kết thúc (trước tháng hiện tại).');
+   const st=saComputeMonth(ym);
+   const dcIds=st._dcIds||[],suIds=st._suIds||[];
+   const ok=await ask(
+    `Chốt sổ tháng ${ym} và XÓA chi tiết cũ?
+
+`
+    +`• Lưu tổng hợp vào 1 bản ghi stats_${ym} (~1 KB)
+`
+    +`• Xóa ${dcIds.length} hồ sơ bệnh nhân ĐÃ RA VIỆN trong tháng ${ym}
+`
+    +`• Xóa ${suIds.length} ca mổ trong tháng ${ym}
+`
+    +`• Bệnh nhân ĐANG ĐIỀU TRỊ sẽ KHÔNG bị xóa.
+
+`
+    +`Khuyến nghị: Bấm "Sao lưu JSON" trước khi xóa. Bạn chắc chắn tiếp tục?`,
+    {ok:'Chốt sổ & Xóa',cancel:'Hủy',danger:true}
+   );
+   if(!ok)return;
+   const rec={...st};delete rec._dcIds;delete rec._suIds;
+   await put('cfg',rec,'Chốt sổ thống kê tháng '+ym);
+   clnBtn.disabled=true;clnBtn.textContent='Đang dọn...';
+   try{
+    for(const id of dcIds){if(typeof rmDoc==='function')await rmDoc('patients',id);D.patients=(D.patients||[]).filter(x=>x.id!==id);}
+    for(const id of suIds){if(typeof rmDoc==='function')await rmDoc('surgeries',id);D.surgeries=(D.surgeries||[]).filter(x=>x.id!==id);if(FB.histSu)FB.histSu=FB.histSu.filter(x=>x.id!==id);}
+    rdToast(`Đã chốt sổ ${ym} & dọn ${dcIds.length} BN + ${suIds.length} ca mổ`);
+    saOpenModal();render();
+   }catch(e){
+    alert('Lỗi khi dọn dữ liệu: '+(e.message||e));
+    clnBtn.disabled=false;clnBtn.textContent='Chốt sổ & Xóa chi tiết tháng này';
+   }
+  };
+ };
+
+ function saSyncBar(){
+  const main=document.getElementById('main');
+  const existing=document.getElementById('sa-top-bar');
+  if(!main||!curId||(view!=='tk'&&view!=='sto'&&view!=='ar')){
+   if(existing)existing.remove();
+   return;
+  }
+  const savedN=saSavedMonths().length;
+  const histOk=!db||!!FB.histSuLoaded;
+  const html=`<div class="sa-l">
+   <span>📊</span>
+   <div><b>Tối ưu dữ liệu:</b> Lịch mổ đang đồng bộ <b>30 ngày gần nhất</b>${histOk?' (đã tải thêm lịch sử cũ)':''} · Đã chốt sổ <b>${savedN}</b> tháng.</div>
+  </div>
+  <div class="sa-r">
+   ${(!histOk)?'<button type="button" class="b" style="padding:5px 10px;font-size:12px" onclick="fbLoadFullSurgeries()">Tải ca mổ cũ (1 lần)</button>':''}
+   <button type="button" class="b p" style="padding:5px 11px;font-size:12px" onclick="saOpenModal()">Chốt sổ tháng</button>
+  </div>`;
+  if(existing){
+   if(existing.innerHTML!==html)existing.innerHTML=html;
+  }else{
+   const bar=document.createElement('div');
+   bar.id='sa-top-bar';
+   bar.innerHTML=html;
+   main.prepend(bar);
+  }
+ }
+
+ function init(){
+  const _origRender=window.render;
+  if(typeof _origRender==='function'&&!_origRender._saWrapped){
+   const w=function(){
+    const r=_origRender.apply(this,arguments);
+    try{saSyncBar();}catch(e){}
+    return r;
+   };
+   w._saWrapped=true;
+   window.render=w;
+  }
+  setTimeout(saSyncBar,500);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+ else init();
+})();
+</script>
 </body></html>
