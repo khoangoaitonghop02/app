@@ -3890,7 +3890,8 @@ function rdPost(p){const isDone=s=>['Đã mổ','Đã mổ xong','Đã về khoa
  const w=L.filter(s=>!isDone(s)).sort((a,b)=>a.date<b.date?-1:1)[0];
  if(w){const n=Math.round((new Date(w.date)-new Date(TODAY))/864e5);if(n<0)return{t:'late',label:'Quá lịch mổ',sub:'Lịch '+bnDF(w.date)+' chưa cập nhật tình trạng',cls:'lt'};return{t:'wait',n,label:n===0?'Mổ hôm nay':'Chờ mổ '+(n===1?'ngày mai':'sau '+n+' ngày'),sub:bnDF(w.date)+(w.method?' · '+w.method:''),cls:'wt'}}
  return{t:'none',label:'Chưa có chỉ định mổ',sub:'',cls:''}}
-function rdList(){let L=act();const k=nz(RD.q);
+const rdPts=()=>live('patients').filter(p=>!isDc(p)||dcd(p)===TODAY);
+function rdList(){let L=rdPts();const k=nz(RD.q);
  if(RD.doc==='me')L=L.filter(p=>p.doctor===me);else if(RD.doc)L=L.filter(p=>p.doctor===RD.doc);
  if(RD.room)L=L.filter(p=>p.room===RD.room);
  if(k)L=L.filter(p=>nz([p.name,p.bed,p.room,p.dx,p.doctor,p.code].join(' ')).includes(k));
@@ -3899,13 +3900,13 @@ function rdList(){let L=act();const k=nz(RD.q);
  const cmp={bed:(a,b)=>bd(a)-bd(b)||a.name.localeCompare(b.name),room:(a,b)=>ri(a.room)-ri(b.room)||bd(a)-bd(b),doc:(a,b)=>(a.doctor||'~').localeCompare(b.doctor||'~')||ri(a.room)-ri(b.room)||bd(a)-bd(b),day:(a,b)=>days(b)-days(a)||bd(a)-bd(b)}[RD.sort]||((a,b)=>bd(a)-bd(b));
  return L.sort(cmp)}
 function rdCard(p){const po=rdPost(p),seen=!!rdSeenDoc(p.id),T=rdOrdersOf(p.id),pend=T.filter(x=>x.st==='new').length,al=alList(p).length,e=dcd(p),stc=days(p)>10?'#e11d48':days(p)>7?'#d97706':days(p)>3?'#2563eb':'#0d9488';
- return `<div class="rdcard ${seen?'seen':''}" style="--st:${stc}" onclick="rdOpen('${p.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')rdOpen('${p.id}')"><div class="rdbed"><small>GIƯỜNG</small>${esc(p.bed||'—')}</div><div class="rdm"><div class="rdn">${esc(p.name)}</div><div class="rdsub">${esc(p.age)} tuổi · ${esc(p.sex)} · ${esc(p.room)}</div><div class="rddx">${esc(p.dx||'Chưa ghi chẩn đoán')}</div><div class="rdcs"><span class="rdch dt">Ngày ĐT ${days(p)}</span>${po.t==='post'?`<span class="rdch po">${po.label}</span>`:po.t==='wait'?`<span class="rdch wt">${po.label}</span>`:po.t==='late'?`<span class="rdch lt">${po.label}</span>`:''}${al?'<span class="rdch alg">Dị ứng</span>':''}${e?`<span class="rdch rv">${e<=TODAY?'Ra viện':e===TOM?'Ra viện mai':'Dự kiến ra viện'}</span>`:''}${p.doctor?`<span class="rdch dc">${esc(p.doctor)}</span>`:''}${pend?`<span class="rdch pe">${pend} y lệnh chờ</span>`:T.length?`<span class="rdch ok">${T.length} y lệnh</span>`:''}</div></div>${can('rd')?`<button type="button" class="rdck" onclick="event.stopPropagation();rdToggleSeen('${p.id}')" aria-label="Đánh dấu đã khám" title="Đã khám">${svi(rdI.chk,22)}</button>`:''}</div>`}
+ return `<div class="rdcard ${seen?'seen':''} ${e===TODAY?'rv-today':''}" style="--st:${stc}" onclick="rdOpen('${p.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')rdOpen('${p.id}')"><div class="rdbed"><small>GIƯỜNG</small>${esc(p.bed||'—')}</div><div class="rdm"><div class="rdn">${esc(p.name)}</div><div class="rdsub">${esc(p.age)} tuổi · ${esc(p.sex)} · ${esc(p.room)}</div><div class="rddx">${esc(p.dx||'Chưa ghi chẩn đoán')}</div><div class="rdcs"><span class="rdch dt">Ngày ĐT ${days(p)}</span>${po.t==='post'?`<span class="rdch po">${po.label}</span>`:po.t==='wait'?`<span class="rdch wt">${po.label}</span>`:po.t==='late'?`<span class="rdch lt">${po.label}</span>`:''}${al?'<span class="rdch alg">Dị ứng</span>':''}${e?`<span class="rdch rv ${e===TODAY?'today':''}">${e===TODAY?((p.dcSession||'sang')==='chieu'?'🌇 RV chiều nay':'🌅 RV sáng nay'):e<TODAY?'Đã ra viện':e===TOM?'Ra viện mai':'Dự kiến ra viện'}</span>`:''}${p.doctor?`<span class="rdch dc">${esc(p.doctor)}</span>`:''}${pend?`<span class="rdch pe">${pend} y lệnh chờ</span>`:T.length?`<span class="rdch ok">${T.length} y lệnh</span>`:''}</div></div>${can('rd')?`<button type="button" class="rdck" onclick="event.stopPropagation();rdToggleSeen('${p.id}')" aria-label="Đánh dấu đã khám" title="Đã khám">${svi(rdI.chk,22)}</button>`:''}</div>`}
 function rdView(){if(!can('rd')&&!can('rdv'))return '<div class="card empty">Bạn chưa được cấp quyền xem mục Đi buồng.</div>';
  if(!RD.init){RD.init=1;RD.od=TODAY;if(role==='doctor'&&DOCS.includes(me))RD.doc='me'}
  if(!RD.od)RD.od=TODAY;const canBoth=can('rd')||can('rdv');if(!RD.tab||(RD.tab==='list'&&!canBoth)||(RD.tab==='sum'&&!canBoth))RD.tab=can('rd')?'list':'sum';
  const pendN=rdPend(),mcN=typeof window.mcMissCount==='function'?window.mcMissCount():0,mcIc='<path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"/><path d="m8.5 8.5 7 7"/>',tab=(k,l,ic,n)=>`<button type="button" class="${RD.tab===k?'on':''}" onclick="RD.tab='${k}';render()">${svi(ic,17)}<span>${l}</span>${n?`<i>${n}</i>`:''}</button>`;
  return `<div class="rdw"><div class="rdhd"><div class="rdtt"><h2>${can('rd')?'Đi buồng':'Đi buồng & Y lệnh'}</h2><span class="rdd">${dtFmt(TODAY)}</span></div>${canBoth?`<div class="rdtabs">${tab('list','Đi buồng',rdI.rx,0)}${tab('sum','Tổng hợp y lệnh',rdI.pen,pendN)}${tab('med','Kiểm tra thuốc',mcIc,mcN)}</div>`:''}</div>${RD.tab==='med'?(typeof window.mcView==='function'?window.mcView():''):RD.tab==='list'?rdListView():rdSumView()}</div>`}
-function rdListView(){const all=act(),L=rdList(),seenN=L.filter(p=>rdSeenDoc(p.id)).length,docs=[...new Set(all.map(p=>p.doctor).filter(Boolean))].sort(),cnt=d=>all.filter(p=>p.doctor===d).length,mine=all.filter(p=>p.doctor===me).length;
+function rdListView(){const all=rdPts(),L=rdList(),seenN=L.filter(p=>rdSeenDoc(p.id)).length,docs=[...new Set(all.map(p=>p.doctor).filter(Boolean))].sort(),cnt=d=>all.filter(p=>p.doctor===d).length,mine=all.filter(p=>p.doctor===me).length;
  const SRT=[['bed','Giường'],['room','Phòng'],['doc','Bác sĩ'],['day','Ngày ĐT']],CH=[['','Tất cả'],['unseen','Chưa khám'],['pend','Có y lệnh chờ'],['post','Hậu phẫu'],['wait','Chờ mổ'],['soon','Sắp ra viện'],['al','Dị ứng']];
  const dchip=(k,l,n)=>`<button type="button" class="rdc2 ${RD.doc===k?'on':''}" data-d="${esc(k)}" onclick="RD.doc=this.dataset.d;render()">${esc(l)}<i>${n}</i></button>`;
  let groups;if(RD.sort==='room'||RD.sort==='doc'){const m=new Map();L.forEach(p=>{const g=RD.sort==='room'?p.room:(p.doctor||'Chưa phân bác sĩ');if(!m.has(g))m.set(g,[]);m.get(g).push(p)});groups=[...m].map(([g,a])=>({g,a}))}else groups=[{g:'',a:L}];
@@ -12367,5 +12368,23 @@ body.dark #md .md-x:hover{
  background:rgba(245,158,11,.2);color:#b45309;
 }
 :root[data-theme="dark"] .dc-am-mini{color:#fcd34d}
+</style>
+<style id="rd-rv-today-css">
+.rdcard.rv-today{
+ border-color:color-mix(in srgb,#f59e0b 48%,var(--bd))!important;
+ background:linear-gradient(135deg,color-mix(in srgb,#fffbeb 72%,var(--card)),var(--card))!important;
+}
+:root[data-theme="dark"] .rdcard.rv-today{
+ border-color:rgba(251,191,36,.42)!important;
+ background:linear-gradient(135deg,rgba(245,158,11,.10),var(--card))!important;
+}
+.rdch.rv.today{
+ background:#fef3c7!important;color:#92400e!important;
+ border:1px solid #fcd34d!important;font-weight:800!important;
+}
+:root[data-theme="dark"] .rdch.rv.today{
+ background:rgba(245,158,11,.22)!important;color:#fde68a!important;
+ border-color:rgba(251,191,36,.45)!important;
+}
 </style>
 </body></html>
