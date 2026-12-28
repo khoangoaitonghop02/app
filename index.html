@@ -4237,11 +4237,18 @@ bd(){const a=act(),ad=role==='admin',names=Object.keys(ROOMS);if(bdr!=='*'&&!ROO
  const IA='<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',IE='<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',IW='<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',IS='<path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7z"/>',IK='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',IP='<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',ID='<path d="M4 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M2 21h20M12 12h.01"/>';
  const ic2=p=>{const L=[],e=dcd(p);if(p.admitDate===TODAY)L.push(['#16a34a',IA,'Nhập viện hôm nay']);if(e===TODAY)L.push(['#ea580c',IE,'Ra viện hôm nay']);else if(e===TOM)L.push(['#d97706',IE,'Dự kiến ra viện ngày mai']);if(hasOp(p))L.push(['#7c3aed',IC.su,'Có lịch mổ hôm nay']);if(alList(p).length)L.push(['#dc2626',IW,'Dị ứng thuốc: '+alList(p).map(x=>x.n).join(', ')]);if(isYcRoom(p.room))L.push(['#9333ea',IS,'Bệnh nhân yêu cầu']);if(days(p)>10)L.push(['#e11d48',IK,'Nằm trên 10 ngày']);return L};
  const bic=ps=>{const m=new Map();ps.forEach(p=>ic2(p).forEach(x=>m.set(x[2],x)));return[...m.values()].slice(0,5).map(x=>`<span class="sti" style="color:${x[0]}" title="${esc(x[2])}">${svi(x[1],16)}</span>`).join('')};
- const tile=(rm,b,i)=>{const ps=PS(rm,b),long=ps.some(p=>days(p)>10),cls=!ps.length?'free':long?'long':ps.length>1?'shr':'used',dim=bf!=='all'&&!pr(ps),
+ const dcAmOf=(rm,b)=>live('patients').filter(p=>p&&!p.gone&&p.room===rm&&+p.bed===+b&&dcd(p)===TODAY&&(p.dcSession||'sang')==='sang');
+ const tile=(rm,b,i)=>{const ps=PS(rm,b),dcp=dcAmOf(rm,b),long=ps.some(p=>days(p)>10),cls=!ps.length?'free':long?'long':ps.length>1?'shr':'used',dim=bf!=='all'&&!pr(ps),
   cfg=be&&ad?`<button type="button" class="bcfg" onclick="event.stopPropagation();bedMenu('${rm}',${b})" aria-label="Cấu hình giường ${b}">⚙</button>`:'',bi=svi(IC.bd,15);
-  if(!ps.length){const ck=!be&&can('ptw')?`onclick="editP(null,{room:'${rm}',bed:${b}})"`:'';return `<div class="bk free ${dim?'dim':''}" style="--i:${Math.min(i,40)}" ${ck} title="${ck?'Bấm để thêm bệnh nhân vào giường '+b:'Giường trống'}"><div class="bkf"><span class="bkn">${bi}<b>${b}</b></span><em>TRỐNG</em></div>${cfg}</div>`}
+  if(!ps.length){const ck=!be&&can('ptw')?`onclick="editP(null,{room:'${rm}',bed:${b}})"`:'';
+   if(dcp.length){
+    const gTip='Giường trống — vừa ra viện sáng: '+dcp.map(p=>p.name).join(', ');
+    return `<div class="bk free dc-am-ghost ${dim?'dim':''}" style="--i:${Math.min(i,40)}" ${ck} title="${esc(gTip)}"><div class="bkh"><span class="bkn">${bi}<b>${b}</b></span><span class="dc-am-pill">TRỐNG</span><span class="sp"></span><span class="dc-am-tag">🌅 RV sáng</span>${cfg}</div><div class="bkb dc-am-blur">${dcp.map(p=>`<div class="bkp dc-am-item" onclick="event.stopPropagation();ptQuick('${p.id}')" title="Bấm xem hồ sơ / Hoàn ra viện"><div class="bkr"><span class="pic ${p.sex==='Nữ'?'f':'m'}">${svi(IP,14)}</span><b>${esc(p.name)}</b></div><div class="bkm">${esc(p.age)} tuổi${p.doctor?' · '+esc(p.doctor):''} · Đã ra viện sáng</div></div>`).join('')}</div>${cfg}</div>`;
+   }
+   return `<div class="bk free ${dim?'dim':''}" style="--i:${Math.min(i,40)}" ${ck} title="${ck?'Bấm để thêm bệnh nhân vào giường '+b:'Giường trống'}"><div class="bkf"><span class="bkn">${bi}<b>${b}</b></span><em>TRỐNG</em></div>${cfg}</div>`}
   const tip=ps.map(p=>p.name+' · '+(p.dx||'')+' · BS '+(p.doctor||'')).join('\n');
-  return `<div class="bk ${cls} ${dim?'dim':''}" style="--i:${Math.min(i,40)}" title="${esc(tip)}"><div class="bkh"><span class="bkn">${bi}<b>${b}</b></span>${ps.length>1?`<span class="bsh">x${ps.length}</span>`:''}<span class="sp"></span>${bic(ps)}${cfg}</div><div class="bkb">${ps.map(p=>`<div class="bkp" onclick="ptQuick('${p.id}')"><div class="bkr"><span class="pic ${p.sex==='Nữ'?'f':'m'}">${svi(IP,14)}</span><b>${esc(p.name)}</b></div><div class="bkm">${esc(p.age)} tuổi${p.doctor?' · '+esc(p.doctor):''} · <span style="color:${stc(p)};font-weight:700">${days(p)} ngày</span></div><div class="bar2"><i style="width:${Math.min(100,days(p)*8)}%;background:${stc(p)}"></i></div></div>`).join('')}</div></div>`};
+  const dcpRows=dcp.length?dcp.map(p=>`<div class="bkp dc-am-item in-shared" onclick="event.stopPropagation();ptQuick('${p.id}')" title="Đã ra viện sáng nay — bấm xem hoặc Hoàn ra viện"><div class="bkr"><span class="pic ${p.sex==='Nữ'?'f':'m'}">${svi(IP,14)}</span><b>${esc(p.name)}</b><span class="dc-am-mini">RV sáng</span></div><div class="bkm">${esc(p.age)} tuổi${p.doctor?' · '+esc(p.doctor):''}</div></div>`).join(''):'';
+  return `<div class="bk ${cls} ${dim?'dim':''}" style="--i:${Math.min(i,40)}" title="${esc(tip)}"><div class="bkh"><span class="bkn">${bi}<b>${b}</b></span>${ps.length>1?`<span class="bsh">x${ps.length}</span>`:''}<span class="sp"></span>${bic(ps)}${cfg}</div><div class="bkb">${ps.map(p=>`<div class="bkp" onclick="ptQuick('${p.id}')"><div class="bkr"><span class="pic ${p.sex==='Nữ'?'f':'m'}">${svi(IP,14)}</span><b>${esc(p.name)}</b></div><div class="bkm">${esc(p.age)} tuổi${p.doctor?' · '+esc(p.doctor):''} · <span style="color:${stc(p)};font-weight:700">${days(p)} ngày</span></div><div class="bar2"><i style="width:${Math.min(100,days(p)*8)}%;background:${stc(p)}"></i></div></div>`).join('')}${dcpRows}</div></div>`};
  const head=rm=>{const L=ROOMS[rm],u=L.filter(b=>PS(rm,b).length).length,pc=L.length?Math.round(u/L.length*100):0;return `<div class="bdh" style="--zc:${RKC[kindOf(rm)]||'#64748b'}"><h2>${esc(rm)}</h2><span class="tag" style="background:var(--zc);color:#fff">${RKN[kindOf(rm)]}</span><span class="tag tt">Tổng số: <b>${L.length}</b> giường</span><span class="mut">${u} đang dùng · ${L.length-u} trống</span><span class="occ" title="Công suất phòng"><i style="width:${pc}%"></i></span><span class="sp"></span>${be&&ad?`<button class="b" data-r="${esc(rm)}" onclick="bedAdd(this.dataset.r)">+ Thêm giường</button><button class="b" data-r="${esc(rm)}" onclick="bedRenum(this.dataset.r)">Đánh số lại</button><button class="b" data-r="${esc(rm)}" onclick="roomEdit(this.dataset.r)">Sửa phòng</button><button class="b" data-r="${esc(rm)}" onclick="roomMove(this.dataset.r,-1)" title="Đưa lên trên">↑</button><button class="b" data-r="${esc(rm)}" onclick="roomMove(this.dataset.r,1)" title="Đưa xuống dưới">↓</button><button class="b" data-r="${esc(rm)}" onclick="roomDel(this.dataset.r)">Xóa phòng</button>`:''}</div>`};
  const rli=(key,label,u,n,col)=>{const r=n?u/n:0;return `<button type="button" class="rli ${bdr===key?'on':''}" data-r="${esc(key)}" onclick="bdSel(this.dataset.r)" style="--zc:${col}"><span class="rdo">${svi(ID,17)}</span><span class="rnm">${esc(label)}</span><span class="rbd ${n&&u>=n?'full':r>.85?'near':''}">${u}/${n}</span><i class="rfl" style="width:${Math.round(r*100)}%"></i></button>`};
  const list=rli('*','Tất cả phòng',used,tot,'#64748b')+names.map(rm=>{const L=ROOMS[rm];return rli(rm,rm,L.filter(b=>PS(rm,b).length).length,L.length,RKC[kindOf(rm)]||'#64748b')}).join('');
@@ -12305,5 +12312,60 @@ body.dark #md .md-x:hover{
   min-width:0;width:100%;padding:6px 8px;
  }
 }
+</style>
+<style id="bed-dc-am-ghost-css">
+.bk.dc-am-ghost{
+ position:relative;overflow:hidden;
+ border:1.5px dashed #10b981!important;
+ background:linear-gradient(135deg,color-mix(in srgb,#ecfdf5 86%,var(--card)),color-mix(in srgb,#f1f5f9 80%,var(--card)))!important;
+}
+:root[data-theme="dark"] .bk.dc-am-ghost{
+ background:linear-gradient(135deg,rgba(16,185,129,.10),rgba(15,23,42,.72))!important;
+ border-color:rgba(52,211,153,.55)!important;
+}
+.bk.dc-am-ghost .dc-am-pill{
+ display:inline-flex;align-items:center;
+ padding:1px 7px;border-radius:99px;margin-left:5px;
+ font-size:10px;font-weight:900;letter-spacing:.03em;
+ background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;
+}
+:root[data-theme="dark"] .bk.dc-am-ghost .dc-am-pill{
+ background:rgba(16,185,129,.22);color:#a7f3d0;border-color:rgba(52,211,153,.45);
+}
+.bk.dc-am-ghost .dc-am-tag{
+ display:inline-flex;align-items:center;gap:3px;
+ padding:1px 6px;border-radius:99px;
+ font-size:10px;font-weight:700;
+ background:rgba(245,158,11,.15);color:#b45309;
+}
+:root[data-theme="dark"] .bk.dc-am-ghost .dc-am-tag{
+ background:rgba(245,158,11,.22);color:#fcd34d;
+}
+.bk.dc-am-ghost .dc-am-blur{
+ opacity:.32;
+ filter:grayscale(.9) blur(.45px);
+ transition:opacity .18s ease,filter .18s ease;
+}
+.bk.dc-am-ghost:hover .dc-am-blur{
+ opacity:.72;
+ filter:grayscale(.25) blur(0px);
+}
+.bkp.dc-am-item.in-shared{
+ margin-top:4px;padding-top:5px;
+ border-top:1px dashed var(--bd);
+ opacity:.35;
+ filter:grayscale(.85) blur(.35px);
+ transition:opacity .18s ease,filter .18s ease;
+}
+.bkp.dc-am-item.in-shared:hover{
+ opacity:.8;
+ filter:grayscale(.2) blur(0px);
+}
+.dc-am-mini{
+ margin-left:auto;padding:0 5px;border-radius:99px;
+ font-size:9.5px;font-weight:700;
+ background:rgba(245,158,11,.2);color:#b45309;
+}
+:root[data-theme="dark"] .dc-am-mini{color:#fcd34d}
 </style>
 </body></html>
