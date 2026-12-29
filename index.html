@@ -2787,7 +2787,7 @@ const unread=()=>{if(!can('nt'))return 0;const ls=lastSeen();return activeNotes(
 const pendOrd=()=>typeof window.myGmOrders==='function'?window.myGmOrders().length:0;
 function toastNew(){if(!curId)return;const L=[];
  (can('nt')?activeNotes():[]).forEach(n=>{if(n.at>loginAt&&n.by!==me&&!toasted.has(n.id)){toasted.add(n.id);L.push((n.pr==='Khẩn'?'[KHẨN] ':'')+n.by+': '+n.t)}});
- live('sorders').forEach(o=>{if(can('od')&&!o.done&&o.at>loginAt&&!toasted.has(o.id)){toasted.add(o.id);L.push('Y lệnh bổ sung từ GMHS: '+o.t)}
+ live('sorders').forEach(o=>{if(o.id==='gm_staff'||o.kind==='gm_staff')return;if(can('od')&&!o.done&&o.at>loginAt&&!toasted.has(o.id)){toasted.add(o.id);L.push('Y lệnh bổ sung từ GMHS: '+o.t)}
   if(can('ord')&&o.done&&o.dat>loginAt&&!toasted.has(o.id+'d')){toasted.add(o.id+'d');L.push('Đã thực hiện y lệnh: '+o.t)}});
  (can('ms')?msgLive():[]).forEach(m=>{if(m.tid===curId&&m.at>loginAt&&!toasted.has(m.id)){toasted.add(m.id);L.push('Tin nhắn riêng từ '+m.fname+': '+(m.title||''))}});
  (can('rdv')&&role==='nurse'?rdO():[]).forEach(o=>{if(o.at>loginAt&&o.by!==me&&!toasted.has(o.id)){toasted.add(o.id);L.push('Y lệnh đi buồng · G'+(o.bed||'?')+' '+o.pn+': '+(RTM[o.kind]||RTM.kh).n+(o.det?' ('+o.det+')':''))}});
@@ -3990,7 +3990,7 @@ function retVictims(k,r){const V={},add=(c,d)=>{(V[c]=V[c]||[]).push(d)},ms=retN
  else if(k==='duty'){if(ms!=null){const lm=dtYm(lim);D.duty.forEach(x=>{if(!x||!x.id||x.gone)return;const old=x.id.indexOf('m-')===0?x.id.slice(2)<lm:x.id<lim;if(old)add('duty',x)})}}
  else if(k==='hsimg'){if(D.patients.length)D.hsimg.forEach(x=>{if(!x.data||x.gone)return;const p=pm[x.pid],suImg=x.key&&x.key.startsWith('su|');if(!p||p.deleted||(isDc(p)&&(suImg||(r&&TODAY>addD(dcd(p),days)))))add('hsimg',x)})}
  else if(k==='handovers'){if(ms!=null)D.handovers.forEach(x=>{const t=x.at||x.createdAt||x.updatedAt||0;if(!x.gone&&t&&Date.now()-t>=ms)add('handovers',x)})}
- else if(k==='sorders'){if(ms!=null)D.sorders.forEach(x=>{if(!x.gone&&x.at&&Date.now()-x.at>=ms)add('sorders',x)})}
+ else if(k==='sorders'){if(ms!=null)D.sorders.forEach(x=>{if(!x.gone&&x.id!=='gm_staff'&&x.kind!=='gm_staff'&&x.at&&Date.now()-x.at>=ms)add('sorders',x)})}
  else if(k==='surgeries'){if(ms!=null){const ids=new Set();D.surgeries.forEach(x=>{if(!x.gone&&x.date&&x.date<lim){add('surgeries',x);ids.add(x.id)}});D.sorders.forEach(x=>{if(!x.gone&&ids.has(x.sid))add('sorders',x)})}}
  else if(k==='rorders'){if(ms!=null)D.rorders.forEach(x=>{if(!x.gone&&x.at&&Date.now()-x.at>=ms)add('rorders',x)})}
  else if(k==='patients'){if(ms!=null&&D.patients.length){const ids=new Set();D.patients.forEach(p=>{if(!p.gone&&isDc(p)&&dcd(p)<lim){add('patients',p);ids.add(p.id)}});
@@ -5220,7 +5220,9 @@ const GM_STAFF_DEF={
  circ:['ĐD Chạy ngoài 1','ĐD Chạy ngoài 2']
 };
 function gmStaff(){
- const c=(D.cfg||[]).find(x=>x&&x.id==='gm_staff');
+ const c1=(D.sorders||[]).find(x=>x&&x.id==='gm_staff'&&!x.gone);
+ const c2=(D.cfg||[]).find(x=>x&&x.id==='gm_staff');
+ const c=(c1&&c2)?((c1.updatedAt||0)>=(c2.updatedAt||0)?c1:c2):(c1||c2);
  return {
   gmDoc:c&&Array.isArray(c.gmDoc)?c.gmDoc:GM_STAFF_DEF.gmDoc,
   gmAsst:c&&Array.isArray(c.gmAsst)?c.gmAsst:GM_STAFF_DEF.gmAsst,
@@ -5245,7 +5247,7 @@ function gmStaffForm(){
   </div>`);
   window._gmDel=(k,i)=>{st[k].splice(i,1);draw()};
   window._gmAdd=k=>{const v=$('#gma_'+k).value.trim();if(!v)return;if(!st[k].includes(v))st[k].push(v);draw()};
-  $('#gmsv').onclick=async()=>{await put('cfg',{id:'gm_staff',...st},'Cập nhật nhân sự GMHS');closeM();render()};
+  $('#gmsv').onclick=async()=>{await put('sorders',{id:'gm_staff',kind:'gm_staff',...st},'Cập nhật nhân sự GMHS');closeM();render()};
  };
  draw();
 }
