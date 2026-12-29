@@ -4508,7 +4508,8 @@ tk(){
  const ALL_SU=live('surgeries').filter(s=>!s.ext),SU=ALL_SU.filter(s=>!hoan(s)),PA=live('patients'),ACT=act();
  const cs=SU.filter(s=>inR(s.date,S,E)),ps=SU.filter(s=>inR(s.date,S2,E2));
  const ca=PA.filter(p=>inR(p.admitDate,S,E)),pa=PA.filter(p=>inR(p.admitDate,S2,E2));
- const cd=PA.filter(p=>isDc(p)&&inR(dcd(p),S,E)),pd=PA.filter(p=>isDc(p)&&inR(dcd(p),S2,E2));
+ const isStatDc=p=>{const d=dcd(p);return !!d&&d<=TODAY};
+ const cd=PA.filter(p=>isStatDc(p)&&inR(dcd(p),S,E)),pd=PA.filter(p=>isStatDc(p)&&inR(dcd(p),S2,E2));
  const ch=ALL_SU.filter(s=>hoan(s)&&inR(s.date,S,E)),ph=ALL_SU.filter(s=>hoan(s)&&inR(s.date,S2,E2));
  const cnt=(L,f)=>{const o={};L.forEach(x=>{const k=(f(x)||'').toString().trim()||'Chưa ghi';o[k]=(o[k]||0)+1});return o};
  const rows=(A,B)=>[...new Set([...Object.keys(A),...Object.keys(B)])].map(k=>({k,a:A[k]||0,b:B[k]||0})).sort((x,y)=>y.a-x.a||y.b-x.b);
@@ -4569,8 +4570,8 @@ tk(){
  const isFullTk=role==='admin'||role==='head'||can('tk');
  if(!isFullTk){
   const qBar=`<div class="tk-range">
-   <label>Từ ngày</label><input type="date" id="tkFrom" value="${S}" onchange="tkSetRange(this.value,document.getElementById('tkTo').value)">
-   <label>đến ngày</label><input type="date" id="tkTo" value="${E}" onchange="tkSetRange(document.getElementById('tkFrom').value,this.value)">
+   <label>Từ ngày</label><input type="date" id="tkFrom" min="2000-01-01" max="2099-12-31" value="${S}" onchange="tkSetRange(this.value,document.getElementById('tkTo').value)" onblur="tkApplyRange()" onkeydown="if(event.key==='Enter'){this.blur();tkApplyRange()}">
+   <label>đến ngày</label><input type="date" id="tkTo" min="2000-01-01" max="2099-12-31" value="${E}" onchange="tkSetRange(document.getElementById('tkFrom').value,this.value)" onblur="tkApplyRange()" onkeydown="if(event.key==='Enter'){this.blur();tkApplyRange()}">
    <span style="flex:1"></span>
    <button type="button" class="tk-qbtn ${tp==='custom'&&S===TODAY&&E===TODAY?'on':''}" onclick="tkQuickRange(0)">Hôm nay</button>
    <button type="button" class="tk-qbtn ${tp==='week'?'on':''}" onclick="tp='week';render()">Tuần này</button>
@@ -5709,10 +5710,26 @@ init();
 (function(){
  function fmtD(s){if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return s||'';const p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
  function fmtS(s){if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return s||'';const p=s.split('-');return p[2]+'/'+p[1];}
- window.tkSetRange=function(a,b){
-  if(!a||!b)return;
-  if(a>b){const t=a;a=b;b=t;}
+ window._tkRangeT=null;
+ window.tkApplyRange=function(){
+  clearTimeout(window._tkRangeT);
+  const f=document.getElementById('tkFrom'),t=document.getElementById('tkTo');
+  let a=f?f.value:window._tkS,b=t?t.value:window._tkE;
+  const ok=s=>/^20\d{2}-\d{2}-\d{2}$/.test(String(s||''));
+  if(!ok(a)||!ok(b))return;
+  if(a>b){const tmp=a;a=b;b=tmp;}
+  if(window._tkS===a&&window._tkE===b&&tp==='custom')return;
   window._tkS=a;window._tkE=b;tp='custom';render();
+ };
+ window.tkSetRange=function(a,b){
+  const ok=s=>/^20\d{2}-\d{2}-\d{2}$/.test(String(s||''));
+  if(!ok(a)||!ok(b))return;
+  clearTimeout(window._tkRangeT);
+  window._tkRangeT=setTimeout(()=>{
+   const ae=document.activeElement;
+   if(ae&&(ae.id==='tkFrom'||ae.id==='tkTo'))return;
+   window.tkApplyRange();
+  },350);
  };
  window.tkQuickRange=function(backDays){
   const U=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
