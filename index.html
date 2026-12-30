@@ -5502,7 +5502,7 @@ function gmBoardHtml(){
  const card=s=>{
   const v=cf.get(s.id)||{errs:[]},hasErr=v.errs.length>0,st=s.status==='Đã mổ'?'Đã mổ xong':(s.status||'Chờ mổ');
   const eq=(Array.isArray(s.gmEq)?s.gmEq:[]);
-  return `<div class="gm-case ${hasErr?'err':''}" style="--st:${SO_COL[st]||'#1a5fb4'}">
+  return `<div class="gm-case ${hasErr?'err':''} ${canGm?'gm-drag-card':''}" ${canGm?`draggable="true" data-sid="${s.id}" data-rm="${esc(s.gmRoom||'')}"`:''} style="--st:${SO_COL[st]||'#1a5fb4'}">
    <div class="tools"><b>${esc(s.name)}</b>${s.ext?` <span class="tag" style="background:#f3e8ff;color:#7e22ce;font-size:11px">${esc(s.extDept||"Khoa khác")}</span>`:""}<span class="sp"></span>${(canGm||can('sust'))?`<select class="su-st-sel" data-st="${esc(st)}" onchange="this.dataset.st=this.value;upd('surgeries','${s.id}',{status:this.value},'Đổi tình trạng mổ')" style="width:auto;padding:3px 8px;min-height:0;font-size:12px">${SO_LIST.map(o=>`<option value="${o}" ${st===o?'selected':''}>${o}</option>`).join('')}</select>`:`<span class="tag" style="background:${SO_COL[st]||'#1a5fb4'};color:#fff">${esc(st)}</span>`}</div>
    <div class="mut" style="font-size:12px">GM: <b>${esc(s.gmTime||'--:--')}</b> · PT: <b>${esc(s.opTime||'--:--')}</b> · KT: <b>${esc(s.endTime||'--:--')}</b></div>
    ${(s.anesFinal||s.anesPlan)?`<div style="font-size:12px">Vô cảm: <b>${esc(s.anesFinal||s.anesPlan)}</b> <span class="tag ${s.anesFinal?'ok':''}" style="font-size:10.5px">${s.anesFinal?'GMHS':'Dự kiến'}</span></div>`:""}
@@ -5521,8 +5521,8 @@ function gmBoardHtml(){
  </div>
  ${allErrs.length?`<div class="gm-warn" style="margin-top:10px"><b>Phát hiện ${allErrs.reduce((a,x)=>a+x.errs.length,0)} cảnh báo trùng giờ / ekip / TBYT trong ngày ${fd(d)}:</b> Bấm vào nút <b>Áp dụng</b> hoặc <b>Xếp phòng / Thiết bị</b> ở từng ca để xử lý ngay, tránh xuất toán BHYT.</div>`:`<div class="tag ok" style="margin-top:10px">✓ Không phát hiện chồng chéo giờ, ekip hoặc TBYT trong ngày ${fd(d)}</div>`}
  </div>
- <div class="gm-rooms">${GM_ROOMS.map(rm=>{const R=L.filter(s=>s.gmRoom===rm);return `<div class="gm-col"><div class="gm-col-h"><b>Phòng mổ ${rm}</b><span class="tag fx">${R.length} ca</span></div>${R.map(card).join('')||'<div class="empty">Trống</div>'}</div>`}).join('')}</div>
- ${un.length?`<div class="card"><h2 style="margin:0 0 8px">Ca chưa xếp phòng (${un.length})</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px">${un.map(card).join('')}</div></div>`:''}`;
+ <div class="gm-rooms">${GM_ROOMS.map(rm=>{const R=L.filter(s=>s.gmRoom===rm).sort((a,b)=>((a.gmOrder!=null?a.gmOrder:999)-(b.gmOrder!=null?b.gmOrder:999))||String(a.gmTime||a.opTime||'99:99').localeCompare(String(b.gmTime||b.opTime||'99:99')));return `<div class="gm-col gm-drop-zone" data-drop-rm="${rm}"><div class="gm-col-h"><b>Phòng mổ ${rm}</b><span class="tag fx">${R.length} ca</span></div><div class="gm-col-list">${R.map((s,idx)=>`<div class="gm-ord-wrap"><span class="gm-ord-badge">Ca ${idx+1}</span>${card(s)}</div>`).join('')||'<div class="empty gm-empty-drop">Kéo thả bệnh nhân vào đây</div>'}</div></div>`}).join('')}</div>
+ <div class="card gm-drop-zone gm-un-box" data-drop-rm=""><h2 style="margin:0 0 8px">Ca chưa xếp phòng (${un.length})</h2><div class="gm-un-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px">${un.map(card).join('')||'<div class="empty gm-empty-drop" style="grid-column:1/-1">Tất cả ca đã được xếp phòng — kéo thẻ về đây để bỏ xếp phòng</div>'}</div></div>`;
 }
 
 function render(keep){if(!curId)return;purgeAll();if(!okView(view)){view=['ov','pt','bd','su','ho','rv','ar','ms','nt','tk','tl','dt','bn','rd','au','us','sto'].find(okView)||'';if(!view){$('#nav').innerHTML='';$('#main').innerHTML='<div class="card empty">Tài khoản chưa được cấp quyền thao tác. Hãy liên hệ Admin.</div>';return}}nav();toastNew();const f=document.activeElement&&document.activeElement.id==='q',pos=f?document.activeElement.selectionStart:0;const ae=document.activeElement,sv=[...document.querySelectorAll('.oin')].map(i=>{let a=null,z=null;try{a=i.selectionStart;z=i.selectionEnd}catch(x){}return[i.id,i.value,i===ae,a,z]});$('#main').innerHTML=V[view]();vtAnim();bdAnim();ovAnim();rdSync();sv.forEach(([id,v,fc,a,z])=>{const e=document.getElementById(id);if(e){e.value=v;if(fc){e.focus();if(a!=null)try{e.setSelectionRange(a,z)}catch(x){}}}});if(f){const e=$('#q');if(e){e.focus();e.setSelectionRange(pos,pos)}}}
@@ -12862,4 +12862,200 @@ body.dark #md .md-x:hover{
 :root[data-theme="dark"] .au-lg-tgl.off{background:rgba(100,116,139,.18);border-color:rgba(148,163,184,.35);color:#cbd5e1}
 .au-lg-tgl:hover{transform:translateY(-1px);filter:brightness(.97)}
 </style>
+<style id="gm-dnd-css">
+.gm-drag-card{cursor:grab;transition:transform .14s ease,box-shadow .14s ease,opacity .14s ease}
+.gm-drag-card:active{cursor:grabbing}
+.gm-case.is-dragging{opacity:.42;transform:scale(.98);box-shadow:0 12px 28px rgba(15,23,42,.22)!important}
+.gm-drop-zone{transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
+.gm-drop-zone.drag-over{
+ border:2px dashed #059669!important;
+ background:color-mix(in srgb,#ecfdf5 72%,var(--card))!important;
+ box-shadow:0 0 0 4px rgba(16,185,129,.14)!important;
+}
+:root[data-theme="dark"] .gm-drop-zone.drag-over{
+ background:rgba(16,185,129,.12)!important;
+ border-color:#34d399!important;
+}
+.gm-col-list{display:flex;flex-direction:column;gap:8px;min-height:84px}
+.gm-ord-wrap{position:relative}
+.gm-ord-badge{
+ display:inline-flex;align-items:center;margin-bottom:3px;
+ padding:1px 8px;border-radius:99px;font-size:10.5px;font-weight:800;
+ background:color-mix(in srgb,#2563eb 14%,transparent);color:#1d4ed8;
+}
+:root[data-theme="dark"] .gm-ord-badge{background:rgba(59,130,246,.22);color:#93c5fd}
+.gm-case.drop-before{box-shadow:0 -4px 0 0 #059669,0 4px 14px rgba(5,150,105,.18)!important}
+.gm-case.drop-after{box-shadow:0 4px 0 0 #059669,0 4px 14px rgba(5,150,105,.18)!important}
+.gm-empty-drop{
+ padding:18px 10px!important;border:1.5px dashed var(--bd);border-radius:10px;
+ font-size:12.5px;color:var(--mut);text-align:center;
+}
+.gm-un-box{margin-top:12px}
+</style>
+<script id="gm-dnd-js">
+(function(){
+ let _dragSid=null;
+ const MACH={
+  P1:'Máy gây mê kèm thở Phòng mổ 1',
+  P2:'Máy gây mê kèm thở Phòng mổ 2',
+  P3:'Máy gây mê kèm thở Phòng mổ 3'
+ };
+
+ // Anesthesia prep duration: Spinal/local = 5 min, General anesthesia = 10 min
+ function gmPrepMin(s){
+  const t=String((s&&(s.anesFinal||s.anesPlan))||'').toLowerCase();
+  if(/mê|nkq|nội khí quản|tĩnh mạch|mask thanh quản/.test(t))return 10;
+  if(/tê|tủy sống|tuỷ sống|ngoài màng cứng|tại chỗ|vùng/.test(t))return 5;
+  return 5;
+ }
+
+ function gmRoomSorted(day,rm){
+  return live('surgeries')
+   .filter(s=>s.date===day&&!hoan(s)&&s.gmRoom===rm)
+   .sort((a,b)=>((a.gmOrder!=null?a.gmOrder:999)-(b.gmOrder!=null?b.gmOrder:999))||String(a.gmTime||a.opTime||'99:99').localeCompare(String(b.gmTime||b.opTime||'99:99')));
+ }
+
+ // Recalculate cascading times inside one room:
+ // - Case 1 starts at its existing gmTime (or 07:30 if empty)
+ // - Next case GM = prev KT + 5 min turnover
+ // - PT = GM + prepMin (5 min spinal, 10 min general)
+ // - KT = PT + dur (default 60 min)
+ async function gmRecalcRoom(day,rm,orderedList){
+  const updates=[];
+  let prevEnd=null;
+  for(let i=0;i<orderedList.length;i++){
+   const s=orderedList[i];
+   const dur=Math.max(5,+s.dur||60);
+   const prep=gmPrepMin(s);
+   let gmT=null;
+   if(i===0){
+    gmT=toMin(s.gmTime);
+    if(gmT==null){
+     const curOp=toMin(s.opTime);
+     gmT=curOp!=null?Math.max(0,curOp-prep):(7*60+30);
+    }
+   }else{
+    gmT=prevEnd+5;
+   }
+   const opT=gmT+prep;
+   const endT=opT+dur;
+   prevEnd=endT;
+
+   const newGm=minToHm(gmT),newOp=minToHm(opT),newEnd=minToHm(endT);
+   const oldEq=(Array.isArray(s.gmEq)?s.gmEq:[]).filter(x=>!/Máy gây mê kèm thở Phòng mổ/.test(x));
+   if(MACH[rm]&&!oldEq.includes('DVKT KHÔNG DÙNG TBYT'))oldEq.unshift(MACH[rm]);
+
+   const changed=s.gmRoom!==rm||s.gmOrder!==i||s.gmTime!==newGm||s.opTime!==newOp||s.endTime!==newEnd||JSON.stringify(s.gmEq||[])!==JSON.stringify(oldEq);
+   if(changed){
+    updates.push({...s,gmRoom:rm,gmOrder:i,gmTime:newGm,opTime:newOp,endTime:newEnd,gmEq:oldEq});
+   }
+  }
+  for(const u of updates){
+   await put('surgeries',u,'Kéo thả điều phối '+rm,true);
+  }
+  return updates.length;
+ }
+
+ function clearHints(){
+  document.querySelectorAll('.gm-drop-zone.drag-over').forEach(el=>el.classList.remove('drag-over'));
+  document.querySelectorAll('.gm-case.drop-before,.gm-case.drop-after').forEach(el=>el.classList.remove('drop-before','drop-after'));
+ }
+
+ async function handleDrop(sid,targetRm,beforeSid,after){
+  if(!sid||typeof gmDay==='undefined')return;
+  const s=D.surgeries.find(x=>x.id===sid);
+  if(!s)return;
+  const day=s.date||gmDay;
+  const oldRm=GM_ROOMS.includes(s.gmRoom)?s.gmRoom:'';
+
+  // Case A: Drop back to Unassigned
+  if(!targetRm){
+   if(!oldRm)return;
+   const oldEq=(Array.isArray(s.gmEq)?s.gmEq:[]).filter(x=>!/Máy gây mê kèm thở Phòng mổ/.test(x));
+   await put('surgeries',{...s,gmRoom:'',gmOrder:null,gmTime:'',opTime:'',endTime:'',gmEq:oldEq},'Bỏ xếp phòng mổ',true);
+   const rem=gmRoomSorted(day,oldRm).filter(x=>x.id!==sid);
+   if(rem.length)await gmRecalcRoom(day,oldRm,rem);
+   rdToast('Đã đưa '+s.name+' về danh sách chờ xếp phòng');
+   render();
+   return;
+  }
+
+  // Case B: Drop into P1/P2/P3 (either from Unassigned, another room, or reorder in same room)
+  const targetList=gmRoomSorted(day,targetRm).filter(x=>x.id!==sid);
+  let insIdx=targetList.length;
+  if(beforeSid&&beforeSid!==sid){
+   const bIdx=targetList.findIndex(x=>x.id===beforeSid);
+   if(bIdx>=0)insIdx=after?bIdx+1:bIdx;
+  }
+  targetList.splice(insIdx,0,s);
+
+  await gmRecalcRoom(day,targetRm,targetList);
+  if(oldRm&&oldRm!==targetRm){
+   const remOld=gmRoomSorted(day,oldRm).filter(x=>x.id!==sid);
+   if(remOld.length)await gmRecalcRoom(day,oldRm,remOld);
+  }
+  const prep=gmPrepMin(s);
+  log('Điều phối GMHS','Kéo thả '+s.name+' → '+targetRm+' (Ca '+(insIdx+1)+')');
+  rdToast('Đã xếp '+s.name+' vào '+targetRm+' · Ca '+(insIdx+1)+' ('+(prep===10?'Mê 10p':'Tê 5p')+')');
+  render();
+ }
+
+ document.addEventListener('dragstart',e=>{
+  const card=e.target.closest&&e.target.closest('.gm-drag-card');
+  if(!card)return;
+  if(e.target.closest('button,select,input,textarea,a')){e.preventDefault();return;}
+  _dragSid=card.dataset.sid;
+  card.classList.add('is-dragging');
+  try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',_dragSid);}catch(_){}
+ });
+
+ document.addEventListener('dragend',()=>{
+  _dragSid=null;
+  document.querySelectorAll('.gm-case.is-dragging').forEach(el=>el.classList.remove('is-dragging'));
+  clearHints();
+ });
+
+ document.addEventListener('dragover',e=>{
+  if(!_dragSid)return;
+  const zone=e.target.closest&&e.target.closest('.gm-drop-zone');
+  if(!zone)return;
+  e.preventDefault();
+  try{e.dataTransfer.dropEffect='move';}catch(_){}
+  clearHints();
+  zone.classList.add('drag-over');
+  const overCard=e.target.closest&&e.target.closest('.gm-case[data-sid]');
+  if(overCard&&overCard.dataset.sid!==_dragSid&&zone.dataset.dropRm){
+   const r=overCard.getBoundingClientRect();
+   const isAfter=e.clientY>(r.top+r.height/2);
+   overCard.classList.add(isAfter?'drop-after':'drop-before');
+  }
+ });
+
+ document.addEventListener('dragleave',e=>{
+  const zone=e.target.closest&&e.target.closest('.gm-drop-zone');
+  if(zone&&!zone.contains(e.relatedTarget)){
+   zone.classList.remove('drag-over');
+  }
+ });
+
+ document.addEventListener('drop',e=>{
+  if(!_dragSid)return;
+  const zone=e.target.closest&&e.target.closest('.gm-drop-zone');
+  if(!zone)return;
+  e.preventDefault();
+  const sid=_dragSid;
+  const targetRm=zone.dataset.dropRm||'';
+  const overCard=e.target.closest&&e.target.closest('.gm-case[data-sid]');
+  let beforeSid=null,isAfter=false;
+  if(overCard&&overCard.dataset.sid!==sid&&targetRm){
+   beforeSid=overCard.dataset.sid;
+   const r=overCard.getBoundingClientRect();
+   isAfter=e.clientY>(r.top+r.height/2);
+  }
+  _dragSid=null;
+  clearHints();
+  handleDrop(sid,targetRm,beforeSid,isAfter);
+ });
+})();
+</script>
 </body></html>
