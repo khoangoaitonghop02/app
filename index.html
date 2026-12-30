@@ -13485,7 +13485,20 @@ html[data-theme="dark"] .sutr-wish{background:linear-gradient(135deg,rgba(245,15
  ];
 
  function normNm(s){
-  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim();
+  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+   .replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()
+   .replace(/[.,\-_/()]+/g,' ').replace(/\s+/g,' ').trim();
+ }
+ function stripTitle(s){
+  return normNm(s).replace(/^(?:bs\s*ck\s*ii|bsckii|bs\s*ck\s*i|bscki|pgs|gs|ths|ts|bscs|bs|cn|dd)\s+/g,'').trim();
+ }
+ function matchName(targetRaw, meRaw){
+  const tFull=normNm(targetRaw), mFull=normNm(meRaw);
+  if(!tFull||!mFull)return false;
+  if(tFull===mFull||tFull.includes(mFull)||mFull.includes(tFull))return true;
+  const tCore=stripTitle(targetRaw), mCore=stripTitle(meRaw);
+  if(!tCore||!mCore)return false;
+  return tCore===mCore||tCore.includes(mCore)||mCore.includes(tCore);
  }
  function readAck(){
   try{return JSON.parse(localStorage.getItem(ACK_KEY)||'{}')||{};}catch(e){return {};}
@@ -13504,38 +13517,66 @@ html[data-theme="dark"] .sutr-wish{background:linear-gradient(135deg,rgba(245,15
  }
  function isRecipient(s){
   if(typeof role!=='undefined' && role==='gm') return true;
-  const myNm=normNm(me);
-  if(!myNm)return false;
-  const targets=[s.lead,s.assist1,s.assist2,s.assist].filter(Boolean).map(normNm);
-  return targets.some(t=>t&&(t===myNm||t.includes(myNm)||myNm.includes(t)));
+  if(!me)return false;
+  const targets=[];
+  [s.lead,s.assist1,s.assist2].forEach(v=>{if(v)targets.push(v);});
+  if(s.assist){String(s.assist).split(/[,;·/]+/).forEach(v=>{if(v&&v.trim())targets.push(v.trim());});}
+  return targets.some(t=>matchName(t,me));
  }
  function activeTransfers(){
   return live('surgeries')
    .filter(s=>s&&!s.gone&&!hoan(s)&&s.transferredAt&&(s.status||'Chờ mổ')==='Đã chuyển mổ')
    .sort((a,b)=>(b.transferredAt||0)-(a.transferredAt||0));
  }
+ function teamSummary(s){
+  const list=['GMHS'];
+  [s.lead,s.assist1,s.assist2,s.assist].forEach(v=>{
+   if(!v)return;
+   const t=String(v).trim();
+   if(t&&!list.includes(t))list.push(t);
+  });
+  return list.join(', ');
+ }
 
  window.suSetStatus=async function(sid,newSt){
-  const s=(D.surgeries||[]).find(x=>x&&x.id===sid);
-  if(!s)return;
+  const idx=(D.surgeries||[]).findIndex(x=>x&&x.id===sid);
+  if(idx<0)return;
+  const s=D.surgeries[idx];
   const prevSt=s.status||'Chờ mổ';
-  if(newSt==='Đã chuyển mổ' && prevSt!=='Đã chuyển mổ'){
+  if(newSt==='Đã chuyển mổ' && (prevSt!=='Đã chuyển mổ' || !s.transferredAt)){
    const now=Date.now();
-   await upd('surgeries',sid,{status:'Đã chuyển mổ',transferredAt:now,transferredBy:me||'Điều dưỡng'},'Chuyển mổ: '+(s.name||''));
-   if(typeof rdToast==='function')rdToast('✨ Đã chuyển mổ và gửi bảng thông báo trực tiếp tới GMHS & ekip PT');
+   const nextObj={...s,status:'Đã chuyển mổ',transferredAt:now,transferredBy:me||'Điều dưỡng'};
+   // Optimistically update local state so modal/buttons respond instantaneously
+   D.surgeries[idx]=nextObj;
+   try{
+    await put('surgeries',nextObj,'Chuyển mổ: '+(s.name||''));
+   }catch(e){}
+   if(typeof rdToast==='function'){
+    rdToast('✨ Đã chuyển mổ · Đã gửi popup tới: '+teamSummary(nextObj));
+   }
+   try{syncTransferModal();}catch(e){}
+   if(typeof render==='function')render();
   }else{
-   await upd('surgeries',sid,{status:newSt},'Đổi tình trạng mổ');
+   const nextObj={...s,status:newSt};
+   D.surgeries[idx]=nextObj;
+   try{
+    await put('surgeries',nextObj,'Đổi tình trạng mổ');
+   }catch(e){}
+   try{syncTransferModal();}catch(e){}
   }
  };
 
  window.suTrDelete=async function(sid){
   if(typeof role==='undefined'||role!=='admin')return alert('Chỉ tài khoản Admin mới có quyền xóa thông báo này.');
-  const s=(D.surgeries||[]).find(x=>x&&x.id===sid);
+  const idx=(D.surgeries||[]).findIndex(x=>x&&x.id===sid);
+  const s=idx>=0?D.surgeries[idx]:null;
   const ok=await ask('Xóa thông báo đã chuyển mổ của ca '+(s&&s.name?s.name:'này')+'?\nThông báo sẽ biến mất ngay trên mọi màn hình.',{ok:'Xóa thông báo',cancel:'Hủy',danger:true});
   if(!ok)return;
   const el=document.getElementById('su-tr-modal');if(el)el.remove();
   if(s){
-   try{await upd('surgeries',sid,{transferredAt:null,transferredBy:null},'Admin xóa thông báo chuyển mổ: '+(s.name||''));}catch(e){return alert('Không xóa được thông báo: '+(e.message||e));}
+   const nextObj={...s,transferredAt:null,transferredBy:null};
+   D.surgeries[idx]=nextObj;
+   try{await put('surgeries',nextObj,'Admin xóa thông báo chuyển mổ: '+(s.name||''));}catch(e){return alert('Không xóa được thông báo: '+(e.message||e));}
   }
   const legNote=(D.notes||[]).find(n=>n&&n.id==='sutr_'+sid);
   if(legNote){try{await rmDoc('notes','sutr_'+sid);}catch(e){}}
@@ -13577,8 +13618,12 @@ html[data-theme="dark"] .sutr-wish{background:linear-gradient(135deg,rgba(245,15
   },180);
  };
 
+ window.syncTransferModal=syncTransferModal;
  function syncTransferModal(){
-  if(!curId)return;
+  if(typeof curId==='undefined'||!curId){
+   const e0=document.getElementById('su-tr-modal');if(e0)e0.remove();
+   return;
+  }
   const existing=document.getElementById('su-tr-modal');
   const mine=activeTransfers().filter(s=>isRecipient(s)&&!isAcked(s));
   if(!mine.length){
@@ -13620,7 +13665,8 @@ html[data-theme="dark"] .sutr-wish{background:linear-gradient(135deg,rgba(245,15
     +'<div class="sutr-wish"><span class="wi">💐</span><div>'+esc(wish)+'</div></div>'
    +'</div>'
    +'<div class="sutr-ft">'
-    +((typeof role!=='undefined'&&role==='admin')?'<button type="button" class="b sutr-del" style="margin-right:auto" onclick="suTrDelete(\''+s.id+'\')">🗑 Xóa TB</button>':'')+'<button type="button" class="b" onclick="suTrSkip(\''+s.id+'\','+s.transferredAt+')">Để sau</button>'
+    +((typeof role!=='undefined'&&role==='admin')?'<button type="button" class="b sutr-del" style="margin-right:auto" onclick="suTrDelete(\''+s.id+'\')">🗑 Xóa TB</button>':'')
+    +'<button type="button" class="b" onclick="suTrSkip(\''+s.id+'\','+s.transferredAt+')">Để sau</button>'
     +'<button type="button" class="b" onclick="suTrAck(\''+s.id+'\','+s.transferredAt+')">✓ Đã nhận</button>'
     +'<button type="button" class="b sutr-go" onclick="suTrOpen(\''+s.id+'\')">'+(typeof role!=='undefined'&&role==='gm'?'Vào phòng mổ →':'Xem lịch mổ →')+'</button>'
    +'</div>'
@@ -13639,7 +13685,11 @@ html[data-theme="dark"] .sutr-wish{background:linear-gradient(135deg,rgba(245,15
    w._suTrWrapped=true;
    window.render=w;
   }
-  setTimeout(syncTransferModal,750);
+  setTimeout(syncTransferModal,600);
+  // Lightweight in-memory check (0 Firestore reads) so popups appear immediately even after silent snapshot updates
+  if(!window._suTrTimer){
+   window._suTrTimer=setInterval(()=>{try{syncTransferModal();}catch(e){}},2000);
+  }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
  else init();
