@@ -2779,7 +2779,7 @@ function det(k){const a=act(),P=live('patients');let t='',h='',L=[];
  modal(`<div class="bx det-bx" style="width:min(940px,100%)"><h2>${esc(t)}</h2>${h}<div class="tools det-ft" style="margin-top:12px"><span class="sp"></span><button class="b p" onclick="closeM()">Đóng</button></div></div>`)}
 const H48=48*36e5,tm=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
 let loginAt=0;const toasted=new Set();
-const activeNotes=()=>live('notes').filter(n=>{if(n.kind==='gm_call'&&n.sid){const _s=(D.surgeries||[]).find(x=>x.id===n.sid&&!x.del);if(!_s||(_s.status||'Chờ mổ')!=='Chờ mổ')return false;}if(n.kind==='su_transferred'&&n.sid){const _s=(D.surgeries||[]).find(x=>x.id===n.sid&&!x.del);if(!_s||!['Đã chuyển mổ','Đang mổ'].includes(_s.status||'Chờ mổ'))return false;}return (n.t||(n.imgs&&n.imgs.length)||(n.files&&n.files.length))&&!n.gone&&(n.delAt?Date.now()<n.delAt:retAlive('notes',n.at));}).sort((a,b)=>b.at-a.at);
+const activeNotes=()=>live('notes').filter(n=>{if(n.kind==='gm_call'&&n.sid){const _s=(D.surgeries||[]).find(x=>x.id===n.sid&&!x.del);if(!_s||(_s.status||'Chờ mổ')!=='Chờ mổ')return false;}if(n.kind==='su_transferred')return false;return (n.t||(n.imgs&&n.imgs.length)||(n.files&&n.files.length))&&!n.gone&&(n.delAt?Date.now()<n.delAt:retAlive('notes',n.at));}).sort((a,b)=>b.at-a.at);
 function purgeNotes(){D.notes.forEach(n=>{const exp=n.delAt?Date.now()>=n.delAt:(n.at&&Date.now()-n.at>=(retMs('notes')||H48));if(exp&&!purged.has('notes:'+n.id)){purged.add('notes:'+n.id);rmDoc('notes',n.id)}})}
 const lastSeen=()=>{try{return +localStorage.getItem('ns_'+curId)||0}catch(e){return window['_ns'+curId]||0}};
 const markSeen=()=>{const t=Date.now();try{localStorage.setItem('ns_'+curId,t)}catch(e){window['_ns'+curId]=t}};
@@ -3774,7 +3774,7 @@ document.addEventListener('keydown',e=>{if(!curId)return;const t=e.target,typing
  if(e.key==='n'||e.key==='N'){const f=HKN[view];if(f){e.preventDefault();f()}return}
  if((e.key==='e'||e.key==='E')&&view==='bd'&&role==='admin'){e.preventDefault();be=!be;render()}});
 // ===== Lịch trực, thẻ thống kê, chuyển cảnh =====
-const DTC=[{k:'khoa',n:'Trực khoa',bs:1,dd:1},{k:'p271',n:'PK 2.71',bs:1,dd:1},{k:'p262',n:'PK 2.62',bs:1,dd:1},{k:'tp',n:'Tiểu phẫu',bs:1,dd:1},{k:'tn',n:'Tiếp đón',dd:1},{k:'cm',n:'Chuyển mổ',dd:1}];
+const DTC=[{k:'khoa',n:'Trực khoa',bs:1,dd:1},{k:'p271',n:'PK 2.71',bs:1,dd:1},{k:'p262',n:'PK 2.62',bs:1,dd:1},{k:'p91',n:'PK 91',bs:1},{k:'tp',n:'Tiểu phẫu',bs:1,dd:1},{k:'tn',n:'Tiếp đón',dd:1},{k:'cm',n:'Chuyển mổ',dd:1}];
 const dtDoc=d=>(D.duty||[]).find(x=>x&&x.id===d);
 const dtA=a=>Array.isArray(a)?a.slice():[];
 const dtUtc=d=>new Date(d+'T00:00:00Z');
@@ -3786,18 +3786,18 @@ const addM=(ym,n)=>{const p=ym.split('-').map(Number);return new Date(Date.UTC(p
 const dtMonDays=ym=>{const L=[];let d=ym+'-01';while(dtYm(d)===ym){L.push(d);d=addD(d,1)}return L};
 let dtw0='',lastV='',dtm='w',dtm0='';
 // Phân công cố định theo tháng (doc id m-YYYY-MM)
-const dtMonGet=ym=>{const x=(D.duty||[]).find(z=>z&&z.id==='m-'+ym),m=(x&&x.m)||{},g=(k,t)=>dtA((m[k]||{})[t]);return{p271:{bs:g('p271','bs'),dd:g('p271','dd')},p262:{bs:g('p262','bs'),dd:g('p262','dd')},tp:{bs:[],dd:g('tp','dd')},tn:{bs:[],dd:g('tn','dd')},cm:{bs:[],dd:g('cm','dd')}}};
+const dtMonGet=ym=>{const x=(D.duty||[]).find(z=>z&&z.id==='m-'+ym),m=(x&&x.m)||{},g=(k,t)=>dtA((m[k]||{})[t]);return{p271:{bs:g('p271','bs'),dd:g('p271','dd')},p262:{bs:g('p262','bs'),dd:g('p262','dd')},p91:{bs:g('p91','bs'),dd:[]},tp:{bs:[],dd:g('tp','dd')},tn:{bs:[],dd:g('tn','dd')},cm:{bs:[],dd:g('cm','dd')}}};
 const dtDd15Raw=ym=>{const x=(D.duty||[]).find(z=>z&&z.id==='m-'+ym);return(x&&x.dd15)?x.dd15:null};
 const dtDd15Get=ym=>{const r=dtDd15Raw(ym),fb=dtMonGet(ym);return{p271:dtA(r?r.p271:fb.p271.dd),p262:dtA(r?r.p262:fb.p262.dd),tp:dtA(r?r.tp:fb.tp.dd),tn:dtA(r?r.tn:fb.tn.dd),cm:dtA(r?r.cm:fb.cm.dd)}};
 const dtMonDdFor=d=>{const ym=dtYm(d),day=+d.slice(8,10),srcYm=day>=15?ym:addM(ym,-1),r=dtDd15Raw(srcYm);if(r)return{p271:dtA(r.p271),p262:dtA(r.p262),tp:dtA(r.tp),tn:dtA(r.tn),cm:dtA(r.cm)};const fb=dtMonGet(ym);return{p271:fb.p271.dd,p262:fb.p262.dd,tp:fb.tp.dd,tn:fb.tn.dd,cm:fb.cm.dd}};
 // Lịch theo ngày: trực lãnh đạo, trực khoa, bác sỹ tiểu phẫu; o = điều chỉnh riêng ngày (ghi đè phân công tháng)
 const dtDayGet=d=>{const x=dtDoc(d),e={lead:'',khoa:{bs:[],dd:[]},tp:{bs:[]},o:{}};if(!x||x.id.indexOf('m-')===0)return e;const s=x.s||{},o=x.o||{};e.lead=x.lead||'';e.khoa={bs:dtA((s.khoa||{}).bs),dd:dtA((s.khoa||{}).dd)};e.tp={bs:dtA((s.tp||{}).bs)};
- ['p271','p262'].forEach(k=>{const v=o[k]||((s[k]&&((s[k].bs||[]).length||(s[k].dd||[]).length))?s[k]:null);if(v)e.o[k]={bs:dtA(v.bs),dd:dtA(v.dd)}});
+ ['p271','p262','p91'].forEach(k=>{const v=o[k]||((s[k]&&((s[k].bs||[]).length||(s[k].dd||[]).length))?s[k]:null);if(v)e.o[k]={bs:dtA(v.bs),dd:dtA(v.dd)}});
  ['tpdd','tn','cm'].forEach(k=>{if(o[k])e.o[k]={bs:[],dd:dtA(o[k].dd)}});return e};
-const dtEff=d=>{const r=dtDayGet(d),M=dtMonGet(dtYm(d)),ND=dtMonDdFor(d),dow=new Date(d+'T00:00:00').getDay(),wknd=(dow===0||dow===6),E={bs:[],dd:[]},pk=(k,mv)=>r.o[k]||mv;return{lead:r.lead,khoa:r.khoa,p271:wknd?E:pk('p271',{bs:M.p271.bs,dd:ND.p271}),p262:wknd?E:pk('p262',{bs:M.p262.bs,dd:ND.p262}),tp:wknd?E:{bs:r.tp.bs,dd:pk('tpdd',{bs:[],dd:ND.tp}).dd},tn:wknd?E:pk('tn',{bs:[],dd:ND.tn}),cm:wknd?E:pk('cm',{bs:[],dd:ND.cm}),ov:wknd?[]:Object.keys(r.o)}};
+const dtEff=d=>{const r=dtDayGet(d),M=dtMonGet(dtYm(d)),ND=dtMonDdFor(d),dow=new Date(d+'T00:00:00').getDay(),wknd=(dow===0||dow===6),E={bs:[],dd:[]},pk=(k,mv)=>r.o[k]||mv;return{lead:r.lead,khoa:r.khoa,p271:wknd?E:pk('p271',{bs:M.p271.bs,dd:ND.p271}),p262:wknd?E:pk('p262',{bs:M.p262.bs,dd:ND.p262}),p91:wknd?E:pk('p91',{bs:M.p91.bs,dd:[]}),tp:wknd?E:{bs:r.tp.bs,dd:pk('tpdd',{bs:[],dd:ND.tp}).dd},tn:wknd?E:pk('tn',{bs:[],dd:ND.tn}),cm:wknd?E:pk('cm',{bs:[],dd:ND.cm}),ov:wknd?[]:Object.keys(r.o)}};
 const dtAny=x=>!!(x.lead||DTC.some(c=>(x[c.k].bs||[]).length||(x[c.k].dd||[]).length));
 const dtCellX=(x,c)=>{const o=x[c.k],ovk=c.k==='tp'?'tpdd':c.k,ov=x.ov.includes(ovk)?' <span class="dto" title="Điều chỉnh riêng ngày này">*</span>':'',line=(a,ph,cl)=>`<div class="dtl">${a.length?a.map(n=>`<span class="dtc ${cl}">${esc(n)}</span>`).join(''):`<span class="dtp">${ph}</span>`}</div>`;
- return(c.bs?line(o.bs||[],'Bác sỹ…','b'):'')+(c.dd?line(o.dd||[],'Điều dưỡng…','d')+ov:'')};
+ return(c.bs?line(o.bs||[],'Bác sỹ…','b')+(!c.dd?ov:''):'')+(c.dd?line(o.dd||[],'Điều dưỡng…','d')+ov:'')};
 const dtRow=(d,ed)=>{const x=dtEff(d);return `<tr class="${d===TODAY?'tod':''} ${d<TODAY?'pst':''}"><td><button type="button" class="dtd" onclick="dtShow('${d}')">${dtFmt(d)}${d===TODAY?'<small>Hôm nay</small>':''}</button></td><td>${x.lead?`<span class="dtc l">${esc(x.lead)}</span>`:'<span class="dtp">Lãnh đạo…</span>'}</td>${DTC.map(c=>`<td>${dtCellX(x,c)}</td>`).join('')}${ed?`<td><button type="button" class="l" onclick="dtEdit('${d}')">Sửa</button></td>`:''}</tr>`};
 const dtTable=(days,ed)=>`<div class="tw"><table class="dtt dtw8"><tr><th>Ngày</th><th>Trực lãnh đạo</th>${DTC.map(c=>`<th>${c.n}</th>`).join('')}${ed?'<th></th>':''}</tr>${days.map(d=>dtRow(d,ed)).join('')}</table></div>`;
 function dtNav(n){dtw0=addD(dtw0,n);render()}
@@ -3808,7 +3808,7 @@ function dtShow(d){const x=dtEff(d),ed=can('dtw'),nm=a=>(a&&a.length)?a.map(esc)
 const dtGrp=(get,k,t,L)=>`<div class="dtg" data-k="${k}" data-t="${t}"><div class="lb">${t==='bs'?'Bác sỹ':'Điều dưỡng'}</div><div class="dtch">${L.map(n=>`<button type="button" class="dtk ${get(k,t).includes(n)?'on':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
 function dtEdit(d,pre){if(!can('dtw'))return alert('Bạn chưa được cấp quyền phân lịch trực.');const st=pre||dtDayGet(d),M=dtMonGet(dtYm(d));
  const get=(k,t)=>(k==='khoa'||k==='tp')?st[k][t]:((st.o[k]||{})[t]||[]),grp=(k,t,L)=>dtGrp(get,k,t,L),names=a=>a.length?a.map(esc).join(', '):'chưa phân';
- const OVR=[['p271','PK 2.71','p271',['bs','dd']],['p262','PK 2.62','p262',['bs','dd']],['tpdd','Tiểu phẫu (điều dưỡng)','tp',['dd']],['tn','Tiếp đón','tn',['dd']],['cm','Chuyển mổ','cm',['dd']]];
+ const OVR=[['p271','PK 2.71','p271',['bs','dd']],['p262','PK 2.62','p262',['bs','dd']],['p91','PK 91 (1–2 BS)','p91',['bs']],['tpdd','Tiểu phẫu (điều dưỡng)','tp',['dd']],['tn','Tiếp đón','tn',['dd']],['cm','Chuyển mổ','cm',['dd']]];
  const ovb=o=>{const k=o[0],on=!!st.o[k];return `<div class="dtov2"><label class="ck"><input type="checkbox" data-ovk="${k}" ${on?'checked':''}><span><b>${o[1]}</b>, theo tháng: ${o[3].map(t=>(t==='bs'?'BS ':'ĐD ')+names(M[o[2]][t])).join(' · ')}. <i>Điều chỉnh riêng ngày này</i></span></label>${on?o[3].map(t=>grp(k,t,t==='bs'?DOCS:NURSES)).join(''):''}</div>`};
  modal(`<form id="f" style="width:min(780px,100%)"><h2>Phân lịch trực ${dtFmt(d)}</h2><label>Trực lãnh đạo (nhập tên)</label><input name="lead" value="${esc(st.lead)}" maxlength="80" placeholder="Ví dụ: BSCKII Hòa"><div class="dtn" id="dtw"></div>
  <div class="dtb"><h3>Trực khoa</h3>${grp('khoa','bs',DOCS)}${grp('khoa','dd',NURSES)}</div><div class="dtb"><h3>Tiểu phẫu (bác sỹ)</h3>${grp('tp','bs',DOCS)}</div>
@@ -3825,7 +3825,7 @@ function dtMonEdit(ym,pre,preDd,initTab){if(!can('dtw'))return alert('Bạn chư
  const lastDay=new Date(Date.UTC(+yy,+mm,0)).getUTCDate();
  const bsRange=`01/${mm} → ${lastDay}/${mm}/${yy}`,ddRange=`15/${mm}/${yy} → 14/${nmm}/${nyy}`;
  const tab=initTab||'bs';
- const GBS=[['p271','PK 2.71'],['p262','PK 2.62']];
+ const GBS=[['p271','PK 2.71'],['p262','PK 2.62'],['p91','PK 91 (1–2 bác sỹ)']];
  const GDD=[['p271','PK 2.71'],['p262','PK 2.62'],['tp','Tiểu phẫu (điều dưỡng)'],['tn','Tiếp đón (điều dưỡng)'],['cm','Chuyển mổ (điều dưỡng)']];
  const prevYm=addM(ym,-1),pmm=prevYm.slice(5),pyy=prevYm.slice(0,4);
  modal(`<form id="f" style="width:min(780px,100%)"><h2>Phân công cố định tháng ${mm}/${yy}</h2>
@@ -3848,9 +3848,9 @@ function dtMonEdit(ym,pre,preDd,initTab){if(!can('dtw'))return alert('Bạn chư
   f.querySelectorAll('.dtm-tab').forEach(x=>x.classList.toggle('on',x===bt));
   f.querySelectorAll('.dtm-pane').forEach(pn=>pn.hidden=(pn.dataset.pane!==t));
  });
- f.onclick=e=>{const b=e.target.closest('.dtk');if(!b)return;const g=b.closest('.dtg'),a=get(g.dataset.k,g.dataset.t),n=b.dataset.n,i=a.indexOf(n);if(i<0)a.push(n);else a.splice(i,1);b.classList.toggle('on');dirty=true};
+ f.onclick=e=>{const b=e.target.closest('.dtk');if(!b)return;const g=b.closest('.dtg'),a=get(g.dataset.k,g.dataset.t),n=b.dataset.n,i=a.indexOf(n);if(i<0&&g.dataset.k==='p91'&&g.dataset.t==='bs'&&a.length>=2){alert('PK 91 chỉ phân 1–2 bác sỹ. Hãy bỏ chọn bớt trước khi thêm.');return;}if(i<0)a.push(n);else a.splice(i,1);b.classList.toggle('on');dirty=true};
  $('#dtc').onclick=()=>{const p=dtMonGet(addM(ym,-1)),pd=dtDd15Get(addM(ym,-1)),curT=(f.querySelector('.dtm-tab.on')||{}).dataset?.tab||'bs';closeM();dtMonEdit(ym,p,pd,curT)};
- f.onsubmit=async e=>{e.preventDefault();const mOut={p271:{bs:st.p271.bs,dd:dd15.p271},p262:{bs:st.p262.bs,dd:dd15.p262},tp:{bs:[],dd:dd15.tp},tn:{bs:[],dd:dd15.tn},cm:{bs:[],dd:dd15.cm}};await put('duty',{id:'m-'+ym,month:ym,m:mOut,dd15},'Phân công cố định tháng '+ym+' (BS 01→cuối tháng, ĐD 15→14 tháng sau)');closeM()}}
+ f.onsubmit=async e=>{e.preventDefault();const mOut={p271:{bs:st.p271.bs,dd:dd15.p271},p262:{bs:st.p262.bs,dd:dd15.p262},p91:{bs:st.p91.bs,dd:[]},tp:{bs:[],dd:dd15.tp},tn:{bs:[],dd:dd15.tn},cm:{bs:[],dd:dd15.cm}};await put('duty',{id:'m-'+ym,month:ym,m:mOut,dd15},'Phân công cố định tháng '+ym+' (BS 01→cuối tháng, ĐD 15→14 tháng sau)');closeM()}}
 async function dtCopy(){if(!can('dtw'))return;if(!(await ask('Sao chép lịch trực từ tuần trước sang tuần đang xem?\nLịch đã có của các ngày được sao chép sẽ bị ghi đè. Phân công cố định theo tháng không bị ảnh hưởng.',{ok:'Sao chép'})))return;
  for(let i=0;i<7;i++){const x=dtDayGet(addD(dtw0,i-7));if(x.lead||x.khoa.bs.length||x.khoa.dd.length||x.tp.bs.length||Object.keys(x.o).length){const t=addD(dtw0,i);await put('duty',{id:t,date:t,lead:x.lead,s:{khoa:x.khoa,tp:{bs:x.tp.bs}},o:x.o},'Sao chép lịch trực '+t)}}}
 const dtCal='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b7fc1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
@@ -4030,11 +4030,11 @@ function whoSet(){const el=$('#who');if(!el)return;const col={admin:'#e11d48,#7c
 let bdr='',lastBR='';
 function bdSel(r){bdr=r;render()}
 function bdAnim(){if(view!=='bd'){lastBR='';return}const g=$('#bdsec');if(!g)return;if(bdr!==lastBR){const first=lastBR==='';if(!first){const n=['*',...Object.keys(ROOMS)],ni=n.indexOf(bdr),oi=n.indexOf(lastBR);g.style.setProperty('--bdx',(ni>=oi?1:-1)*26+'px');g.classList.remove('ran');void g.offsetWidth;g.classList.add('ran')}lastBR=bdr}}
-const DTTL=[['khoa','Trực khoa','#2563eb','<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1"/>'],['p271','PK 2.71','#0d9488','<path d="M6 3v6a6 6 0 0 0 12 0V3M12 15v3a3 3 0 0 0 6 0v-1"/>'],['p262','PK 2.62','#4f46e5','<path d="M6 3v6a6 6 0 0 0 12 0V3M12 15v3a3 3 0 0 0 6 0v-1"/>'],['tp','Tiểu phẫu','#ea580c','<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>'],['tn','Tiếp đón','#16a34a','<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'],['cm','Chuyển mổ','#e11d48','<path d="M5 12h14M13 6l6 6-6 6"/>']];
+const DTTL=[['khoa','Trực khoa','#2563eb','<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1"/>'],['p271','PK 2.71','#0d9488','<path d="M6 3v6a6 6 0 0 0 12 0V3M12 15v3a3 3 0 0 0 6 0v-1"/>'],['p262','PK 2.62','#4f46e5','<path d="M6 3v6a6 6 0 0 0 12 0V3M12 15v3a3 3 0 0 0 6 0v-1"/>'],['p91','PK 91','#0891b2','<path d="M6 3v6a6 6 0 0 0 12 0V3M12 15v3a3 3 0 0 0 6 0v-1"/>'],['tp','Tiểu phẫu','#ea580c','<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>'],['tn','Tiếp đón','#16a34a','<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'],['cm','Chuyển mổ','#e11d48','<path d="M5 12h14M13 6l6 6-6 6"/>']];
 const ovDuty=()=>{if(!can('dt'))return '';
- const day=(d,l)=>{const x=dtEff(d),has=dtAny(x),chips=(a,cl)=>a.map(n=>`<span class="dtc ${cl}">${esc(n)}</span>`).join(''),row=(lab,a,cl)=>`<div class="dtr2"><em>${lab}</em>${a&&a.length?chips(a,cl):'<span class="dtp">Chưa phân</span>'}</div>`;
+ const day=(d,l)=>{const x=dtEff(d),has=dtAny(x),chips=(a,cl)=>a.map(n=>`<span class="dtc ${cl}">${esc(n)}</span>`).join(''),row=(lab,a,cl)=>`<div class="dtr2"><em>${lab}</em><div class="dtr2-chips">${a&&a.length?chips(a,cl):'<span class="dtp">Chưa phân</span>'}</div></div>`;
   const lead=`<button type="button" class="dtile" style="--tc:#7c3aed" onclick="dtShow('${d}')" title="Bấm để xem chi tiết"><div class="dth"><span class="dti">${svi('<path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7z"/>',14)}</span><b>Trực lãnh đạo</b></div><div class="dtbd">${x.lead?`<span class="dtc l">${esc(x.lead)}</span>`:'<span class="dtp">Chưa phân</span>'}</div></button>`;
-  const tiles=DTTL.map(t=>{const o=x[t[0]];return `<button type="button" class="dtile" style="--tc:${t[2]}" onclick="dtShow('${d}')" title="Bấm để xem chi tiết ${t[1]}"><div class="dth"><span class="dti">${svi(t[3],14)}</span><b>${t[1]}</b></div><div class="dtbd">${t[0]==='tn'||t[0]==='cm'?'':row('BS',o.bs,'b')}${row('ĐD',o.dd,'d')}</div></button>`}).join('');
+  const tiles=DTTL.map(t=>{const o=x[t[0]];return `<button type="button" class="dtile" style="--tc:${t[2]}" onclick="dtShow('${d}')" title="Bấm để xem chi tiết ${t[1]}"><div class="dth"><span class="dti">${svi(t[3],14)}</span><b>${t[1]}</b></div><div class="dtbd">${t[0]==='tn'||t[0]==='cm'?'':row('BS',o.bs,'b')}${t[0]==='p91'?'':row('ĐD',o.dd,'d')}</div></button>`}).join('');
   return `<div class="dtday ${d===TODAY?'tod':''}"><div class="dtdh"><span class="dtbadge">${l}</span><b>${dtFmt(d)}</b><span class="sp"></span>${can('dtw')?`<button type="button" class="l" onclick="dtEdit('${d}')">Phân lịch</button>`:''}</div>${has?`<div class="dtiles">${lead}${tiles}</div>`:`<div class="dtnone2">Chưa có lịch trực ngày này</div>`}</div>`};
  return `<div class="card dtov"><div class="tools"><h2 style="margin:0;display:flex;gap:8px;align-items:center;text-transform:none;font-size:15px">${dtCal} Lịch trực Khoa &amp; PK</h2><span class="sp"></span><button type="button" class="b" onclick="go('dt')">Xem cả tuần, cả tháng ›</button></div><div class="dtboard">${day(TODAY,'Hôm nay')}${day(TOM,'Ngày mai')}</div></div>`};
 // ===== Đi buồng: theo dõi bệnh nhân, ra y lệnh, bảng tổng hợp y lệnh =====
@@ -4374,16 +4374,16 @@ pt(){const all=act(),r=ptFilteredList(all);return `<div class="card pt-card"><di
 dt(){const ed=can('dtw'),tabs=`<div class="chp" style="margin:0"><button type="button" class="${dtm==='w'?'on':''}" onclick="dtm='w';render()">Theo tuần</button><button type="button" class="${dtm==='m'?'on':''}" onclick="dtm='m';render()">Theo tháng</button></div>`;
  if(dtm==='m'){if(!dtm0)dtm0=dtYm(TODAY);const lo=dtYm(addD(TODAY,-dtBack())),hi=dtYm(addD(TODAY,92));if(dtm0<lo)dtm0=lo;if(dtm0>hi)dtm0=hi;
   const M=dtMonGet(dtm0),p=dtm0.split('-'),days=dtMonDays(dtm0),chips=(a,ph,cl)=>a.length?a.map(n=>`<span class="dtc ${cl}">${esc(n)}</span>`).join(' '):`<span class="dtp">${ph}</span>`;
-  const SM=[['PK 2.71',M.p271,1],['PK 2.62',M.p262,1],['Tiểu phẫu',M.tp,0],['Tiếp đón',M.tn,0],['Chuyển mổ',M.cm,0]];
+  const SM=[['PK 2.71',M.p271,1,1],['PK 2.62',M.p262,1,1],['PK 91',M.p91,1,0],['Tiểu phẫu',M.tp,0,1],['Tiếp đón',M.tn,0,1],['Chuyển mổ',M.cm,0,1]];
   return `<div class="card"><div class="tools"><h2 style="margin:0">Lịch trực</h2>${tabs}<span class="sp"></span><button type="button" class="b" ${dtm0<=lo?'disabled':''} onclick="dtNavM(-1)">‹ Tháng trước</button><b style="font-size:13px">Tháng ${p[1]}/${p[0]}</b><button type="button" class="b" ${dtm0>=hi?'disabled':''} onclick="dtNavM(1)">Tháng sau ›</button><button type="button" class="b" onclick="dtm0=dtYm(TODAY);render()">Tháng này</button></div></div>
   <div class="card"><div class="tools"><h2 style="margin:0;font-size:15px;text-transform:none">Phân công cố định theo tháng</h2><span class="sp"></span>${ed?`<button type="button" class="b p" onclick="dtMonEdit('${dtm0}')">Sửa phân công tháng</button><button type="button" class="b" onclick="dtMonEdit('${dtm0}',dtMonGet(addM('${dtm0}',-1)))">Chép từ tháng trước</button>`:''}</div>
-  <div class="mut" style="margin:6px 0 10px">PK 2.71, PK 2.62, điều dưỡng tiểu phẫu, tiếp đón và chuyển mổ cố định cả tháng. Ngày nào có thay đổi thì bấm Sửa ở dòng ngày đó để chỉnh riêng.</div>
-  <div class="tw"><table class="dtt"><tr><th>Vị trí</th><th>Bác sỹ</th><th>Điều dưỡng</th></tr>${SM.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[2]?`<div class="dtl">${chips(r[1].bs,'Chưa phân','b')}</div>`:'<span class="mut">Theo ngày</span>'}</td><td><div class="dtl">${chips(r[1].dd,'Chưa phân','d')}</div></td></tr>`).join('')}</table></div></div>
+  <div class="mut" style="margin:6px 0 10px">PK 2.71, PK 2.62, PK 91 (1–2 BS), điều dưỡng tiểu phẫu, tiếp đón và chuyển mổ cố định cả tháng. Ngày nào có thay đổi thì bấm Sửa ở dòng ngày đó để chỉnh riêng.</div>
+  <div class="tw"><table class="dtt"><tr><th>Vị trí</th><th>Bác sỹ</th><th>Điều dưỡng</th></tr>${SM.map(r=>`<tr><td><b>${r[0]}</b>${r[0]==='PK 91'?' <span class="mut" style="font-size:11px">(1–2 BS)</span>':''}</td><td>${r[2]?`<div class="dtl">${chips(r[1].bs,'Chưa phân','b')}</div>`:'<span class="mut">Theo ngày</span>'}</td><td>${r[3]?`<div class="dtl">${chips(r[1].dd,'Chưa phân','d')}</div>`:'<span class="mut">—</span>'}</td></tr>`).join('')}</table></div></div>
   <div class="card"><h2 style="margin:0 0 8px;text-transform:none;font-size:15px">Lịch từng ngày tháng ${p[1]}/${p[0]}</h2>${dtTable(days,ed)}</div>`}
  if(!dtw0)dtw0=dtMon(TODAY);const lim=dtMon(addD(TODAY,-dtBack())),mx=dtMon(addD(TODAY,92));if(dtw0<lim)dtw0=lim;if(dtw0>mx)dtw0=mx;
  const days=Array.from({length:7},(_,i)=>addD(dtw0,i)),a=days[0].split('-'),b=days[6].split('-');
  return `<div class="card"><div class="tools"><h2 style="margin:0">Lịch trực</h2>${tabs}<span class="sp"></span><button type="button" class="b" ${dtw0<=lim?'disabled':''} onclick="dtNav(-7)">‹ Tuần trước</button><b style="font-size:13px">${a[2]}/${a[1]} – ${b[2]}/${b[1]}/${b[0]}</b><button type="button" class="b" ${dtw0>=mx?'disabled':''} onclick="dtNav(7)">Tuần sau ›</button><button type="button" class="b" onclick="dtw0=dtMon(TODAY);render()">Tuần này</button>${(role==='admin'||can('dtimg'))?'<button type="button" class="b p" onclick="dtImgOpen()">📷 Nhập từ ảnh</button>':''}${ed?'<button type="button" class="b" onclick="dtCopy()">Sao chép tuần trước</button>':''}</div>
- <div class="mut" style="margin:8px 0 10px">Bấm vào ngày để xem ai trực.${ed?' Bấm “Sửa” để phân lịch trực khoa, lãnh đạo, bác sỹ tiểu phẫu hoặc chỉnh riêng một ngày.':''} PK 2.71, PK 2.62, điều dưỡng tiểu phẫu, tiếp đón và chuyển mổ được phân theo tháng (chuyển sang “Theo tháng” để xem và sửa). Dấu * là ngày được chỉnh riêng. Lịch xem lại được trong vòng ${retMs('duty')==null?'một năm':retLbl('duty')}.</div>${dtTable(days,ed)}</div>`},
+ <div class="mut" style="margin:8px 0 10px">Bấm vào ngày để xem ai trực.${ed?' Bấm “Sửa” để phân lịch trực khoa, lãnh đạo, bác sỹ tiểu phẫu hoặc chỉnh riêng một ngày.':''} PK 2.71, PK 2.62, PK 91 (1–2 BS), điều dưỡng tiểu phẫu, tiếp đón và chuyển mổ được phân theo tháng (chuyển sang “Theo tháng” để xem và sửa). Dấu * là ngày được chỉnh riêng. Lịch xem lại được trong vòng ${retMs('duty')==null?'một năm':retLbl('duty')}.</div>${dtTable(days,ed)}</div>`},
 bn(){if(!can('bn'))return '<div class="card empty">Bạn chưa được cấp quyền xem thống kê ngày giường.</div>';
  if(!bnm)bnm=dtYm(TODAY);const M=bnMonth(bnm),A=bnAlerts(M),p=bnm.split('-'),set=M.set,ad=role==='admin';
  const wd=d=>['CN','T2','T3','T4','T5','T6','T7'][new Date(d+'T00:00:00Z').getUTCDay()],pa={};A.forEach(a=>{(a.pids||[a.pid]).forEach(id=>{if(id)(pa[id]=pa[id]||[]).push(a)})});
@@ -4458,7 +4458,7 @@ su(){const gm=!can('suw'),canSt=can('suw')||can('sust'),head=can('lead'),pc=can(
  const dup=s=>!hoan(s)&&A0.some(x=>x.id!==s.id&&!hoan(x)&&x.date===s.date&&x.pid&&x.pid===s.pid);
  const dn=d=>['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'][new Date(d+'T00:00:00').getDay()]+', '+d.split('-').reverse().join('/'),sm=L=>L.reduce((a,s)=>a+(+s.dur||0),0);
  const leadC=s=>head?`<select onchange="upd('surgeries','${s.id}',{lead:this.value},'Phân PTV chính')"><option value="">-- Phân PTV --</option>${[...new Set([...DOCS,s.lead].filter(Boolean))].map(o=>`<option ${s.lead===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`:s.lead?`<b>${esc(s.lead)}</b>`:'<span class="tag w">Chờ phân</span>';
- const stC=s=>{const st=stv(s);return !canSt?`<span class="tag" style="background:${SC[st]};color:#fff">${st}</span>`:`<select class="su-st-sel" data-st="${esc(st)}" onchange="this.dataset.st=this.value;const sk=this.closest('.sk');if(sk)sk.dataset.st=this.value;suSetStatus('${s.id}',this.value)">${SO.map(o=>`<option value="${esc(o)}" ${st===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`};
+ const stC=s=>{const st=stv(s);const delBtn=(role==='admin'&&s.transferredAt)?` <button type="button" class="b sutr-mini-del" title="Admin xóa thông báo chuyển mổ" onclick="event.stopPropagation();suTrDelete('${s.id}')">🗑 Xóa TB</button>`:'';return (!canSt?`<span class="tag" style="background:${SC[st]};color:#fff">${st}</span>`:`<select class="su-st-sel" data-st="${esc(st)}" onchange="this.dataset.st=this.value;const sk=this.closest('.sk');if(sk)sk.dataset.st=this.value;suSetStatus('${s.id}',this.value)">${SO.map(o=>`<option value="${esc(o)}" ${st===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`)+delBtn};
  const asC=s=>esc([s.assist1,s.assist2,s.assist].filter(Boolean).join(', '))||'-',tags=s=>(s.stype?`<span class="tag ${STC[s.stype]||''}">${esc(s.stype)}</span>`:'')+(s.dur?`<span class="tag">${esc(s.dur)} phút</span>`:'');
  const card=(s,i)=>{const st=stv(s),p=D.patients.find(x=>x.id===s.pid),pcell=pc?preCell(s):'',oc=ordCell(s);
   return `<div class="sk ${st==='Hoãn mổ'?'hv':''}" data-st="${esc(st)}" style="--st:${SC[st]}">
@@ -5510,7 +5510,7 @@ function gmBoardHtml(){
    <div style="font-size:12px" class="mut">GM: ${esc(s.gmDoc||'—')} · Phụ mê: ${esc(s.gmAsst||'—')} · DC: ${esc(s.gmScrub||'—')} · CN: ${esc(s.gmCirc||'—')}</div>
    ${eq.length?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px">${eq.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div>`:''}
    ${v.errs.map(e=>`<div class="gm-warn" style="margin:4px 0 0;padding:6px 8px">⚠️ ${esc(e.msg)}${e.sug?`<div class="gm-sug"><span>💡 Gợi ý: ${esc(e.sug.label)}</span>${canGm?`<button type="button" class="b p" style="padding:3px 8px;min-height:0;font-size:11.5px" onclick="gmApplySug('${s.id}','${encodeURIComponent(JSON.stringify(e.sug))}')">Áp dụng</button>`:''}</div>`:''}</div>`).join('')}
-   ${suImgBar(s)}${canGm?`<div class="tools" style="margin-top:4px"><span class="sp"></span>${s.ext?`<button type="button" class="b" style="padding:4px 8px;min-height:0;font-size:12px" onclick="gmExtForm('${s.id}')">Sửa BN</button>`:""}<button type="button" class="b" style="padding:4px 10px;min-height:0;font-size:12px" onclick="gmEditForm('${s.id}')">Xếp phòng / Thiết bị</button>${st==='Chờ mổ'?`<button type="button" class="gm-call-btn ${s.callOpAt?'called':''}" onclick="event.stopPropagation();gmCallOp('${s.id}')" title="Gọi chuyển bệnh nhân xuống phòng mổ">🔔 ${s.callOpAt?('Đã báo '+rdTm(s.callOpAt)+' · Gọi lại'):'Báo mổ'}</button>`:''}</div>`:''}
+   ${suImgBar(s)}${canGm?`<div class="tools" style="margin-top:4px"><span class="sp"></span>${s.ext?`<button type="button" class="b" style="padding:4px 8px;min-height:0;font-size:12px" onclick="gmExtForm('${s.id}')">Sửa BN</button>`:""}<button type="button" class="b" style="padding:4px 10px;min-height:0;font-size:12px" onclick="gmEditForm('${s.id}')">Xếp phòng / Thiết bị</button>${st==='Chờ mổ'?`<button type="button" class="gm-call-btn ${s.callOpAt?'called':''}" onclick="event.stopPropagation();gmCallOp('${s.id}')" title="Gọi chuyển bệnh nhân xuống phòng mổ">🔔 ${s.callOpAt?('Đã báo '+rdTm(s.callOpAt)+' · Gọi lại'):'Báo mổ'}</button>`:''}${(role==='admin'&&s.transferredAt)?`<button type="button" class="b sutr-mini-del" onclick="event.stopPropagation();suTrDelete('${s.id}')" title="Admin xóa thông báo chuyển mổ">🗑 Xóa TB</button>`:''}</div>`:''}
   </div>`;
  };
  const un=L.filter(s=>!GM_ROOMS.includes(s.gmRoom));
@@ -13453,6 +13453,10 @@ body.dark #md .md-x:hover{
  display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;
  padding:12px 20px 16px;border-top:1px solid var(--bd,rgba(148,163,184,.25));
 }
+.sutr-del,.sutr-mini-del{background:#fef2f2!important;border-color:#fca5a5!important;color:#b91c1c!important;font-weight:700!important}
+.sutr-mini-del{padding:3px 8px!important;min-height:0!important;font-size:11.5px!important;border-radius:8px!important;margin-top:4px}
+.sutr-del:hover,.sutr-mini-del:hover{background:#fee2e2!important;border-color:#ef4444!important}
+html[data-theme="dark"] .sutr-del,html[data-theme="dark"] .sutr-mini-del{background:rgba(239,68,68,.18)!important;border-color:rgba(248,113,113,.45)!important;color:#fecaca!important}
 .sutr-ft .sutr-go{
  background:linear-gradient(135deg,#0f766e,#0d9488)!important;color:#fff!important;
  border-color:#0f766e!important;font-weight:700!important;
@@ -13517,38 +13521,26 @@ html[data-theme="dark"] .sutr-wish{background:linear-gradient(135deg,rgba(245,15
   const prevSt=s.status||'Chờ mổ';
   if(newSt==='Đã chuyển mổ' && prevSt!=='Đã chuyển mổ'){
    const now=Date.now();
-   const wish=pickWish({id:sid,transferredAt:now});
    await upd('surgeries',sid,{status:'Đã chuyển mổ',transferredAt:now,transferredBy:me||'Điều dưỡng'},'Chuyển mổ: '+(s.name||''));
-   const teamTxt=[
-    s.lead?'PTV: '+s.lead:'',
-    s.assist1?'Phụ 1: '+s.assist1:'',
-    s.assist2?'Phụ 2: '+s.assist2:(s.assist?'Phụ: '+s.assist:'')
-   ].filter(Boolean).join(' · ');
-   const noteId='sutr_'+sid;
-   const noteText='✅ ĐÃ CHUYỂN MỔ · '+(s.name||'')+(s.gmRoom?' ('+s.gmRoom+')':'')+'\n'
-    +'Bệnh nhân: '+(s.name||'')+(s.age?' ('+s.age+'t)':'')+(s.bed?' · G'+s.bed:'')+'\n'
-    +'Chẩn đoán: '+(s.dx||'—')+' · PP: '+(s.method||'—')+'\n'
-    +'Phòng mổ: '+(s.gmRoom||'Chưa xếp')+' · Vô cảm: '+(s.anesFinal||s.anesPlan||'—')+'\n'
-    +(teamTxt?teamTxt+'\n':'')
-    +'Người chuyển: '+(me||'Điều dưỡng')+' lúc '+rdTm(now)+'\n'
-    +'💐 '+wish;
-   try{
-    await put('notes',{
-     id:noteId,
-     kind:'su_transferred',
-     sid:sid,
-     t:noteText,
-     pr:'Quan trọng',
-     ttlH:12,
-     delAt:now+12*36e5,
-     by:me||'Điều dưỡng',
-     at:now
-    },'Thông báo đã chuyển mổ',true);
-   }catch(e){}
-   if(typeof rdToast==='function')rdToast('✨ Đã chuyển mổ và gửi thông báo tới GMHS & ekip PT');
+   if(typeof rdToast==='function')rdToast('✨ Đã chuyển mổ và gửi bảng thông báo trực tiếp tới GMHS & ekip PT');
   }else{
    await upd('surgeries',sid,{status:newSt},'Đổi tình trạng mổ');
   }
+ };
+
+ window.suTrDelete=async function(sid){
+  if(typeof role==='undefined'||role!=='admin')return alert('Chỉ tài khoản Admin mới có quyền xóa thông báo này.');
+  const s=(D.surgeries||[]).find(x=>x&&x.id===sid);
+  const ok=await ask('Xóa thông báo đã chuyển mổ của ca '+(s&&s.name?s.name:'này')+'?\nThông báo sẽ biến mất ngay trên mọi màn hình.',{ok:'Xóa thông báo',cancel:'Hủy',danger:true});
+  if(!ok)return;
+  const el=document.getElementById('su-tr-modal');if(el)el.remove();
+  if(s){
+   try{await upd('surgeries',sid,{transferredAt:null,transferredBy:null},'Admin xóa thông báo chuyển mổ: '+(s.name||''));}catch(e){return alert('Không xóa được thông báo: '+(e.message||e));}
+  }
+  const legNote=(D.notes||[]).find(n=>n&&n.id==='sutr_'+sid);
+  if(legNote){try{await rmDoc('notes','sutr_'+sid);}catch(e){}}
+  if(typeof rdToast==='function')rdToast('🗑 Đã xóa thông báo chuyển mổ');
+  if(typeof render==='function')render();
  };
 
  window.suTrAck=(sid,at)=>{
@@ -13628,7 +13620,7 @@ html[data-theme="dark"] .sutr-wish{background:linear-gradient(135deg,rgba(245,15
     +'<div class="sutr-wish"><span class="wi">💐</span><div>'+esc(wish)+'</div></div>'
    +'</div>'
    +'<div class="sutr-ft">'
-    +'<button type="button" class="b" onclick="suTrSkip(\''+s.id+'\','+s.transferredAt+')">Để sau</button>'
+    +((typeof role!=='undefined'&&role==='admin')?'<button type="button" class="b sutr-del" style="margin-right:auto" onclick="suTrDelete(\''+s.id+'\')">🗑 Xóa TB</button>':'')+'<button type="button" class="b" onclick="suTrSkip(\''+s.id+'\','+s.transferredAt+')">Để sau</button>'
     +'<button type="button" class="b" onclick="suTrAck(\''+s.id+'\','+s.transferredAt+')">✓ Đã nhận</button>'
     +'<button type="button" class="b sutr-go" onclick="suTrOpen(\''+s.id+'\')">'+(typeof role!=='undefined'&&role==='gm'?'Vào phòng mổ →':'Xem lịch mổ →')+'</button>'
    +'</div>'
@@ -13653,4 +13645,66 @@ html[data-theme="dark"] .sutr-wish{background:linear-gradient(135deg,rgba(245,15
  else init();
 })();
 </script>
+<style id="dt-pk91-polish-css">
+/* Harmonious 4x2 layout & crisp typography for Lịch trực Khoa & PK */
+.dtov .dtboard{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px;
+}
+@media(max-width:1080px){
+ .dtov .dtboard{grid-template-columns:1fr}
+}
+.dtov .dtday{
+ padding:12px;border-radius:14px;display:flex;flex-direction:column;gap:10px;
+}
+.dtov .dtdh{
+ display:flex;align-items:center;gap:8px;padding-bottom:8px;
+ border-bottom:1px dashed color-mix(in srgb,var(--bd) 85%,transparent);
+}
+.dtov .dtdh b{font-size:13.5px;letter-spacing:.1px}
+.dtov .dtiles{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;align-items:stretch;
+}
+@media(max-width:680px){
+ .dtov .dtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+.dtov .dtile{
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ align-items:stretch!important;height:100%;min-height:92px;
+ padding:10px 10px 9px!important;border-radius:12px!important;
+ border-left-width:4px!important;
+}
+.dtov .dth{
+ display:flex;align-items:center;gap:7px;margin-bottom:7px;min-height:24px;
+}
+.dtov .dti{
+ width:23px;height:23px;border-radius:7px;flex:none;
+ box-shadow:0 2px 6px color-mix(in srgb,var(--tc) 28%,transparent);
+}
+.dtov .dth b{
+ font-size:12.5px;font-weight:750;line-height:1.2;letter-spacing:.05px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dtov .dtbd{
+ display:flex;flex-direction:column;gap:5px;flex:1;
+}
+.dtov .dtr2{
+ display:grid!important;grid-template-columns:20px minmax(0,1fr)!important;
+ align-items:start!important;gap:4px 5px!important;margin:0!important;
+}
+.dtov .dtr2 em{
+ width:auto!important;padding-top:4px!important;font-size:10px!important;
+ font-weight:800!important;letter-spacing:.2px;text-transform:uppercase;color:var(--mut);
+}
+.dtov .dtr2-chips{
+ display:flex;flex-wrap:wrap;gap:4px;min-width:0;align-items:center;
+}
+.dtov .dtc{
+ font-size:11.5px;font-weight:650;line-height:1.25;
+ padding:3px 7px;border-radius:999px;max-width:100%;
+ white-space:normal;word-break:break-word;
+}
+.dtov .dtp{
+ font-size:11.5px;font-style:italic;line-height:1.4;padding-top:2px;color:var(--mut);
+}
+</style>
 </body></html>
