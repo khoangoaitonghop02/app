@@ -2779,7 +2779,7 @@ function det(k){const a=act(),P=live('patients');let t='',h='',L=[];
  modal(`<div class="bx det-bx" style="width:min(940px,100%)"><h2>${esc(t)}</h2>${h}<div class="tools det-ft" style="margin-top:12px"><span class="sp"></span><button class="b p" onclick="closeM()">Đóng</button></div></div>`)}
 const H48=48*36e5,tm=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
 let loginAt=0;const toasted=new Set();
-const activeNotes=()=>live('notes').filter(n=>(n.t||(n.imgs&&n.imgs.length)||(n.files&&n.files.length))&&!n.gone&&(n.delAt?Date.now()<n.delAt:retAlive('notes',n.at))).sort((a,b)=>b.at-a.at);
+const activeNotes=()=>live('notes').filter(n=>{if(n.kind==='gm_call'&&n.sid){const _s=(D.surgeries||[]).find(x=>x.id===n.sid&&!x.del);if(!_s||(_s.status||'Chờ mổ')!=='Chờ mổ')return false;}return (n.t||(n.imgs&&n.imgs.length)||(n.files&&n.files.length))&&!n.gone&&(n.delAt?Date.now()<n.delAt:retAlive('notes',n.at));}).sort((a,b)=>b.at-a.at);
 function purgeNotes(){D.notes.forEach(n=>{const exp=n.delAt?Date.now()>=n.delAt:(n.at&&Date.now()-n.at>=(retMs('notes')||H48));if(exp&&!purged.has('notes:'+n.id)){purged.add('notes:'+n.id);rmDoc('notes',n.id)}})}
 const lastSeen=()=>{try{return +localStorage.getItem('ns_'+curId)||0}catch(e){return window['_ns'+curId]||0}};
 const markSeen=()=>{const t=Date.now();try{localStorage.setItem('ns_'+curId,t)}catch(e){window['_ns'+curId]=t}};
@@ -5510,7 +5510,7 @@ function gmBoardHtml(){
    <div style="font-size:12px" class="mut">GM: ${esc(s.gmDoc||'—')} · Phụ mê: ${esc(s.gmAsst||'—')} · DC: ${esc(s.gmScrub||'—')} · CN: ${esc(s.gmCirc||'—')}</div>
    ${eq.length?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px">${eq.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div>`:''}
    ${v.errs.map(e=>`<div class="gm-warn" style="margin:4px 0 0;padding:6px 8px">⚠️ ${esc(e.msg)}${e.sug?`<div class="gm-sug"><span>💡 Gợi ý: ${esc(e.sug.label)}</span>${canGm?`<button type="button" class="b p" style="padding:3px 8px;min-height:0;font-size:11.5px" onclick="gmApplySug('${s.id}','${encodeURIComponent(JSON.stringify(e.sug))}')">Áp dụng</button>`:''}</div>`:''}</div>`).join('')}
-   ${suImgBar(s)}${canGm?`<div class="tools" style="margin-top:4px"><span class="sp"></span>${s.ext?`<button type="button" class="b" style="padding:4px 8px;min-height:0;font-size:12px" onclick="gmExtForm('${s.id}')">Sửa BN</button>`:""}<button type="button" class="b" style="padding:4px 10px;min-height:0;font-size:12px" onclick="gmEditForm('${s.id}')">Xếp phòng / Thiết bị</button></div>`:''}
+   ${suImgBar(s)}${canGm?`<div class="tools" style="margin-top:4px"><span class="sp"></span>${s.ext?`<button type="button" class="b" style="padding:4px 8px;min-height:0;font-size:12px" onclick="gmExtForm('${s.id}')">Sửa BN</button>`:""}<button type="button" class="b" style="padding:4px 10px;min-height:0;font-size:12px" onclick="gmEditForm('${s.id}')">Xếp phòng / Thiết bị</button>${st==='Chờ mổ'?`<button type="button" class="gm-call-btn ${s.callOpAt?'called':''}" onclick="event.stopPropagation();gmCallOp('${s.id}')" title="Gọi chuyển bệnh nhân xuống phòng mổ">🔔 ${s.callOpAt?('Đã báo '+rdTm(s.callOpAt)+' · Gọi lại'):'Báo mổ'}</button>`:''}</div>`:''}
   </div>`;
  };
  const un=L.filter(s=>!GM_ROOMS.includes(s.gmRoom));
@@ -13056,6 +13056,313 @@ body.dark #md .md-x:hover{
   clearHints();
   handleDrop(sid,targetRm,beforeSid,isAfter);
  });
+})();
+</script>
+<style id="gm-call-op-css">
+.gm-call-btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ padding:5px 12px;border-radius:8px;border:0;cursor:pointer;
+ background:linear-gradient(135deg,#dc2626,#e11d48);color:#fff;
+ font-size:12px;font-weight:800;letter-spacing:.01em;
+ box-shadow:0 3px 10px rgba(220,38,38,.34);
+ transition:transform .14s ease,filter .14s ease;
+ white-space:nowrap;
+}
+.gm-call-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.gm-call-btn.called{
+ background:linear-gradient(135deg,#b91c1c,#be123c);
+ animation:gmCallPulse 1.8s ease-in-out infinite;
+}
+@keyframes gmCallPulse{
+ 0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.45)}
+ 50%{box-shadow:0 0 0 6px rgba(225,29,72,0)}
+}
+
+/* Sticky red banner for all users when a call-to-OR note is active */
+#gm-call-red-bar{
+ margin:0 0 12px;padding:10px 14px;border-radius:12px;
+ border:1.5px solid #ef4444;
+ background:linear-gradient(135deg,#fef2f2,#fee2e2);
+ color:#991b1b;font-size:13px;line-height:1.4;
+ box-shadow:0 4px 14px rgba(220,38,38,.16);
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+:root[data-theme="dark"] #gm-call-red-bar{
+ background:linear-gradient(135deg,rgba(220,38,38,.22),rgba(153,27,27,.18));
+ border-color:#f87171;color:#fecaca;
+}
+#gm-call-red-bar b{color:#b91c1c}
+:root[data-theme="dark"] #gm-call-red-bar b{color:#fee2e2}
+
+/* Targeted popup modal for Surgeon / Assist 1 / Assist 2 / Transfer Nurse */
+#gm-call-modal{
+ position:fixed;inset:0;z-index:9900;
+ display:flex;align-items:center;justify-content:center;padding:16px;
+ background:rgba(15,23,42,.58);backdrop-filter:blur(3px);
+}
+.gcm-card{
+ width:min(520px,100%);border-radius:18px;overflow:hidden;
+ background:var(--card,#fff);color:var(--tx,#0f172a);
+ border:2px solid #ef4444;
+ box-shadow:0 24px 64px rgba(220,38,38,.28);
+ animation:gcmPop .2s ease-out;
+}
+@keyframes gcmPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.gcm-hd{
+ display:flex;align-items:center;gap:10px;padding:14px 16px;
+ background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;
+}
+.gcm-hd .gcm-ic{font-size:24px;animation:gmCallPulse 1.6s infinite;border-radius:50%}
+.gcm-hd h3{margin:0;font-size:16px;font-weight:900;letter-spacing:.01em}
+.gcm-hd small{display:block;font-size:11.5px;opacity:.92;margin-top:1px}
+.gcm-bd{padding:14px 16px;font-size:13.5px;line-height:1.5}
+.gcm-name{font-size:17px;font-weight:900;color:#b91c1c;margin-bottom:4px}
+:root[data-theme="dark"] .gcm-name{color:#fda4af}
+.gcm-grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px;
+ padding:10px 12px;border-radius:10px;
+ background:color-mix(in srgb,var(--bd) 22%,var(--card));
+ font-size:12.5px;
+}
+.gcm-grid .full{grid-column:1/-1}
+.gcm-grid b{color:var(--tx)}
+.gcm-ft{
+ display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+ padding:12px 16px;border-top:1px solid var(--bd);
+ background:color-mix(in srgb,var(--bd) 14%,var(--card));
+}
+.gcm-ft .b{height:38px;border-radius:10px;font-size:13px;font-weight:700;padding:0 14px}
+.gcm-go{
+ background:linear-gradient(135deg,#dc2626,#e11d48)!important;color:#fff!important;border:0!important;
+ box-shadow:0 4px 12px rgba(220,38,38,.32);
+}
+.su-call-hl{
+ outline:3px solid #ef4444!important;
+ background:rgba(254,226,226,.72)!important;
+ transition:background .4s ease,outline .4s ease;
+}
+:root[data-theme="dark"] .su-call-hl{background:rgba(220,38,38,.25)!important}
+@media(max-width:600px){
+ .gcm-grid{grid-template-columns:1fr}
+ .gcm-ft{display:grid;grid-template-columns:1fr 1fr}
+ .gcm-ft .gcm-go{grid-column:1/-1;order:-1}
+}
+</style>
+<script id="gm-call-op-js">
+(function(){
+ const ACK_KEY='kn_gmcall_ack_v1';
+ const _skipSess=new Set();
+
+ function normNm(s){
+  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim();
+ }
+ function readAck(){
+  try{return JSON.parse(localStorage.getItem(ACK_KEY)||'{}')||{};}catch(e){return {};}
+ }
+ function writeAck(k){
+  try{const m=readAck();m[k]=Date.now();localStorage.setItem(ACK_KEY,JSON.stringify(m));}catch(e){}
+ }
+ function isAcked(s){
+  const k=s.id+'_'+(s.callOpAt||0);
+  return !!readAck()[k]||_skipSess.has(k);
+ }
+
+ // Check if current user is PTV chính / Phụ 1 / Phụ 2 / ĐD trong lịch chuyển mổ
+ function isTargetedUser(s){
+  const myNm=normNm(me);
+  if(!myNm)return false;
+  const targets=[s.lead,s.assist1,s.assist2].filter(Boolean).map(normNm);
+  try{
+   if(typeof dtEff==='function'){
+    const dt=dtEff(s.date||TODAY);
+    const cmDd=(dt&&dt.cm&&Array.isArray(dt.cm.dd))?dt.cm.dd:[];
+    cmDd.forEach(n=>{if(n)targets.push(normNm(n));});
+   }
+  }catch(e){}
+  return targets.some(t=>t&&(t===myNm||t.includes(myNm)||myNm.includes(t)));
+ }
+
+ function activeCalls(){
+  return live('surgeries')
+   .filter(s=>s&&!s.gone&&!hoan(s)&&s.callOpAt&&(s.status||'Chờ mổ')==='Chờ mổ')
+   .sort((a,b)=>(b.callOpAt||0)-(a.callOpAt||0));
+ }
+
+ window.gmCallOp=async sid=>{
+  const s=(D.surgeries||[]).find(x=>x&&x.id===sid);
+  if(!s)return;
+  if((s.status||'Chờ mổ')!=='Chờ mổ')return alert('Chỉ báo mổ khi bệnh nhân đang ở trạng thái Chờ mổ.');
+  const now=Date.now();
+  const isRecall=!!s.callOpAt;
+  const ok=await ask(
+   (isRecall?'GỌI LẠI chuyển mổ cho ca: ':'Gửi thông báo GỌI CHUYỂN MỔ cho ca: ')
+   +s.name+'?\n\n'
+   +'• Hiển thị bảng thông báo màu ĐỎ cho tất cả bác sĩ & điều dưỡng trưởng\n'
+   +'• Bật popup trực tiếp trên màn hình PTV chính, Phụ 1, Phụ 2 và Điều dưỡng chuyển mổ\n'
+   +'• Tự động hết khi ca mổ được đổi sang “Đã chuyển mổ”.',
+   {ok:isRecall?'Gọi lại ngay':'Báo mổ ngay',cancel:'Hủy',danger:true}
+  );
+  if(!ok)return;
+
+  const teamTxt=[
+   s.lead?'PTV: '+s.lead:'',
+   s.assist1?'Phụ 1: '+s.assist1:'',
+   s.assist2?'Phụ 2: '+s.assist2:''
+  ].filter(Boolean).join(' · ');
+  let cmTxt='';
+  try{
+   const dt=dtEff(s.date||TODAY);
+   if(dt&&dt.cm&&Array.isArray(dt.cm.dd)&&dt.cm.dd.length)cmTxt=dt.cm.dd.join(', ');
+  }catch(e){}
+
+  const noteId='gmcall_'+s.id;
+  const noteTitle='🚨 GỌI CHUYỂN MỔ · '+(s.name||'')+(s.gmRoom?' ('+s.gmRoom+')':'');
+  const noteBody=`Bệnh nhân: ${s.name||''}${s.age?' ('+s.age+'t)':''} · ${shortRoom(s.room||'')} ${s.bed?'G'+s.bed:''}\n`
+   +`Chẩn đoán: ${s.dx||'—'} · PP: ${s.method||'—'}\n`
+   +`Phòng mổ: ${s.gmRoom||'Chưa xếp'} · Vô cảm: ${s.anesFinal||s.anesPlan||'—'} · GM: ${s.gmTime||'--:--'} / PT: ${s.opTime||'--:--'}\n`
+   +(teamTxt?teamTxt+'\n':'')
+   +(cmTxt?'ĐD chuyển mổ: '+cmTxt+'\n':'')
+   +`Người gọi: ${me||'GMHS'} lúc ${rdTm(now)}`;
+
+  try{
+   await put('surgeries',{...s,callOpAt:now,callOpBy:me||'GMHS',callOpNoteId:noteId},'Báo mổ từ GMHS: '+s.name);
+  }catch(e){
+   return alert('Không gửi được báo mổ: '+(e.message||e));
+  }
+  try{
+   await put('notes',{
+    id:noteId,
+    kind:'gm_call',
+    sid:s.id,
+    t:noteTitle+'\n'+noteBody,
+    pr:'Khẩn',
+    ttlH:12,
+    delAt:now+12*36e5,
+    by:me||'GMHS',
+    at:now
+   },'Thông báo gọi chuyển mổ',true);
+  }catch(e){
+   // Even if notes permission is restricted on a specific account, red bar & popup still work via surgeries.callOpAt!
+  }
+  rdToast('🔔 Đã gửi báo mổ cho '+s.name);
+  render();
+ };
+
+ window.gmGoToTransfer=sid=>{
+  const s=(D.surgeries||[]).find(x=>x&&x.id===sid);
+  const el=document.getElementById('gm-call-modal');if(el)el.remove();
+  if(!s)return;
+  if(s.date){
+   if(typeof sd!=='undefined')sd=s.date;
+   if(typeof suDay!=='undefined')suDay=s.date;
+  }
+  view='su';
+  if(typeof suTab!=='undefined')suTab='list';
+  render();
+  setTimeout(()=>{
+   const row=document.querySelector(`[data-sid="${sid}"], [onchange*="'${sid}'"]`);
+   const target=row?(row.closest('tr')||row.closest('.gm-case')||row):null;
+   if(target){
+    target.scrollIntoView({behavior:'smooth',block:'center'});
+    target.classList.add('su-call-hl');
+    setTimeout(()=>target.classList.remove('su-call-hl'),4500);
+   }
+  },180);
+ };
+
+ window.gmAckCall=(sid,at)=>{
+  writeAck(sid+'_'+at);
+  const el=document.getElementById('gm-call-modal');if(el)el.remove();
+ };
+
+ window.gmSkipCall=(sid,at)=>{
+  _skipSess.add(sid+'_'+at);
+  const el=document.getElementById('gm-call-modal');if(el)el.remove();
+ };
+
+ function syncRedBarAndPopup(){
+  if(!curId)return;
+  const calls=activeCalls();
+
+  // 1. Sticky RED banner at top of #main for ALL users whenever any surgery is actively called
+  const main=document.getElementById('main');
+  const oldBar=document.getElementById('gm-call-red-bar');
+  if(!main||!calls.length){
+   if(oldBar)oldBar.remove();
+  }else{
+   const first=calls[0];
+   const html=`<div><b>🚨 GỌI CHUYỂN MỔ (${calls.length} ca):</b> ${calls.slice(0,3).map(c=>`<b>${esc(c.name)}</b>${c.gmRoom?' ('+esc(c.gmRoom)+')':''}`).join(' · ')}${calls.length>3?' ...':''} <span style="opacity:.85;font-size:12px">· gọi lúc ${rdTm(first.callOpAt)}</span></div>
+   <div style="display:flex;gap:6px"><button type="button" class="b" style="padding:4px 10px;min-height:0;font-size:12px;border-color:#ef4444;color:#b91c1c;background:#fff;font-weight:700" onclick="gmGoToTransfer('${first.id}')">Đi đến ca mổ</button></div>`;
+   if(oldBar){if(oldBar.innerHTML!==html)oldBar.innerHTML=html;}
+   else{const bar=document.createElement('div');bar.id='gm-call-red-bar';bar.innerHTML=html;main.prepend(bar);}
+  }
+
+  // 2. Targeted floating POPUP modal for PTV chính, Phụ 1, Phụ 2 & ĐD trong lịch chuyển mổ
+  const existingModal=document.getElementById('gm-call-modal');
+  const mine=calls.filter(s=>isTargetedUser(s)&&!isAcked(s));
+  if(!mine.length){
+   if(existingModal)existingModal.remove();
+   return;
+  }
+  const s=mine[0];
+  if(existingModal&&existingModal.dataset.key===s.id+'_'+s.callOpAt)return;
+  if(existingModal)existingModal.remove();
+
+  let cmTxt='—';
+  try{
+   const dt=dtEff(s.date||TODAY);
+   if(dt&&dt.cm&&Array.isArray(dt.cm.dd)&&dt.cm.dd.length)cmTxt=dt.cm.dd.join(', ');
+  }catch(e){}
+
+  const el=document.createElement('div');
+  el.id='gm-call-modal';
+  el.dataset.key=s.id+'_'+s.callOpAt;
+  el.innerHTML=`<div class="gcm-card">
+   <div class="gcm-hd">
+    <div class="gcm-ic">🚨</div>
+    <div>
+     <h3>GỌI CHUYỂN MỔ TỪ GMHS</h3>
+     <small>Gọi bởi ${esc(s.callOpBy||'GMHS')} lúc ${rdTm(s.callOpAt)} · Phòng mổ ${esc(s.gmRoom||'Chưa xếp')}${mine.length>1?' · (+'+(mine.length-1)+' ca nữa)':''}</small>
+    </div>
+   </div>
+   <div class="gcm-bd">
+    <div class="gcm-name">${esc(s.name||'')} ${s.age?'('+esc(s.age)+'t'+(s.sex?' · '+esc(s.sex):'')+')':''}</div>
+    <div class="gcm-grid">
+     <div class="full">Chẩn đoán: <b>${esc(s.dx||'—')}</b></div>
+     <div class="full">Phương pháp: <b>${esc(s.method||'—')}</b></div>
+     <div>Vị trí: <b>${esc(shortRoom(s.room||''))} ${s.bed?'· G'+esc(s.bed):''}</b></div>
+     <div>Vô cảm: <b>${esc(s.anesFinal||s.anesPlan||'—')}</b></div>
+     <div>Giờ GM / PT: <b>${esc(s.gmTime||'--:--')} / ${esc(s.opTime||'--:--')}</b></div>
+     <div>Trạng thái: <b style="color:#dc2626">${esc(s.status||'Chờ mổ')}</b></div>
+     <div>PTV chính: <b>${esc(s.lead||'—')}</b></div>
+     <div>Phụ 1 / Phụ 2: <b>${esc([s.assist1,s.assist2].filter(Boolean).join(', ')||'—')}</b></div>
+     <div class="full">ĐD chuyển mổ: <b>${esc(cmTxt)}</b></div>
+    </div>
+   </div>
+   <div class="gcm-ft">
+    <button type="button" class="b" onclick="gmSkipCall('${s.id}',${s.callOpAt})">Bỏ qua</button>
+    <button type="button" class="b" onclick="gmAckCall('${s.id}',${s.callOpAt})">✓ Xác nhận</button>
+    <button type="button" class="b gcm-go" onclick="gmGoToTransfer('${s.id}')">Chuyển mổ ngay →</button>
+   </div>
+  </div>`;
+  document.body.appendChild(el);
+ }
+
+ function init(){
+  const _origRender=window.render;
+  if(typeof _origRender==='function'&&!_origRender._gmCallWrapped){
+   const w=function(){
+    const r=_origRender.apply(this,arguments);
+    try{syncRedBarAndPopup();}catch(e){}
+    return r;
+   };
+   w._gmCallWrapped=true;
+   window.render=w;
+  }
+  setTimeout(syncRedBarAndPopup,600);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+ else init();
 })();
 </script>
 </body></html>
