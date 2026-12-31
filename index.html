@@ -998,19 +998,24 @@ nav button .n{animation:bdgPulse 2.2s infinite ease-in-out}
 #mnav button .nav-ic{margin-right:0!important}
 #mnav button.a .nav-ic{transform:scale(1.15) translateY(-1px);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--pri) 45%,transparent))}
 
-/* === HIỆU ỨNG NOEL NHẸ NHÀNG (CANVAS TUYẾT MỊN, BẬT/TẮT ĐƯỢC) === */
-#xm-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9998;opacity:0;transition:opacity .5s ease}
+/* === HIỆU ỨNG TẾT NGUYÊN ĐÁN NHẸ NHÀNG (HOA MAI, HOA ĐÀO & ĐÈN LỒNG ẤM ÁP, CHỈ MÀN ĐĂNG NHẬP) === */
+#xm-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9998;opacity:0;transition:opacity .55s ease}
 body.noel-on #xm-canvas{opacity:1}
-#xm-lights{position:fixed;top:0;left:0;right:0;height:6px;display:flex;justify-content:space-around;align-items:flex-start;pointer-events:none;z-index:60;opacity:0;transition:opacity .4s ease}
+#xm-lights{position:fixed;top:0;left:0;right:0;height:28px;display:flex;justify-content:space-around;align-items:flex-start;pointer-events:none;z-index:60;opacity:0;transition:opacity .45s ease}
 body.noel-on #xm-lights{opacity:1}
-#xm-lights i{display:block;width:5px;height:7px;border-radius:0 0 5px 5px;background:var(--lc,#ef4444);box-shadow:0 1px 6px var(--lc,#ef4444);animation:xmTwinkle var(--td,2.4s) ease-in-out infinite;animation-delay:var(--tl,0s)}
-@keyframes xmTwinkle{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.32;transform:scale(.82)}}
+#xm-lights i{position:relative;display:block;width:12px;height:15px;margin-top:4px;border-radius:46% 46% 48% 48%;background:radial-gradient(circle at 38% 34%,#fde047 0%,#f59e0b 14%,#ef4444 48%,#991b1b 100%);border:1px solid rgba(251,191,36,.75);box-shadow:0 3px 12px rgba(239,68,68,.42),0 0 8px rgba(251,191,36,.35);transform-origin:50% -4px;animation:tetSway var(--td,3.8s) ease-in-out infinite;animation-delay:var(--tl,0s)}
+#xm-lights i::before{content:"";position:absolute;top:-5px;left:50%;width:1px;height:5px;background:#f59e0b;transform:translateX(-50%)}
+#xm-lights i::after{content:"";position:absolute;bottom:-6px;left:50%;width:2px;height:6px;border-radius:2px;background:linear-gradient(180deg,#f59e0b,#dc2626);transform:translateX(-50%)}
+#xm-lights i.gold{width:6px;height:6px;margin-top:3px;border-radius:50%;background:#fde047;border:none;box-shadow:0 0 9px rgba(251,191,36,.85);animation:tetTwinkle var(--td,2.6s) ease-in-out infinite}
+#xm-lights i.gold::before,#xm-lights i.gold::after{display:none}
+@keyframes tetSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes tetTwinkle{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.35;transform:scale(.78)}}
 header .lgo{position:relative;overflow:visible!important}
-.xm-hat{position:absolute;top:-11px;right:-9px;width:22px;height:20px;pointer-events:none;opacity:0;transform:rotate(14deg) scale(.85);transition:opacity .35s ease,transform .35s cubic-bezier(.34,1.56,.64,1);z-index:5}
-body.noel-on .xm-hat{opacity:1;transform:rotate(14deg) scale(1)}
-#xmb{border-color:color-mix(in srgb,#dc2626 32%,var(--bd));transition:all .2s ease}
-body.noel-on #xmb{background:color-mix(in srgb,#dc2626 10%,var(--card));color:#b91c1c;border-color:color-mix(in srgb,#dc2626 45%,var(--bd))}
-html[data-theme="dark"] body.noel-on #xmb,body.dark.noel-on #xmb{color:#fca5a5;background:rgba(220,38,38,.18);border-color:rgba(248,113,113,.45)}
+.xm-hat{position:absolute;top:-8px;right:-8px;width:20px;height:20px;pointer-events:none;opacity:0;transform:rotate(-10deg) scale(.85);transition:opacity .35s ease,transform .35s cubic-bezier(.34,1.56,.64,1);z-index:5;filter:drop-shadow(0 2px 4px rgba(217,119,6,.32))}
+body.noel-on .xm-hat{opacity:1;transform:rotate(8deg) scale(1)}
+#xmb{border-color:color-mix(in srgb,#d97706 38%,var(--bd));transition:all .2s ease}
+body.noel-on #xmb{background:color-mix(in srgb,#f59e0b 14%,var(--card));color:#b91c1c;border-color:color-mix(in srgb,#dc2626 42%,var(--bd))}
+html[data-theme="dark"] body.noel-on #xmb,body.dark.noel-on #xmb{color:#fde68a;background:rgba(217,119,6,.22);border-color:rgba(251,191,36,.45)}
 @media(max-width:760px){#xmb span{display:none}#xm-lights i:nth-child(even){display:none}}
 @media print{#xm-canvas,#xm-lights,.xm-hat,#xmb{display:none!important}}
 
@@ -1365,7 +1370,7 @@ html[data-theme="dark"] .sess-bdg.c{background:rgba(99,102,241,.22);color:#c7d2f
 })();
 </script>
 </head><body>
-<header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="xmb" onclick="toggleNoel()" title="Bật / tắt hiệu ứng Noel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><path d="M12 5 9.5 2.5M12 5l2.5-2.5M12 19l-2.5 2.5M12 19l2.5 2.5M5 12 2.5 9.5M5 12l-2.5 2.5M19 12l2.5-2.5M19 12l2.5 2.5"/></svg><span>Noel</span></button><button class="b hb" id="fub" onclick="fuOpenModal('all')" title="Lịch tái khám do tôi hẹn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span>Tái khám</span><i class="fucnt" id="fucnt" hidden>0</i></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
+<header><h1><span class="lgo" style="width:36px;height:36px;flex:none;box-shadow:none;border:1px solid var(--bd)"></span><span class="hti"><b>QUẢN LÝ KHOA NGOẠI</b><small>Khoa Ngoại Tổng hợp 02 · BV Đa khoa TP Vinh</small></span></h1><span id="lv" class="live">Đang kết nối...</span><span id="clk" class="mut"></span><button class="b hb" id="thb" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span id="thbt">Giao diện</span></button><button class="b hb" id="xmb" onclick="toggleNoel()" title="Bật / tắt hiệu ứng Tết"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c2 0 3.2 1.8 2.4 3.8 1.9-.9 4.1.2 4.3 2.2.2 1.9-1.4 3.4-3.3 3.2 1.5 1.3 1.5 3.6-.1 4.8-1.6 1.2-3.7.5-4.3-1.2-.6 1.7-2.7 2.4-4.3 1.2-1.6-1.2-1.6-3.5-.1-4.8-1.9.2-3.5-1.3-3.3-3.2.2-2 2.4-3.1 4.3-2.2-.8-2 .4-3.8 2.4-3.8Z"/><circle cx="12" cy="11.5" r="1.4" fill="currentColor"/></svg><span>Tết</span></button><button class="b hb" id="fub" onclick="fuOpenModal('all')" title="Lịch tái khám do tôi hẹn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span>Tái khám</span><i class="fucnt" id="fucnt" hidden>0</i></button><button class="b hb" id="hkb" onclick="hkHelp()" title="Bảng phím nóng (phím ?)" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Phím nóng</span></button><span id="who" class="whoc"></span><button class="b hb" id="pwb" onclick="pwForm()" title="Đổi mật khẩu" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l3 3M15 8l3 3"/></svg><span>Đổi mật khẩu</span></button><button class="b hb" id="lob" onclick="lockApp()" title="Đăng xuất" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Đăng xuất</span></button></header>
 <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
 <div id="lk"><div class="lkbg" aria-hidden="true"></div><div class="lkc" id="lkc">
 <div class="lkpw"><div class="lkp">
@@ -5551,7 +5556,7 @@ init();
 </script>
 <script>
 (function(){
- var cv=null,ctx=null,flakes=[],raf=0,lastT=0,W=0,H=0,dpr=1,running=false;
+ var cv=null,ctx=null,items=[],raf=0,lastT=0,W=0,H=0,dpr=1,running=false;
  function isOn(){try{return localStorage.getItem('kn_noel')!=='0'}catch(x){return true}}
  function isDark(){
   return document.documentElement.getAttribute('data-theme')==='dark'||document.body.classList.contains('dark');
@@ -5564,40 +5569,71 @@ init();
   cv.style.width=W+'px';cv.style.height=H+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
  }
- function mkFlake(randY){
-  var mob=W<=760,layer=Math.random();
-  // 0: xa (mịn nhỏ), 1: vừa, 2: tinh thể tuyết 6 cánh nhẹ
-  var kind=layer>0.74?2:(layer>0.38?1:0);
-  var r=kind===2?(mob?4.2:5.2)+Math.random()*2.6:(kind===1?2.1+Math.random()*1.8:1.1+Math.random()*1.3);
+ function mkItem(randY){
+  var mob=W<=760,p=Math.random();
+  // 0: hạt ánh kim vàng, 1: cánh hoa rời, 2: hoa mai vàng 5 cánh, 3: hoa đào hồng 5 cánh
+  var kind=p>0.80?3:(p>0.58?2:(p>0.26?1:0));
+  var r=kind>=2?(mob?5.2:6.6)+Math.random()*2.8:(kind===1?(mob?3.8:4.8)+Math.random()*2.2:1.6+Math.random()*1.8);
   return {
    x:Math.random()*W,
-   y:randY?Math.random()*H:-16-Math.random()*60,
+   y:randY?Math.random()*H:-18-Math.random()*70,
    r:r,kind:kind,
-   vy:kind===2?(24+Math.random()*16):(kind===1?(18+Math.random()*15):(12+Math.random()*11)),
-   swAmp:(kind===2?22:14)+Math.random()*16,
-   swSpd:0.45+Math.random()*0.65,
+   pink:Math.random()>0.48,
+   vy:kind>=2?(18+Math.random()*14):(kind===1?(22+Math.random()*16):(11+Math.random()*10)),
+   vx:(Math.random()-0.5)*10,
+   swAmp:(kind>=2?22:16)+Math.random()*18,
+   swSpd:0.45+Math.random()*0.6,
    ph:Math.random()*Math.PI*2,
    rot:Math.random()*Math.PI*2,
-   vr:(Math.random()>.5?1:-1)*(0.25+Math.random()*0.55),
-   op:(kind===2?0.72:kind===1?0.58:0.42)+Math.random()*0.18
+   vr:(Math.random()>.5?1:-1)*(0.35+Math.random()*0.75),
+   op:(kind>=2?0.78:kind===1?0.68:0.48)+Math.random()*0.18
   };
  }
- function seedFlakes(){
-  var target=W<=760?24:42;
-  flakes=[];
-  for(var i=0;i<target;i++)flakes.push(mkFlake(true));
+ function seedItems(){
+  var target=W<=760?22:38;
+  items=[];
+  for(var i=0;i<target;i++)items.push(mkItem(true));
  }
- function drawCrystal(x,y,r,rot,color){
+ function drawBlossom(x,y,r,rot,isPeach,alpha,dark){
   ctx.save();
   ctx.translate(x,y);ctx.rotate(rot);
-  ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineWidth=Math.max(0.85,r*0.16);
-  for(var i=0;i<6;i++){
-   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-r);ctx.stroke();
-   var b1=-r*0.58,bl=r*0.32;
-   ctx.beginPath();ctx.moveTo(0,b1);ctx.lineTo(-bl,b1-bl*0.65);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(0,b1);ctx.lineTo(bl,b1-bl*0.65);ctx.stroke();
-   ctx.rotate(Math.PI/3);
+  ctx.globalAlpha=alpha;
+  // 5 petals
+  var petalFill=isPeach?(dark?'#f9a8d4':'#f472b6'):(dark?'#fde047':'#facc15');
+  var petalEdge=isPeach?(dark?'#fbcfe8':'#ec4899'):(dark?'#fef08a':'#d97706');
+  for(var i=0;i<5;i++){
+   ctx.save();
+   ctx.rotate(i*(Math.PI*2/5));
+   ctx.beginPath();
+   ctx.ellipse(0,-r*0.58,r*0.42,r*0.56,0,0,Math.PI*2);
+   ctx.fillStyle=petalFill;
+   ctx.fill();
+   ctx.lineWidth=0.6;
+   ctx.strokeStyle=petalEdge;
+   ctx.stroke();
+   ctx.restore();
   }
+  // Center stamen
+  ctx.beginPath();
+  ctx.arc(0,0,r*0.24,0,Math.PI*2);
+  ctx.fillStyle=isPeach?'#be185d':'#b45309';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0,0,r*0.12,0,Math.PI*2);
+  ctx.fillStyle='#fef3c7';
+  ctx.fill();
+  ctx.restore();
+ }
+ function drawPetal(x,y,r,rot,isPeach,alpha,dark){
+  ctx.save();
+  ctx.translate(x,y);ctx.rotate(rot);
+  ctx.globalAlpha=alpha;
+  ctx.beginPath();
+  ctx.moveTo(0,-r);
+  ctx.bezierCurveTo(r*0.75,-r*0.65,r*0.65,r*0.65,0,r*0.9);
+  ctx.bezierCurveTo(-r*0.65,r*0.65,-r*0.75,-r*0.65,0,-r);
+  ctx.fillStyle=isPeach?(dark?'#f9a8d4':'#fb7185'):(dark?'#fde047':'#fbbf24');
+  ctx.fill();
   ctx.restore();
  }
  function tick(ts){
@@ -5606,27 +5642,29 @@ init();
   var dt=Math.min(0.05,(ts-lastT)/1000);lastT=ts;
   ctx.clearRect(0,0,W,H);
   var dark=isDark(),t=ts/1000;
-  for(var i=0;i<flakes.length;i++){
-   var f=flakes[i];
+  for(var i=0;i<items.length;i++){
+   var f=items[i];
    f.y+=f.vy*dt;
    f.rot+=f.vr*dt;
-   var dx=Math.sin(t*f.swSpd+f.ph)*f.swAmp*dt*0.8;
-   f.x+=dx;
-   if(f.y>H+20){flakes[i]=mkFlake(false);continue}
-   if(f.x<-24)f.x=W+20;
-   if(f.x>W+24)f.x=-20;
-   var edge=Math.min(1,Math.max(0,(f.y+10)/70))*Math.min(1,Math.max(0,(H-f.y+10)/90));
-   var a=(f.op*edge).toFixed(3);
+   f.x+=(f.vx+Math.sin(t*f.swSpd+f.ph)*f.swAmp)*dt*0.75;
+   if(f.y>H+24){items[i]=mkItem(false);continue}
+   if(f.x<-28)f.x=W+24;
+   if(f.x>W+28)f.x=-24;
+   var edge=Math.min(1,Math.max(0,(f.y+12)/70))*Math.min(1,Math.max(0,(H-f.y+12)/90));
+   var a=f.op*edge;
    if(f.kind===2){
-    var c=dark?('rgba(224,242,254,'+a+')'):('rgba(125,180,224,'+a+')');
-    drawCrystal(f.x,f.y,f.r,f.rot,c);
+    drawBlossom(f.x,f.y,f.r,f.rot,false,a,dark);
+   }else if(f.kind===3){
+    drawBlossom(f.x,f.y,f.r,f.rot,true,a,dark);
+   }else if(f.kind===1){
+    drawPetal(f.x,f.y,f.r,f.rot,f.pink,a,dark);
    }else{
-    var col=dark?('rgba(255,255,255,'+a+')'):('rgba(148,197,232,'+a+')');
-    var g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r*1.8);
+    var col=dark?('rgba(253,224,71,'+a.toFixed(3)+')'):('rgba(217,119,6,'+(a*0.7).toFixed(3)+')');
+    var g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r*2.1);
     g.addColorStop(0,col);
-    g.addColorStop(1,dark?'rgba(255,255,255,0)':'rgba(148,197,232,0)');
+    g.addColorStop(1,'rgba(251,191,36,0)');
     ctx.fillStyle=g;
-    ctx.beginPath();ctx.arc(f.x,f.y,f.r*1.8,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r*2.1,0,Math.PI*2);ctx.fill();
    }
   }
   raf=requestAnimationFrame(tick);
@@ -5646,10 +5684,10 @@ init();
    cv=document.createElement('canvas');cv.id='xm-canvas';cv.setAttribute('aria-hidden','true');
    ctx=cv.getContext('2d');
    document.body.appendChild(cv);
-   resize();seedFlakes();
+   resize();seedItems();
    var rt=0;
    window.addEventListener('resize',function(){
-    clearTimeout(rt);rt=setTimeout(function(){resize();seedFlakes()},150);
+    clearTimeout(rt);rt=setTimeout(function(){resize();seedItems()},150);
    });
    document.addEventListener('visibilitychange',function(){
     if(document.hidden){if(raf){cancelAnimationFrame(raf);raf=0}}
@@ -5658,12 +5696,11 @@ init();
   }
   if(!document.getElementById('xm-lights')){
    var l=document.createElement('div');l.id='xm-lights';l.setAttribute('aria-hidden','true');
-   var cols=['#ef4444','#f59e0b','#10b981','#38bdf8'];
-   for(var j=0;j<18;j++){
+   for(var j=0;j<15;j++){
     var b=document.createElement('i');
-    b.style.setProperty('--lc',cols[j%cols.length]);
-    b.style.setProperty('--td',(1.8+Math.random()*1.8).toFixed(2)+'s');
-    b.style.setProperty('--tl',(-Math.random()*3).toFixed(2)+'s');
+    if(j%2===1)b.className='gold';
+    b.style.setProperty('--td',(2.8+Math.random()*1.8).toFixed(2)+'s');
+    b.style.setProperty('--tl',(-Math.random()*3.2).toFixed(2)+'s');
     l.appendChild(b);
    }
    document.body.appendChild(l);
@@ -5671,7 +5708,7 @@ init();
   var lg=document.querySelector('header .lgo');
   if(lg&&!lg.querySelector('.xm-hat')){
    var h=document.createElement('span');h.className='xm-hat';h.setAttribute('aria-hidden','true');
-   h.innerHTML='<svg viewBox="0 0 28 24" fill="none"><path d="M3 18C5 8 11 3 19 5c3 .8 5.2 2.8 6 5-3-.6-5.2-.2-6.5 1.2L22 18H3Z" fill="#dc2626" stroke="#991b1b" stroke-width="1"/><rect x="1.5" y="16.5" width="21" height="4.8" rx="2.4" fill="#fff" stroke="#cbd5e1" stroke-width=".9"/><circle cx="24.2" cy="10.8" r="2.7" fill="#fff" stroke="#cbd5e1" stroke-width=".9"/></svg>';
+   h.innerHTML='<svg viewBox="0 0 24 24" fill="none"><g transform="translate(12,12)"><ellipse cx="0" cy="-6" rx="4" ry="5.2" fill="#facc15" stroke="#d97706" stroke-width=".9"/><ellipse cx="0" cy="-6" rx="4" ry="5.2" fill="#facc15" stroke="#d97706" stroke-width=".9" transform="rotate(72)"/><ellipse cx="0" cy="-6" rx="4" ry="5.2" fill="#facc15" stroke="#d97706" stroke-width=".9" transform="rotate(144)"/><ellipse cx="0" cy="-6" rx="4" ry="5.2" fill="#facc15" stroke="#d97706" stroke-width=".9" transform="rotate(216)"/><ellipse cx="0" cy="-6" rx="4" ry="5.2" fill="#facc15" stroke="#d97706" stroke-width=".9" transform="rotate(288)"/><circle r="2.6" fill="#b45309"/><circle r="1.2" fill="#fef3c7"/></g></svg>';
    lg.appendChild(h);
   }
  }
@@ -5687,7 +5724,7 @@ init();
   document.body.classList.toggle('noel-on',active);
   if(active)startLoop();else stopLoop();
   var btn=document.getElementById('xmb');
-  if(btn)btn.title=on?'Đang bật hiệu ứng Noel (chỉ màn đăng nhập) — bấm để tắt':'Đang tắt hiệu ứng Noel — bấm để bật';
+  if(btn)btn.title=on?'Đang bật hiệu ứng Tết (chỉ màn đăng nhập) — bấm để tắt':'Đang tắt hiệu ứng Tết — bấm để bật';
  }
  window.syncNoel=function(){apply(isOn())};
  window.toggleNoel=function(){
