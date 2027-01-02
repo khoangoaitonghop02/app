@@ -2877,7 +2877,7 @@ const PERMS=[['ov','Xem Tổng quan'],['pt','Xem danh sách bệnh nhân và sơ
 const ALLP=PERMS.map(p=>p[0]),DEFP={admin:ALLP,head:ALLP.filter(k=>k!=='ord'),doctor:['ov','pt','ptw','del','su','suw','sust','od','prev','ho','rv','hs','ar','nt','preok','ms','ct','ex','sc','tl','dt','rd','rdv'],nurse:['ov','pt','ptw','su','sust','pre','ho','nt','ms','ct','sc','tl','dt','rdv'],gm:['su','sust','ord']};
 const can=k=>{if(!curId)return false;if(role==='admin')return true;const r=urec(curId);return r&&r.perm&&k in r.perm?!!r.perm[k]:(DEFP[role]||[]).includes(k)};
 const VP={ov:'ov',pt:'pt',bd:'pt',su:'su',ho:'ho',rv:'rv',ar:'ar',nt:'nt',tk:'tk',ms:'ms',tl:'tl',dt:'dt',bn:'bn'};
-const okView=v=>v==='tk'?(can('tk')||['doctor','nurse','gm','head','admin'].includes(role)):v==='au'||v==='us'||v==='sto'?role==='admin':v==='rd'?(can('rd')||can('rdv')):!!VP[v]&&can(VP[v]);
+const okView=v=>v==='tk'?(can('tk')||['doctor','nurse','gm','head','admin'].includes(role)):v==='au'||v==='us'||v==='sto'||v==='bc'?role==='admin':v==='rd'?(can('rd')||can('rdv')):!!VP[v]&&can(VP[v]);
 const preOpen=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()>=990};
 function preSet(sid,k,v){if(role==='nurse'&&!preOpen()){alert('Chưa đến 16h30. Điều dưỡng chỉ cập nhật BBHC / Cam kết mổ sau 16h30 của ngày trước ngày mổ (sau khi bác sĩ duyệt mổ).');render();return}
  upd('surgeries',sid,{[k]:v},'Cập nhật '+(k==='bbhc'?'BBHC':'Cam kết mổ'))}
@@ -4066,7 +4066,7 @@ const RDF={
  hc:{g:[['Chuyên khoa mời hội chẩn',['Tim mạch','Nội tiết','Hô hấp','Gây mê hồi sức','Thận - tiết niệu','Tiêu hóa','Nội tổng hợp','Ung bướu']]],o:['Thường','Khẩn'],tl:'Mức độ',txt:'Nội dung hội chẩn'},
  kh:{tl:'',txt:'Nội dung y lệnh (bắt buộc)'}};
 const rdI={chk:'<path d="M20 6 9 17l-5-5"/>',tel:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',usr:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',l:'<path d="m15 18-6-6 6-6"/>',r:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',rx:'<path d="M6 3v6a6 6 0 0 0 12 0V3"/><path d="M12 15v3a3 3 0 0 0 6 0v-1"/><circle cx="18" cy="15" r="2"/>',pr:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',al:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',tr:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'};
-const rdO=()=>live('rorders').filter(x=>{if(x.kind==='seen'||x.kind==='medchk')return false;if(x.kind==='tm'){const p=D.patients.find(z=>z.id===x.pid);if(!p||isDc(p))return false}return true});
+const rdO=()=>live('rorders').filter(x=>{if(x.kind==='seen'||x.kind==='medchk'||x.kind==='pkrep'||x.kind==='ldrep')return false;if(x.kind==='tm'){const p=D.patients.find(z=>z.id===x.pid);if(!p||isDc(p))return false}return true});
 const rdPend=()=>can('rdv')?rdO().filter(x=>x.st==='new'&&x.date<=TODAY).length:0;
 const rdSeenDoc=pid=>D.rorders.find(x=>x.id==='seen-'+pid+'-'+TODAY&&!x.deleted&&!x.gone);
 const rdOrdersOf=pid=>rdO().filter(x=>x.pid===pid&&(x.date>=TODAY||x.st==='new')).sort((a,b)=>(a.at||0)-(b.at||0));
@@ -4335,10 +4335,11 @@ const IC={
  nt:'<path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-2.8 8.5-2.8 8.5h17.6S18 15 18 8.5Z" fill="currentColor" fill-opacity=".18"/><path d="M10.1 20a2.1 2.1 0 0 0 3.8 0"/>',
  tk:'<path d="M3 19l5.5-5.5 3.5 3.2L19.5 8v11H3Z" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M3 3.5v17h18"/><path d="m6.5 15.5 4.2-4.2 3.2 3 5.8-6.3"/><path d="M16.2 8h3.5v3.5"/>',
  us:'<circle cx="12" cy="8.2" r="4" fill="currentColor" fill-opacity=".2"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
- au:'<path d="M12 21.8s7.8-3.8 7.8-9.6V5.4L12 2.4l-7.8 3v6.8c0 5.8 7.8 9.6 7.8 9.6Z" fill="currentColor" fill-opacity=".18"/><path d="m8.8 12.1 2.2 2.2 4.4-4.5"/>'
+ au:'<path d="M12 21.8s7.8-3.8 7.8-9.6V5.4L12 2.4l-7.8 3v6.8c0 5.8 7.8 9.6 7.8 9.6Z" fill="currentColor" fill-opacity=".18"/><path d="m8.8 12.1 2.2 2.2 4.4-4.5"/>',
+ bc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" fill="currentColor" fill-opacity=".16"/><path d="M14 2v6h6M8 13h8M8 17h6"/>'
 };
 const ic=n=>`<svg class="nav-ic" data-ic="${n}" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" style="margin-right:10px;flex:0 0 19px">${IC[n]||''}</svg>`;
-function nav(){const items=[['ov','Tổng quan'],['dt','Lịch trực'],['pt','Bệnh nhân',act().length],['rd','Đi buồng',rdPend()||''],['bd','Sơ đồ giường'],['su','Lịch mổ',pendOrd()],['ho',role==='nurse'?'Bàn giao y lệnh':'Bàn giao trực'],['tl','Tiện ích y khoa'],['rv','Ra viện',live('patients').filter(p=>dcd(p)===TOM).length],['ar','Lưu trữ'],['ms','Tin nhắn',unreadMsg()],['nt','Thông báo',unread()],['au','Nhật ký']].concat([['tk','Thống kê'],['bn','Ngày giường']]).concat(role==='admin'?[['us','Tài khoản'],['sto','Dung lượng']]:[]);
+function nav(){const items=[['ov','Tổng quan'],['dt','Lịch trực'],['pt','Bệnh nhân',act().length],['rd','Đi buồng',rdPend()||''],['bd','Sơ đồ giường'],['su','Lịch mổ',pendOrd()],['ho',role==='nurse'?'Bàn giao y lệnh':'Bàn giao trực'],['tl','Tiện ích y khoa'],['rv','Ra viện',live('patients').filter(p=>dcd(p)===TOM).length],['ar','Lưu trữ'],['ms','Tin nhắn',unreadMsg()],['nt','Thông báo',unread()],['au','Nhật ký']].concat([['tk','Thống kê'],['bn','Ngày giường']]).concat(role==='admin'?[['bc','Báo cáo'],['us','Tài khoản'],['sto','Dung lượng']]:[]);
  const orderedItems=(typeof navApplyCfg==='function'?navApplyCfg(items):items);NAVV=orderedItems.filter(i=>okView(i[0]));const navCfgFt=curId?`<div class="nav-adm-ft"><button type="button" class="nav-cfg-btn" onclick="navCfgMenu(event)" title="Cài đặt tài khoản & thiết bị" aria-label="Cài đặt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button></div>`:'';$('#nav').innerHTML=NAVV.map((i,ix)=>`<button class="${view===i[0]?'a':''}" onclick="go('${i[0]}')">${ic(i[0])}${esc(i[1])}${i[2]?`<span class="n">${i[2]}</span>`:''}</button>`).join('')+navCfgFt;
  const mn=$('#mnav'),dr=$('#mdraw');
  if(mn){
@@ -14095,6 +14096,517 @@ html[data-theme="dark"] .ny-ft{background:#0f172a}
   el.querySelector('.ny-btn').onclick=()=>closeNy(el,stopFx,uid);
   el.querySelector('.ny-x').onclick=()=>closeNy(el,stopFx,uid);
   el.onclick=(ev)=>{if(ev.target===el)closeNy(el,stopFx,uid);};
+ };
+})();
+</script>
+<style id="bc-css">
+.bc-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--bd) 40%,transparent);flex-wrap:wrap}
+.bc-tab{border:none;background:transparent;color:var(--mut);font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;transition:all .16s}
+.bc-tab.on{background:var(--card);color:var(--p,#0d9488);box-shadow:0 2px 8px rgba(15,23,42,.1)}
+.bc-pk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:960px){.bc-pk-grid{grid-template-columns:1fr}}
+.bc-pk-card{border:1px solid var(--bd);border-top:4px solid var(--kc,#0d9488);border-radius:14px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.bc-pk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bc-pk-hd h3{margin:0;font-size:15.5px;color:var(--kc,#0d9488)}
+.bc-pk-meta{font-size:12px;color:var(--mut);line-height:1.45}
+.bc-pk-rule{font-size:11.5px;padding:5px 9px;border-radius:9px;background:color-mix(in srgb,var(--kc,#0d9488) 9%,transparent);color:var(--tx)}
+.bc-num-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bc-num-box{display:flex;flex-direction:column;gap:3px}
+.bc-num-box label{font-size:11.5px;font-weight:700;color:var(--mut);margin:0}
+.bc-num-box input{width:100%;text-align:center;font-size:18px;font-weight:800;padding:8px 6px;border-radius:10px;border:1px solid var(--bd);background:var(--bg,#fff);color:var(--tx)}
+.bc-ld-mode{display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:color-mix(in srgb,var(--bd) 35%,transparent)}
+.bc-ld-mode button{border:none;background:transparent;font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer;color:var(--mut)}
+.bc-ld-mode button.on{background:#0f766e;color:#fff}
+.bc-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0}
+@media(max-width:760px){.bc-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bc-metric{border:1px solid var(--bd);border-radius:11px;padding:9px 10px;background:color-mix(in srgb,var(--p,#0d9488) 5%,var(--card))}
+.bc-metric label{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.bc-metric input{width:100%;font-size:17px;font-weight:800;padding:5px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.bc-sec{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;background:var(--card)}
+.bc-sec h4{margin:0 0 8px;font-size:13.5px;color:var(--tx);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bc-item-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) auto;gap:7px;margin-top:6px;align-items:center}
+@media(max-width:680px){.bc-item-row{grid-template-columns:1fr}}
+.bc-word-sheet{
+ font-family:"Times New Roman",Times,serif!important;font-size:13pt;line-height:1.38;
+ color:#000!important;background:#fff!important;padding:24px 28px;border:1px solid #cbd5e1;
+ border-radius:8px;max-height:68vh;overflow:auto;outline:none;
+}
+.bc-word-sheet table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11pt}
+.bc-word-sheet th,.bc-word-sheet td{border:1px solid #000;padding:5px 6px;vertical-align:middle}
+.bc-word-sheet .no-bd td,.bc-word-sheet .no-bd{border:none!important}
+.bc-remind-modal{
+ position:fixed;inset:0;z-index:10010;display:flex;align-items:center;justify-content:center;
+ padding:16px;background:rgba(15,23,42,.56);backdrop-filter:blur(5px);
+}
+.bc-remind-card{
+ width:100%;max-width:440px;border-radius:18px;overflow:hidden;
+ background:var(--card,#fff);color:var(--tx,#0f172a);
+ box-shadow:0 24px 60px rgba(0,0,0,.35);border:1px solid rgba(13,148,136,.3);
+}
+.bc-remind-hd{
+ padding:16px 20px;background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;
+ display:flex;align-items:center;gap:12px;
+}
+.bc-remind-hd h3{margin:0;font-size:16px;font-weight:800}
+.bc-remind-bd{padding:16px 20px;font-size:13.5px;line-height:1.55}
+.bc-remind-ft{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--bd)}
+.bc-stat-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.bc-stat-tbl th,.bc-stat-tbl td{padding:7px 9px;border-bottom:1px solid var(--bd);text-align:left}
+.bc-stat-tbl th{font-size:11.5px;color:var(--mut);text-transform:uppercase}
+</style>
+<script id="bc-js">
+(function(){
+ const BC={tab:'pk',pkDate:'',ldDate:'',ldMode:'nhan',statYm:''};
+ const PK_META=[
+  {k:'p271',n:'PK 2.71',c:'#0d9488',hasDd:true},
+  {k:'p262',n:'PK 2.62',c:'#4f46e5',hasDd:true},
+  {k:'p91',n:'PK 91',c:'#0891b2',hasDd:false}
+ ];
+ // Vietnamese solar fixed public holidays + Tết 2027 window (editable here if needed)
+ const VN_HOLIDAYS=['01-01','04-30','05-01','09-02'];
+ const VN_HOLIDAY_FULL=['2027-02-04','2027-02-05','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-02-10'];
+ function isWeekendOrHoliday(d){
+  if(!d)return false;
+  const dow=new Date(d+'T00:00:00').getDay();
+  if(dow===0||dow===6)return true;
+  if(VN_HOLIDAYS.includes(d.slice(5)))return true;
+  if(VN_HOLIDAY_FULL.includes(d))return true;
+  return false;
+ }
+ function normNm(s){
+  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim();
+ }
+ function pkDocId(d,k){return 'pkrep_'+d+'_'+k;}
+ function getPkRec(d,k){
+  return (D.rorders||[]).find(x=>x&&x.id===pkDocId(d,k))||null;
+ }
+ function getPkDueTime(d,k){
+  if(k==='p91')return {hhmm:'16:00',reason:'PK 91 báo cáo lúc 16h00 hằng ngày (T2–T6)'};
+  const eff=typeof dtEff==='function'?dtEff(d):null;
+  const prevEff=typeof dtEff==='function'?dtEff(addD(d,-1)):null;
+  const pkDocs=(eff&&eff[k]&&eff[k].bs)||[];
+  const prevKhoa=(prevEff&&prevEff.khoa&&prevEff.khoa.bs)||[];
+  const postCall=pkDocs.some(bs=>prevKhoa.some(kb=>normNm(kb)===normNm(bs)));
+  if(postCall)return {hhmm:'11:00',reason:'BS có trực khoa hôm trước → nhắc lúc 11h00 cho cả BS & ĐD'};
+  return {hhmm:'16:00',reason:'Không trực hôm trước → nhắc lúc 16h00 (nhắc lại mỗi 10 phút)'};
+ }
+ function fmtVnDateLong(d){
+  const p=(d||TODAY).split('-');
+  return 'ngày '+p[2]+' tháng '+p[1]+' năm '+p[0];
+ }
+ function ldDocId(d,mode){return 'ldrep_'+d+'_'+mode;}
+ function getLdSaved(d,mode){
+  return (D.rorders||[]).find(x=>x&&x.id===ldDocId(d,mode))||null;
+ }
+ function isHoanSu(s){
+  return typeof hoan==='function'?hoan(s):(s.status==='Hoãn'||s.status==='Hoãn mổ');
+ }
+ function calcLdAuto(d,mode){
+  const hol=isWeekendOrHoliday(d);
+  const reportDate=(mode==='ket')?addD(d,1):d;
+  const reportTime=(mode==='ket')?'07:30':(hol?'07:30':'16:30');
+  const eff=typeof dtEff==='function'?dtEff(d):{khoa:{bs:[],dd:[]}};
+  const bsList=(eff.khoa&&eff.khoa.bs)||[];
+  const ddList=(eff.khoa&&eff.khoa.dd)||[];
+  const activePts=typeof act==='function'?act():[];
+  const dcSameDay=live('patients').filter(p=>dcd(p)===reportDate&&!activePts.some(a=>a.id===p.id));
+  const includeDc=(hol||mode==='ket');
+  const bnHienCo=activePts.length+(includeDc?dcSameDay.length:0);
+
+  const suToday=live('surgeries').filter(s=>s&&!isHoanSu(s)&&s.date===d);
+  const suEmer=suToday.filter(s=>s.stype==='Mổ cấp cứu');
+  const waitDate=hol?d:addD(d,1);
+  const suWait=live('surgeries').filter(s=>s&&!isHoanSu(s)&&s.date===waitDate&&(s.status||'Chờ mổ')==='Chờ mổ');
+
+  return {
+   d,mode,hol,reportDate,reportTime,
+   docLead:bsList[0]||'',
+   nurses:ddList.slice(0,2).join(', '),
+   bnHienCo,
+   bnCapCuu:suEmer.length,
+   bnNang:0,
+   bnDienBien:0,
+   bnChuyenVien:0,
+   bnTuVong:0,
+   bnMo24h:suToday.length,
+   bnChoMo:suWait.length,
+   suEmer,suToday,suWait,waitDate,
+   secNang:[],
+   secDienBien:[],
+   secTuVong:[],
+   secChuyenVien:[],
+   secAnNinh:'Ổn định',
+   secDienNuoc:'Không',
+   secCntt:'Không',
+   secKhac:''
+  };
+ }
+ function getLdState(d,mode){
+  const auto=calcLdAuto(d,mode);
+  const sv=getLdSaved(d,mode);
+  if(!sv)return auto;
+  return {...auto,...sv,suEmer:auto.suEmer,suToday:auto.suToday,suWait:auto.suWait,waitDate:auto.waitDate,hol:auto.hol};
+ }
+
+ window.bcSetTab=t=>{BC.tab=t;render();};
+ window.bcSetPkDate=v=>{if(v){BC.pkDate=v;render();}};
+ window.bcSetStatYm=v=>{if(v){BC.statYm=v;render();}};
+ window.bcSetLdDate=v=>{if(v){BC.ldDate=v;render();}};
+ window.bcSetLdMode=m=>{BC.ldMode=m;render();};
+
+ window.bcSavePk=async function(k){
+  const d=BC.pkDate||TODAY;
+  const total=Math.max(0,parseInt((document.getElementById('bc_t_'+k)||{}).value||'0',10)||0);
+  const admit=Math.max(0,parseInt((document.getElementById('bc_a_'+k)||{}).value||'0',10)||0);
+  const transfer=Math.max(0,parseInt((document.getElementById('bc_tr_'+k)||{}).value||'0',10)||0);
+  const note=((document.getElementById('bc_n_'+k)||{}).value||'').trim();
+  const eff=typeof dtEff==='function'?dtEff(d):{};
+  const meta=PK_META.find(m=>m.k===k);
+  const rec={
+   id:pkDocId(d,k),kind:'pkrep',date:d,room:k,roomName:meta?meta.n:k,
+   total,admit,transfer,note,
+   doctors:((eff[k]&&eff[k].bs)||[]).slice(),
+   nurses:((eff[k]&&eff[k].dd)||[]).slice(),
+   by:me||'Admin',at:Date.now()
+  };
+  await put('rorders',rec,'Báo cáo khám bệnh '+rec.roomName+' '+d);
+  if(typeof rdToast==='function')rdToast('✅ Đã lưu báo cáo '+rec.roomName+' ('+d+')');
+  const rm=document.getElementById('bc-remind-modal');if(rm&&rm.dataset.room===k)rm.remove();
+  render();
+ };
+
+ window.bcTestRemind=function(k){
+  const d=BC.pkDate||TODAY;
+  const meta=PK_META.find(m=>m.k===k)||PK_META[0];
+  const due=getPkDueTime(d,k);
+  const old=document.getElementById('bc-remind-modal');if(old)old.remove();
+  const el=document.createElement('div');
+  el.id='bc-remind-modal';
+  el.className='bc-remind-modal';
+  el.dataset.room=k;
+  el.innerHTML='<div class="bc-remind-card">'
+   +'<div class="bc-remind-hd"><span style="font-size:24px">⏰</span><div><h3>NHẮC BÁO CÁO '+esc(meta.n)+'</h3><small style="opacity:.9">Giờ nhắc: '+due.hhmm+' · Lặp lại mỗi 10 phút nếu chưa nhập</small></div></div>'
+   +'<div class="bc-remind-bd">'
+    +'<p style="margin:0 0 8px">Phòng khám <b>'+esc(meta.n)+'</b> ngày <b>'+esc(d.split('-').reverse().join('/'))+'</b> chưa cập nhật báo cáo cuối ngày.</p>'
+    +'<p style="margin:0;color:var(--mut);font-size:12.5px">('+esc(due.reason)+')</p>'
+    +'<p style="margin:10px 0 0;font-size:12.5px">Nội dung cần nhập: <b>Tổng BN khám · Vào viện · Chuyển tuyến</b>. Popup tự tắt ngay khi phòng khám đã lưu báo cáo.</p>'
+   +'</div>'
+   +'<div class="bc-remind-ft">'
+    +'<button type="button" class="b" onclick="this.closest(\'.bc-remind-modal\').remove()">Nhắc lại sau 10 phút</button>'
+    +'<button type="button" class="b p" onclick="bcJumpPk(\''+k+'\')">Nhập báo cáo ngay →</button>'
+   +'</div>'
+  +'</div>';
+  document.body.appendChild(el);
+ };
+ window.bcJumpPk=function(k){
+  const rm=document.getElementById('bc-remind-modal');if(rm)rm.remove();
+  BC.tab='pk';view='bc';render();
+  setTimeout(()=>{const el=document.getElementById('bc_t_'+k);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();}},120);
+ };
+
+ function readLdForm(){
+  const d=BC.ldDate||TODAY,mode=BC.ldMode||'nhan';
+  const cur=getLdState(d,mode);
+  const g=id=>{const e=document.getElementById(id);return e?e.value:'';};
+  const gn=id=>Math.max(0,parseInt(g(id)||'0',10)||0);
+  const collect=cls=>{
+   const rows=[];
+   document.querySelectorAll('.'+cls).forEach(r=>{
+    const name=(r.querySelector('.bc-i-nm')||{}).value||'';
+    const note=(r.querySelector('.bc-i-nt')||{}).value||'';
+    if(name.trim()||note.trim())rows.push({name:name.trim(),note:note.trim()});
+   });
+   return rows;
+  };
+  return {
+   ...cur,
+   id:ldDocId(d,mode),kind:'ldrep',date:d,mode,
+   reportTime:g('bc_ld_tm')||cur.reportTime,
+   docLead:g('bc_ld_doc').trim(),
+   nurses:g('bc_ld_dd').trim(),
+   bnHienCo:gn('bc_ld_hc'),
+   bnCapCuu:gn('bc_ld_cc'),
+   bnNang:gn('bc_ld_ng'),
+   bnDienBien:gn('bc_ld_db'),
+   bnChuyenVien:gn('bc_ld_cv'),
+   bnTuVong:gn('bc_ld_tv'),
+   bnMo24h:gn('bc_ld_m24'),
+   bnChoMo:gn('bc_ld_cm'),
+   secNang:collect('bc-r-nang'),
+   secDienBien:collect('bc-r-db'),
+   secTuVong:collect('bc-r-tv'),
+   secChuyenVien:collect('bc-r-cv'),
+   secAnNinh:g('bc_ld_an').trim()||'Ổn định',
+   secDienNuoc:g('bc_ld_dn').trim()||'Không',
+   secCntt:g('bc_ld_cntt').trim()||'Không',
+   secKhac:g('bc_ld_khac').trim(),
+   by:me||'Admin',at:Date.now()
+  };
+ }
+ window.bcSaveLd=async function(){
+  const rec=readLdForm();
+  const toSave={...rec};delete toSave.suEmer;delete toSave.suToday;delete toSave.suWait;delete toSave.waitDate;delete toSave.hol;
+  await put('rorders',toSave,'Lưu báo cáo trực lãnh đạo '+rec.date+' ('+(rec.mode==='ket'?'kết thúc':'nhận trực')+')');
+  if(typeof rdToast==='function')rdToast('✅ Đã lưu báo cáo trực lãnh đạo ('+(rec.mode==='ket'?'Kết thúc trực':'Nhận trực')+')');
+  render();
+ };
+ window.bcAddRow=function(containerId,cls){
+  const box=document.getElementById(containerId);if(!box)return;
+  const pts=(typeof act==='function'?act():[]).map(p=>'<option value="'+esc(p.name)+'">'+esc(p.name)+' (G'+esc(p.bed||'')+')</option>').join('');
+  const div=document.createElement('div');
+  div.className='bc-item-row '+cls;
+  div.innerHTML='<input class="bc-i-nm" list="bc-pt-dl" placeholder="Chọn / nhập họ tên BN...">'
+   +'<input class="bc-i-nt" placeholder="Diễn biến / chẩn đoán / hướng xử trí...">'
+   +'<button type="button" class="b" style="padding:5px 9px;min-height:0" onclick="this.parentElement.remove()">×</button>';
+  box.appendChild(div);
+ };
+
+ function buildWordHtml(rec){
+  const nhan=(rec.mode==='ket')?getLdState(rec.date,'nhan'):rec;
+  const tParts=(rec.reportTime||'07:30').split(':');
+  const dateLbl=fmtVnDateLong(rec.reportDate||rec.date);
+  const trRow=(lbl,o)=>'<tr>'
+   +'<td style="text-align:center;font-weight:bold">'+lbl+'</td>'
+   +'<td style="text-align:center">'+esc(o.bnHienCo)+'</td>'
+   +'<td style="text-align:center">'+esc(o.bnCapCuu)+'</td>'
+   +'<td style="text-align:center">'+esc(o.bnNang)+'</td>'
+   +'<td style="text-align:center">'+esc(o.bnDienBien)+'</td>'
+   +'<td style="text-align:center">'+esc(o.bnChuyenVien)+'</td>'
+   +'<td style="text-align:center">'+esc(o.bnTuVong)+'</td>'
+   +'<td style="text-align:center">'+esc(o.bnMo24h)+'</td>'
+   +'<td style="text-align:center">'+esc(o.bnChoMo)+'</td>'
+   +'</tr>';
+  const listHtml=(arr,emptyTxt)=>arr&&arr.length
+   ?arr.map((x,i)=>'<div style="margin:2px 0">'+(i+1)+'. <b>'+esc(x.name)+'</b>'+(x.note?': '+esc(x.note):'')+'</div>').join('')
+   :'<div>'+emptyTxt+'</div>';
+  const emerHtml=(rec.suEmer&&rec.suEmer.length)
+   ?rec.suEmer.map((s,i)=>'<div style="margin:2px 0">'+(i+1)+'. <b>'+esc(s.name)+'</b>'+(s.age?' ('+esc(s.age)+'t)':'')+(s.dx?' — CĐ: '+esc(s.dx):'')+(s.method?' — PP: '+esc(s.method):'')+(s.lead?' — PTV: '+esc(s.lead):'')+'</div>').join('')
+   :'<div>Không</div>';
+  const suTbl=L=>L&&L.length
+   ?'<table><tr style="background:#f1f5f9"><th>STT</th><th>Họ tên</th><th>Tuổi</th><th>Chẩn đoán</th><th>PP phẫu thuật</th><th>PTV / Ekip</th><th>Tình trạng</th></tr>'
+    +L.map((s,i)=>'<tr><td style="text-align:center">'+(i+1)+'</td><td><b>'+esc(s.name)+'</b></td><td style="text-align:center">'+esc(s.age||'')+'</td><td>'+esc(s.dx||'')+'</td><td>'+esc(s.method||'')+'</td><td>'+esc([s.lead,s.assist1,s.assist2].filter(Boolean).join(', '))+'</td><td style="text-align:center">'+esc(s.status||'Chờ mổ')+'</td></tr>').join('')
+    +'</table>'
+   :'<div><i>Không có</i></div>';
+  return '<table class="no-bd" style="width:100%;border:none;margin-bottom:6px"><tr>'
+   +'<td class="no-bd" style="width:42%;text-align:center;vertical-align:top;font-size:11.5pt">BỆNH VIỆN ĐKTP VINH<br><b>KHOA: Ngoại TH</b><br><u><b>Cơ sở: 2</b></u></td>'
+   +'<td class="no-bd" style="width:58%;text-align:center;vertical-align:top;font-size:11.5pt"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><u><b>Độc lập - Tự do - Hạnh phúc</b></u><div style="text-align:right;margin-top:6px"><span style="border:1px solid #000;padding:2px 10px;font-weight:bold">Phụ lục 02</span></div></td>'
+   +'</tr></table>'
+   +'<div style="text-align:center;margin:8px 0 10px">'
+   +'<div style="font-size:13.5pt;font-weight:bold">KÍP TRỰC KHOA BÁO CÁO TRỰC LÃNH ĐẠO</div>'
+   +'<div style="font-size:12pt;font-weight:bold">'+esc(tParts[0]||'07')+' Giờ '+esc(tParts[1]||'30')+' Phút, '+dateLbl+'</div>'
+   +'<div style="font-style:italic;font-size:11pt">(dành cho khoa có giường bệnh)</div></div>'
+   +'<div style="margin-bottom:6px"><b>Kíp trực:</b><br>- Bác sĩ: '+esc(rec.docLead||'........................')+'<br>- Điều dưỡng/KTV/NHS: '+esc(rec.nurses||'........................')+'</div>'
+   +'<div style="font-weight:bold;margin:6px 0 4px">I. Về chuyên môn:</div>'
+   +'<table><tr style="background:#f8fafc">'
+   +'<th style="width:18%">Báo cáo \\ Bệnh nhân</th>'
+   +'<th>BN hiện có</th><th>BN cấp cứu</th><th>BN nặng (theo dõi)</th><th>BN diễn biến trong phiên trực</th><th>BN chuyển viện</th><th>BN tử vong (xin về)</th><th>BN mổ trong 24h qua</th><th>BN chờ mổ</th></tr>'
+   +trRow('Tại thời điểm nhận trực',nhan)
+   +(rec.mode==='ket'?trRow('Tại thời điểm kết thúc phiên trực',rec):'')
+   +'</table>'
+   +'<div style="margin-top:8px"><b>A. Bệnh nhân mổ cấp cứu</b>'+emerHtml+'</div>'
+   +'<div style="margin-top:6px"><b><i>b) Bệnh nhân nặng, cần theo dõi:</i></b>'+listHtml(rec.secNang,'Không')+'</div>'
+   +'<div style="margin-top:6px"><b><i>c) Bệnh nhân diễn biến (trong phiên trực):</i></b>'+listHtml(rec.secDienBien,'Không')+'</div>'
+   +'<div style="margin-top:6px"><b><i>d) Bệnh nhân tử vong; nặng xin về (trong phiên trực):</i></b>'+listHtml(rec.secTuVong,'Không')+'</div>'
+   +'<div style="margin-top:6px"><b><i>e) Bệnh nhân chuyển viện (trong phiên trực):</i></b>'+listHtml(rec.secChuyenVien,'Không')+'</div>'
+   +'<div style="margin-top:8px"><b>G. Bệnh nhân mổ trong ngày</b>'+suTbl(rec.suToday)+'</div>'
+   +'<div style="margin-top:8px"><b>F. Bệnh nhân chờ mổ ('+(rec.hol?'hôm nay':'ngày mai')+')</b>'+suTbl(rec.suWait)+'</div>'
+   +'<div style="margin-top:10px"><b>II. Về an ninh, trật tự trong phiên trực:</b> <i>(ổn định cả hay có diễn biến gì khác - nếu có cần nêu rõ)</i><br><i>'+esc(rec.secAnNinh||'Ổn định')+'</i></div>'
+   +'<div style="margin-top:6px"><b>III. Về điện, nước, công nghệ thông tin...</b> <i>(trong phiên trực)</i>:<br>- Điện, nước: '+esc(rec.secDienNuoc||'Không')+'<br>- CNTT: '+esc(rec.secCntt||'Không')+'</div>'
+   +'<div style="margin-top:6px"><b>IV. Các vấn đề khác (nếu có):</b><br>- Cần lưu ý những vấn đề gì (phải ghi rõ): '+esc(rec.secKhac||'................................')+'</div>'
+   +'<div style="margin-top:6px;font-style:italic;font-size:11pt"><b>* Lưu ý:</b> Tùy thời điểm báo cáo mà Bác sĩ trực cọc 1 báo cáo từng đối tượng người bệnh phù hợp; Trực lãnh đạo sẽ kiểm tra, xác thực lại tính chính xác của số liệu báo cáo./.</div>'
+   +'<table class="no-bd" style="width:100%;margin-top:18px"><tr><td class="no-bd" style="width:55%"></td>'
+   +'<td class="no-bd" style="text-align:center"><b>BÁC SĨ TRỰC CỌC 1</b><br><i>(ký và ghi rõ họ tên)</i><br><br><br><br><b>'+esc(rec.docLead||'')+'</b></td></tr></table>';
+ }
+
+ window.bcPreviewWord=function(){
+  const rec=readLdForm();
+  const html=buildWordHtml(rec);
+  modal('<div class="bx" style="width:min(920px,100%)">'
+   +'<h2 style="margin-top:0">Xem trước &amp; Sửa bản Word (Phụ lục 02)</h2>'
+   +'<div class="mut" style="font-size:12px;margin-bottom:8px">Bạn có thể bấm trực tiếp vào văn bản bên dưới để chỉnh sửa trước khi tải Word hoặc in.</div>'
+   +'<div id="bc-word-edit" class="bc-word-sheet" contenteditable="true">'+html+'</div>'
+   +'<div class="tools" style="margin-top:12px;flex-wrap:wrap">'
+    +'<button type="button" class="b" onclick="bcCopyZalo()">Sao chép gửi Zalo</button>'
+    +'<span class="sp"></span>'
+    +'<button type="button" class="b" onclick="bcPrintWord()">In / PDF</button>'
+    +'<button type="button" class="b p" onclick="bcDownloadWord()">Tải file Word (.doc)</button>'
+    +'<button type="button" class="b" onclick="closeM()">Đóng</button>'
+   +'</div></div>');
+ };
+
+ window.bcDownloadWord=function(customHtml){
+  const rec=readLdForm();
+  const ed=document.getElementById('bc-word-edit');
+  const body=customHtml||(ed?ed.innerHTML:buildWordHtml(rec));
+  const doc='<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:A4;margin:1.5cm 1.5cm 1.5cm 1.8cm}body{font-family:"Times New Roman",serif;font-size:12pt;color:#000}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:4px 6px}.no-bd{border:none!important}</style></head><body>'+body+'</body></html>';
+  const blob=new Blob(['\ufeff',doc],{type:'application/msword;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Bao_cao_truc_lanh_dao_'+(rec.mode==='ket'?'ket_thuc_':'nhan_truc_')+rec.date+'.doc';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+ };
+
+ window.bcPrintWord=function(){
+  const rec=readLdForm();
+  const ed=document.getElementById('bc-word-edit');
+  const body=ed?ed.innerHTML:buildWordHtml(rec);
+  const w=window.open('','_blank');
+  if(!w)return alert('Trình duyệt đã chặn cửa sổ in.');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Phụ lục 02</title><style>@page{size:A4;margin:1.4cm}body{font-family:"Times New Roman",serif;font-size:12pt;color:#000}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:4px 6px}.no-bd{border:none!important}</style></head><body>'+body+'</body></html>');
+  w.document.close();w.focus();setTimeout(()=>w.print(),250);
+ };
+
+ window.bcCopyZalo=async function(){
+  const rec=readLdForm();
+  const txt='BÁO CÁO TRỰC LÃNH ĐẠO ('+(rec.mode==='ket'?'KẾT THÚC TRỰC':'NHẬN TRỰC')+')\n'
+   +'Thời gian: '+rec.reportTime+' ngày '+(rec.reportDate||rec.date).split('-').reverse().join('/')+'\n'
+   +'BS trực: '+(rec.docLead||'—')+' | ĐD: '+(rec.nurses||'—')+'\n'
+   +'• BN hiện có: '+rec.bnHienCo+'\n'
+   +'• BN cấp cứu: '+rec.bnCapCuu+'\n'
+   +'• BN nặng theo dõi: '+rec.bnNang+'\n'
+   +'• BN diễn biến: '+rec.bnDienBien+'\n'
+   +'• BN chuyển viện: '+rec.bnChuyenVien+'\n'
+   +'• BN tử vong/xin về: '+rec.bnTuVong+'\n'
+   +'• BN mổ 24h qua: '+rec.bnMo24h+'\n'
+   +'• BN chờ mổ: '+rec.bnChoMo+'\n'
+   +'• An ninh: '+(rec.secAnNinh||'Ổn định')+' | Điện nước: '+(rec.secDienNuoc||'Không')+' | CNTT: '+(rec.secCntt||'Không');
+  try{await navigator.clipboard.writeText(txt);if(typeof rdToast==='function')rdToast('📋 Đã sao chép tóm tắt gửi Zalo');}catch(e){alert('Không sao chép tự động được, hãy mở Xem trước Word để copy.');}
+ };
+
+ function renderPkTab(){
+  const d=BC.pkDate||TODAY;
+  const ym=BC.statYm||d.slice(0,7);
+  const hol=isWeekendOrHoliday(d);
+  const cards=PK_META.map(m=>{
+   const rec=getPkRec(d,m.k)||{total:'',admit:'',transfer:'',note:''};
+   const eff=typeof dtEff==='function'?dtEff(d):{};
+   const bs=((eff[m.k]&&eff[m.k].bs)||[]).join(', ')||'Chưa phân';
+   const dd=m.hasDd?(((eff[m.k]&&eff[m.k].dd)||[]).join(', ')||'Chưa phân'):'—';
+   const due=getPkDueTime(d,m.k);
+   const saved=!!rec.at;
+   return '<div class="bc-pk-card" style="--kc:'+m.c+'">'
+    +'<div class="bc-pk-hd"><h3>'+esc(m.n)+'</h3><span class="tag '+(saved?'ok':'w')+'">'+(saved?'Đã báo cáo':'Chưa báo cáo')+'</span></div>'
+    +'<div class="bc-pk-meta"><b>BS:</b> '+esc(bs)+(m.hasDd?'<br><b>ĐD:</b> '+esc(dd):'')+'</div>'
+    +'<div class="bc-pk-rule">'+(hol?'Cuối tuần / ngày lễ — không bật nhắc tự động':'⏰ '+esc(due.reason))+'</div>'
+    +'<div class="bc-num-row">'
+     +'<div class="bc-num-box"><label>Tổng khám</label><input id="bc_t_'+m.k+'" type="number" min="0" inputmode="numeric" value="'+esc(rec.total)+'" placeholder="0"></div>'
+     +'<div class="bc-num-box"><label>Vào viện</label><input id="bc_a_'+m.k+'" type="number" min="0" inputmode="numeric" value="'+esc(rec.admit)+'" placeholder="0"></div>'
+     +'<div class="bc-num-box"><label>Chuyển tuyến</label><input id="bc_tr_'+m.k+'" type="number" min="0" inputmode="numeric" value="'+esc(rec.transfer)+'" placeholder="0"></div>'
+    +'</div>'
+    +'<input id="bc_n_'+m.k+'" placeholder="Ghi chú thêm (nếu có)..." value="'+esc(rec.note||'')+'">'
+    +'<div class="tools" style="margin-top:2px">'
+     +'<button type="button" class="b" style="font-size:12px;padding:6px 10px" onclick="bcTestRemind(\''+m.k+'\')">Xem thử popup</button>'
+     +'<span class="sp"></span>'
+     +'<button type="button" class="b p" onclick="bcSavePk(\''+m.k+'\')">Lưu '+esc(m.n)+'</button>'
+    +'</div>'
+    +(saved?'<div class="mut" style="font-size:11px">Cập nhật: '+esc(rec.by||'')+' lúc '+rdTm(rec.at)+'</div>':'')
+   +'</div>';
+  }).join('');
+
+  // Monthly statistics by room & doctor
+  const reps=(D.rorders||[]).filter(x=>x&&x.kind==='pkrep'&&x.date&&x.date.slice(0,7)===ym);
+  const byDoc={};
+  reps.forEach(r=>{
+   const docs=(r.doctors&&r.doctors.length)?r.doctors:['Chưa phân BS'];
+   docs.forEach(dn=>{
+    if(!byDoc[dn])byDoc[dn]={days:0,total:0,admit:0,transfer:0};
+    byDoc[dn].days++;byDoc[dn].total+=(+r.total||0);byDoc[dn].admit+=(+r.admit||0);byDoc[dn].transfer+=(+r.transfer||0);
+   });
+  });
+  const docRows=Object.entries(byDoc).sort((a,b)=>b[1].total-a[1].total).map(([n,v])=>{
+   const pct=v.total?Math.round(v.admit*1000/v.total)/10:0;
+   return '<tr><td><b>'+esc(n)+'</b></td><td>'+v.days+'</td><td><b>'+v.total+'</b></td><td>'+v.admit+' ('+pct+'%)</td><td>'+v.transfer+'</td></tr>';
+  }).join('');
+
+  return '<div class="card">'
+   +'<div class="tools" style="flex-wrap:wrap"><h2 style="margin:0;font-size:15px">Báo cáo khám bệnh cuối ngày</h2><span class="sp"></span>'
+   +'<label style="margin:0;font-size:12.5px">Ngày:</label><input type="date" style="width:auto" value="'+esc(d)+'" onchange="bcSetPkDate(this.value)"></div>'
+   +'<div class="bc-pk-grid">'+cards+'</div>'
+  +'</div>'
+  +'<div class="card">'
+   +'<div class="tools" style="flex-wrap:wrap"><h2 style="margin:0;font-size:15px">Thống kê phòng khám theo bác sĩ</h2><span class="sp"></span>'
+   +'<input type="month" style="width:auto" value="'+esc(ym)+'" onchange="bcSetStatYm(this.value)"></div>'
+   +'<div class="tw" style="margin-top:8px"><table class="bc-stat-tbl"><tr><th>Bác sĩ</th><th>Số buổi báo cáo</th><th>Tổng khám</th><th>Vào viện (%)</th><th>Chuyển tuyến</th></tr>'
+   +(docRows||'<tr><td colspan="5" class="mut" style="text-align:center;padding:16px">Chưa có dữ liệu báo cáo trong tháng '+esc(ym)+'</td></tr>')
+   +'</table></div>'
+  +'</div>';
+ }
+
+ function renderLdTab(){
+  const d=BC.ldDate||TODAY,mode=BC.ldMode||'nhan';
+  const rec=getLdState(d,mode);
+  const saved=!!getLdSaved(d,mode);
+  const ptDl='<datalist id="bc-pt-dl">'+(typeof act==='function'?act():[]).map(p=>'<option value="'+esc(p.name)+'">').join('')+'</datalist>';
+  const rowInputs=(arr,cls)=>(arr||[]).map(x=>'<div class="bc-item-row '+cls+'"><input class="bc-i-nm" list="bc-pt-dl" value="'+esc(x.name||'')+'" placeholder="Họ tên BN..."><input class="bc-i-nt" value="'+esc(x.note||'')+'" placeholder="Nội dung..."><button type="button" class="b" style="padding:5px 9px;min-height:0" onclick="this.parentElement.remove()">×</button></div>').join('');
+  return ptDl+'<div class="card">'
+   +'<div class="tools" style="flex-wrap:wrap;gap:10px">'
+    +'<h2 style="margin:0;font-size:15px">Báo cáo gửi lãnh đạo trực (Phụ lục 02)</h2>'
+    +'<span class="sp"></span>'
+    +'<div class="bc-ld-mode">'
+     +'<button type="button" class="'+(mode==='nhan'?'on':'')+'" onclick="bcSetLdMode(\'nhan\')">Nhận trực</button>'
+     +'<button type="button" class="'+(mode==='ket'?'on':'')+'" onclick="bcSetLdMode(\'ket\')">Kết thúc phiên trực</button>'
+    +'</div>'
+    +'<input type="date" style="width:auto" value="'+esc(d)+'" onchange="bcSetLdDate(this.value)">'
+   +'</div>'
+   +'<div class="mut" style="margin-top:6px;font-size:12.5px">'
+    +(rec.hol?'📅 Ngày <b>cuối tuần / nghỉ lễ</b>: giờ nhận trực 07h30, BN hiện có cộng thêm BN ra viện trong ngày.':'📅 Ngày <b>thường</b>: giờ nhận trực 16h30 · kết thúc trực 07h30 sáng hôm sau.')
+    +(saved?' · <span class="tag ok">Đã lưu lúc '+rdTm(rec.at)+'</span>':' · <span class="tag w">Đang lấy số liệu tự động</span>')
+   +'</div>'
+   +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">'
+    +'<div><label>Giờ báo cáo</label><input id="bc_ld_tm" type="time" value="'+esc(rec.reportTime||'07:30')+'"></div>'
+    +'<div><label>Bác sĩ trực cọc 1</label><input id="bc_ld_doc" value="'+esc(rec.docLead||'')+'" placeholder="Lấy BS đầu danh sách lịch trực"></div>'
+    +'<div><label>Điều dưỡng / KTV / NHS (2 người)</label><input id="bc_ld_dd" value="'+esc(rec.nurses||'')+'" placeholder="Lấy 2 ĐD đầu lịch trực"></div>'
+   +'</div>'
+   +'<div class="bc-metric-grid">'
+    +'<div class="bc-metric"><label>BN hiện có</label><input id="bc_ld_hc" type="number" min="0" value="'+esc(rec.bnHienCo)+'"></div>'
+    +'<div class="bc-metric"><label>BN cấp cứu</label><input id="bc_ld_cc" type="number" min="0" value="'+esc(rec.bnCapCuu)+'"></div>'
+    +'<div class="bc-metric"><label>BN nặng (theo dõi)</label><input id="bc_ld_ng" type="number" min="0" value="'+esc(rec.bnNang)+'"></div>'
+    +'<div class="bc-metric"><label>BN diễn biến</label><input id="bc_ld_db" type="number" min="0" value="'+esc(rec.bnDienBien)+'"></div>'
+    +'<div class="bc-metric"><label>BN chuyển viện</label><input id="bc_ld_cv" type="number" min="0" value="'+esc(rec.bnChuyenVien)+'"></div>'
+    +'<div class="bc-metric"><label>BN tử vong (xin về)</label><input id="bc_ld_tv" type="number" min="0" value="'+esc(rec.bnTuVong)+'"></div>'
+    +'<div class="bc-metric"><label>BN mổ trong 24h qua</label><input id="bc_ld_m24" type="number" min="0" value="'+esc(rec.bnMo24h)+'"></div>'
+    +'<div class="bc-metric"><label>BN chờ mổ ('+(rec.hol?'hôm nay':'mai')+')</label><input id="bc_ld_cm" type="number" min="0" value="'+esc(rec.bnChoMo)+'"></div>'
+   +'</div>'
+   +'<div class="bc-sec"><h4>A. Bệnh nhân mổ cấp cứu <span class="tag">'+rec.suEmer.length+' ca (tự động)</span></h4>'
+    +(rec.suEmer.length?rec.suEmer.map((s,i)=>'<div style="font-size:13px;padding:3px 0">'+(i+1)+'. <b>'+esc(s.name)+'</b> · '+esc(s.age||'')+'t · '+esc(s.dx||'—')+' · '+esc(s.method||'—')+' · PTV: '+esc(s.lead||'—')+'</div>').join(''):'<div class="mut" style="font-size:12.5px">Không có ca mổ cấp cứu ngày '+esc(d)+'</div>')
+   +'</div>'
+   +'<div class="bc-sec"><h4>b) Bệnh nhân nặng, cần theo dõi <button type="button" class="b" style="padding:3px 9px;min-height:0;font-size:12px" onclick="bcAddRow(\'bc_box_nang\',\'bc-r-nang\')">+ Thêm BN</button></h4><div id="bc_box_nang">'+rowInputs(rec.secNang,'bc-r-nang')+'</div></div>'
+   +'<div class="bc-sec"><h4>c) Bệnh nhân diễn biến trong phiên trực <button type="button" class="b" style="padding:3px 9px;min-height:0;font-size:12px" onclick="bcAddRow(\'bc_box_db\',\'bc-r-db\')">+ Thêm BN</button></h4><div id="bc_box_db">'+rowInputs(rec.secDienBien,'bc-r-db')+'</div></div>'
+   +'<div class="bc-sec"><h4>d) Bệnh nhân tử vong / nặng xin về <button type="button" class="b" style="padding:3px 9px;min-height:0;font-size:12px" onclick="bcAddRow(\'bc_box_tv\',\'bc-r-tv\')">+ Thêm BN</button></h4><div id="bc_box_tv">'+rowInputs(rec.secTuVong,'bc-r-tv')+'</div></div>'
+   +'<div class="bc-sec"><h4>e) Bệnh nhân chuyển viện <button type="button" class="b" style="padding:3px 9px;min-height:0;font-size:12px" onclick="bcAddRow(\'bc_box_cv\',\'bc-r-cv\')">+ Thêm BN</button></h4><div id="bc_box_cv">'+rowInputs(rec.secChuyenVien,'bc-r-cv')+'</div></div>'
+   +'<div class="bc-sec"><h4>II · III · IV. Nội dung hành chính (mặc định giữ nguyên)</h4>'
+    +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">'
+     +'<div><label>II. An ninh, trật tự</label><input id="bc_ld_an" value="'+esc(rec.secAnNinh||'Ổn định')+'"></div>'
+     +'<div><label>III. Điện, nước</label><input id="bc_ld_dn" value="'+esc(rec.secDienNuoc||'Không')+'"></div>'
+     +'<div><label>III. CNTT</label><input id="bc_ld_cntt" value="'+esc(rec.secCntt||'Không')+'"></div>'
+     +'<div><label>IV. Vấn đề khác</label><input id="bc_ld_khac" value="'+esc(rec.secKhac||'')+'" placeholder="Để trống nếu không có"></div>'
+    +'</div>'
+   +'</div>'
+   +'<div class="tools" style="margin-top:12px;flex-wrap:wrap;gap:8px">'
+    +'<button type="button" class="b" onclick="bcCopyZalo()">Sao chép gửi Zalo</button>'
+    +'<span class="sp"></span>'
+    +'<button type="button" class="b" onclick="bcPreviewWord()">Xem trước &amp; Sửa bản Word</button>'
+    +'<button type="button" class="b" onclick="bcDownloadWord()">Tải Word (.doc)</button>'
+    +'<button type="button" class="b p" onclick="bcSaveLd()">Lưu báo cáo</button>'
+   +'</div>'
+  +'</div>';
+ }
+
+ V.bc=function(){
+  if(role!=='admin')return '<div class="card empty">Tính năng Báo cáo đang thử nghiệm cho tài khoản Admin trước khi phân quyền cho toàn khoa.</div>';
+  return '<div class="card" style="padding-bottom:12px">'
+   +'<div class="tools" style="flex-wrap:wrap;gap:8px">'
+    +'<div><h2 style="margin:0">Báo cáo khoa <span class="tag fx" style="vertical-align:middle">Admin thử nghiệm</span></h2>'
+    +'<div class="mut" style="font-size:12px;margin-top:2px">Báo cáo khám bệnh PK 2.71 · 2.62 · PK 91 và Báo cáo trực lãnh đạo (Phụ lục 02)</div></div>'
+    +'<span class="sp"></span>'
+    +'<div class="bc-tabs">'
+     +'<button type="button" class="bc-tab '+(BC.tab==='pk'?'on':'')+'" onclick="bcSetTab(\'pk\')">🏥 Khám bệnh PK</button>'
+     +'<button type="button" class="bc-tab '+(BC.tab==='ld'?'on':'')+'" onclick="bcSetTab(\'ld\')">📋 Trực lãnh đạo (PL02)</button>'
+    +'</div>'
+   +'</div>'
+  +'</div>'
+  +(BC.tab==='pk'?renderPkTab():renderLdTab());
  };
 })();
 </script>
